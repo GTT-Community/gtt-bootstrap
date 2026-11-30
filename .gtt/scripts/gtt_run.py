@@ -762,6 +762,7 @@ def cmd_execute(args):
             print("gtt-run: cancelled; nothing was run.")
             return 1
     started = time.time()
+    sys.stdout.flush()                 # what was said stays above what the script says
     code = subprocess.call([bash_executable(), script_of(path)])
     seconds = round(time.time() - started, 1)
     try:

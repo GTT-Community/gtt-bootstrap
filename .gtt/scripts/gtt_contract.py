@@ -302,6 +302,15 @@ def cmd_run(args):
               "Nothing was run.", file=sys.stderr)
         return EXIT_ARGS
     command = [bash_executable(), impl] + argv
+    if args.attach:
+        # The steps of this operation ask the person: it runs on their terminal, nothing captured, so that each question is
+        # seen when it is asked and the answer reaches it. Only for an operation that declares it.
+        if not op.get("attach") or args.envelope:
+            print(f"gtt-contract: `{args.operation}` cannot run attached to a terminal" + (" with an envelope" if op.get("attach") else "") + ". Nothing was run.", file=sys.stderr)
+            return EXIT_ARGS
+        sys.stdout.flush()
+        sys.stderr.flush()
+        return subprocess.call(command, shell=False)
     proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", shell=False)
     if args.envelope:
         emit({"operation": args.operation, "version": op["version"], "exit_code": proc.returncode,
@@ -402,6 +411,8 @@ def check_contracts():
         gtt_protect = None
     if gtt_protect is not None:
         for op_id, op in operations.items():
+            if op.get("attach") not in (None, False) and not (op.get("attach") is True and op.get("human_authority")):
+                add(f"operation `{op_id}`: only an act of the human may be `attach` (true) - it takes the person's terminal")
             if op.get("human_authority"):
                 command = "bash " + op["implementation"] + " " + " ".join(op["argv"]) + " X --apply"
                 if gtt_protect.decide_units(os.getcwd(), command) is None:
@@ -605,7 +616,7 @@ def build_parser():
         p = sub.add_parser(name); p.add_argument("--json", action="store_true"); p.set_defaults(func=func)
     p = sub.add_parser("show"); p.add_argument("kind"); p.set_defaults(func=cmd_show)
     p = sub.add_parser("run"); p.add_argument("operation"); p.add_argument("arguments", nargs="*")
-    p.add_argument("--envelope", action="store_true"); p.set_defaults(func=cmd_run)
+    p.add_argument("--envelope", action="store_true"); p.add_argument("--attach", action="store_true"); p.set_defaults(func=cmd_run)
     p = sub.add_parser("check"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_check)
     return parser
 
