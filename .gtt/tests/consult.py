@@ -350,7 +350,8 @@ def main():
             res = click(page2, "plan", all_btn)
             check("`Consult the open ones` opens the thread and copies the whole batch", res.get("open") == [THREAD] and res.get("copied") == snapthread["batch"], str(res)[:300])
             check("and tells the person to paste", "paste it in the thread" in res.get("label", ""), res.get("label", ""))
-            one = "document.querySelector('.needs .consult-q, .nrow .consult-q')"
+            # the question's own row, wherever it stands: what GTT asks goes newest first, and the review may be a second newer
+            one = "Array.prototype.filter.call(document.querySelectorAll('.nrow'),function(r){return /^\\s*ASK-001/.test(r.textContent)})[0].querySelector('.consult-q')"
             res = click(page2, "plan", one)
             check("a question's own button opens the SAME thread and copies that question", res.get("open") == [THREAD] and "### ASK-001" in res.get("copied", "") and "### REV" not in res.get("copied", ""), str(res)[:300])
             card = "document.querySelector('.icard .consult-q')"
