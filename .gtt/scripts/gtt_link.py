@@ -7,12 +7,13 @@ A report that says STORY-783, PROP-009 or REV-011 makes the person go and look f
 Plan for an Epic or a Story, the Inbox for a proposal, an idea or a review, Design for a decision, Health for a gap or a finding code -
 and the page is addressed by its own address (`#/view=plan&q=STORY-783`), so a link costs one call and nothing is searched or invented.
 
-The address is the one Sonar is served at when it is running (`gtt sonar`: the port its server announced, checked with a ping) and
-otherwise the static page the watcher keeps (.gtt/local/sonar.html). For a project Sonar was never opened for it prints nothing and says how
-to start it: a link that leads nowhere is worse than none.
+Sonar is raised only with `gtt sonar`, so the only address ever given is the exact one, with its port, of a server that is running now AND
+says it holds this project: `gtt sonar` runs one server per project, and a port that answers for another project is not this one's. With no such
+server nothing is printed and the person is told to run `gtt sonar`: never a file, never an address built by hand.
 
 DATA-FREE HELPER: it reads what the project already knows (the pending events, to find the proposal a review is about) and decides nothing.
 """
+import hashlib
 import json
 import os
 import re
@@ -62,27 +63,51 @@ def gtt_home():
     return os.environ.get("GTT_HOME") or os.path.join(os.path.expanduser("~"), ".gtt")
 
 
-def served_port():
-    """The port a running Sonar server answers on, or None."""
+def project_id(path):
+    """The mark a Sonar server gives for a project it holds: a digest of its real folder (the CLI computes the same one)."""
+    return hashlib.sha256(os.path.normcase(os.path.realpath(path)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+
+
+def _port_of(path):
     try:
-        with open(os.path.join(gtt_home(), "sonar", "server.json"), encoding="utf-8") as handle:
+        with open(path, encoding="utf-8") as handle:
             port = int(json.load(handle)["port"])
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/_ping", timeout=0.6) as answer:
-            return port if answer.status == 200 and b'"sonar"' in answer.read(256) else None
+        return port if 0 < port < 65536 else None
     except Exception:
         return None
 
 
+def _holds(port, mark):
+    """True when the server answering on `port` is a Sonar server that says it holds the project `mark`."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/_ping", timeout=0.6) as answer:
+            said = json.loads(answer.read(65536))
+            return answer.status == 200 and said.get("gtt") == "sonar" and mark in (said.get("projects") or [])
+    except Exception:
+        return False
+
+
+def served_port(root="."):
+    """The port of the running Sonar server that holds this project: its own first, else one opened over a folder that
+    contains it. None when there is none."""
+    folder = os.path.join(gtt_home(), "sonar", "servers")
+    mark = project_id(root)
+    own = f"{mark}.json"
+    try:
+        others = sorted(n for n in os.listdir(folder) if n.endswith(".json") and n != own)
+    except OSError:
+        return None
+    for name in [own] + others:
+        port = _port_of(os.path.join(folder, name))
+        if port and _holds(port, mark):
+            return port
+    return None
+
+
 def base():
-    """(address up to the `#`, whether it is the served page) or (None, False). Only for a project Sonar was opened for (its watcher keeps
-    .gtt/local/sonar.html): for any other the page has nothing at that address."""
-    page = os.path.abspath(os.path.join(".gtt", "local", "sonar.html"))
-    if not os.path.isfile(page):
-        return None, False
+    """(address up to the `#`, True) of the running Sonar of this project, or (None, False)."""
     port = served_port()
-    if port:
-        return f"http://127.0.0.1:{port}/", True
-    return "file://" + urllib.parse.quote(page), False
+    return (f"http://127.0.0.1:{port}/", True) if port else (None, False)
 
 
 def url_for(ref, prefix, served):
@@ -120,7 +145,7 @@ def main(argv):
         return 0
     found, available = links(refs)
     if not available:
-        print("gtt-link: Sonar was not opened for this project: `gtt sonar` opens it (no link was made).  |  Sonar no se abrió para este proyecto: `gtt sonar` lo abre.", file=sys.stderr)
+        print("gtt-link: Sonar is not running for this project: the person raises it with `gtt sonar` (no link was made).  |  Sonar no está levantado para este proyecto: se levanta con `gtt sonar`.", file=sys.stderr)
         return 0
     if as_json:
         print(json.dumps({"schema": 1, "links": [{"ref": r, "url": u} for r, u in found]}, indent=2, ensure_ascii=False))

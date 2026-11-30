@@ -255,7 +255,8 @@ CONTENT="$({
 })"
 
 if [ "$CHECK" -eq 1 ]; then
-  if printf '%s\n' "$CONTENT" | grep -q '^## Repository (resume hints)'; then
+  # No pipe: `grep -q` leaves at the first match, and under pipefail a writer still writing would turn a match into a failure.
+  if grep -q '^## Repository (resume hints)' <<<"$CONTENT"; then
     echo "gtt-status: OK - the session state can be derived from the repository."
     exit 0
   fi

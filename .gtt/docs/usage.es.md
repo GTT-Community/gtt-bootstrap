@@ -270,6 +270,11 @@ GTT Sonar es la cara visible de la observación. `gtt sonar` genera una página 
 corrido en una carpeta que contiene tus proyectos (`cd ~/dev && gtt sonar`) encuentra todos los proyectos GTT de abajo y los muestra juntos, para moverte entre ellos en la página; no hay nada que listar ni registrar. Un proyecto con un Bootstrap más antiguo se lee con el más nuevo, sin tocarlo. Funciona como el tablero de salidas de un aeropuerto:
 ves qué sale, qué se atrasó y qué te espera, pero desde la pantalla no se despega nada.
 
+- **Varios proyectos a la vez:** corre `gtt sonar` dentro de cada uno. Cada proyecto tiene **su propio Sonar en su propio puerto** (intenta usar siempre el mismo), lee
+  solo lo suyo con su propia versión, y la pestaña del navegador dice su nombre. `gtt sonar status` lista los que están levantados; `gtt sonar stop` cierra el del proyecto
+  en que estás y `gtt sonar stop --all` los cierra todos.
+- **Se levanta solo con `gtt sonar`:** el chat te da un enlace únicamente cuando el Sonar de ese proyecto está levantado, y es la dirección exacta con su puerto. Si no,
+  te dice que corras `gtt sonar`. Nunca te ofrece un archivo. La página estática sigue disponible si la pides (`gtt sonar --static`).
 - **Tres vistas:** portafolio (todos tus proyectos y *te necesito*: solo lo que frena trabajo, ordenado por las stories abiertas que destraba cada cosa. Son las preguntas abiertas, los Epics con trabajo ya construido o en curso y sin aprobar (un comando en lote cuando son varios) y los sets de promoción listos para aplicar. Los Epics sin movimiento esperan en una lista plegada), proyecto (lo que viene, la línea de flujo por Epic, las Stories por estado, las señales) y lo último (lo que hicieron Claude, tú y GTT, por día).
 - **Solo lectura.** La página no lee ni escribe nada: se dibuja desde un snapshot que GTT calculó (`gtt-sonar.sh snapshot`). Cada acto que es tuyo es un comando con un botón *copiar*; lo corres en la terminal.
 - **Derivada y desechable.** `.gtt/local/sonar.html` y `sonar.json` van fuera de git; si los borras, `gtt sonar` los devuelve. La página del portafolio vive en `~/.gtt/sonar/index.html`.

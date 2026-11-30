@@ -302,7 +302,7 @@ def page(dest, tmp, chrome):
     rows_text = re.sub(r'<details class="ntech">.*?</details>', "", part, flags=re.S)
     check("GTT-MODULES" not in rows_text and "GTT-MODULES" in part, "a rule code is read only as technical detail")
     check(re.search(r'class="tl-t">plan</span><b class="amber">3 new</b>', plan) is not None, "the Plan tab counts what is new")
-    check("<title>(3) GTT Sonar" in plan, "and the browser tab shows it while you are in the chat")
+    check(re.search(r"<title>\(3\) [^<()]+ · GTT Sonar · plan</title>", plan) is not None, "and the browser tab shows it, with the project's name, while you are in the chat", str(re.findall(r"<title>[^<]*</title>", plan)))
     check('class="await freshbar"' not in plan, "the Plan needs no second notice")
     for view in ("health", "inbox", "activity", "design", "help"):
         check('class="await freshbar"' in dom(static, "view=" + view), f"the {view} view says something was just asked")
@@ -334,13 +334,13 @@ def page(dest, tmp, chrome):
     def after(ms):
         return sh(dest, chrome, "--headless=new", "--no-sandbox", "--disable-gpu", f"--virtual-time-budget={ms}", "--dump-dom", f"file://{edge}#/view=plan").stdout
     at_first, later = after(1000), after(70000)
-    check('class="amber">' in at_first and "<title>(" in at_first and "<title>GTT Sonar" in later and " fresh" not in "".join(m for m in re.findall(r'<details class="nrow[^"]*"', later)) and cards(needs_part(later)),
+    check('class="amber">' in at_first and "<title>(" in at_first and re.search(r"<title>[^<()]+ · GTT Sonar · plan</title>", later) and " fresh" not in "".join(m for m in re.findall(r'<details class="nrow[^"]*"', later)) and cards(needs_part(later)),
           "an open page lets go of it by itself when the day is over, with nothing else changing", words(at_first)[:200])
 
     age(dest, 30)
     old = dom(render("old"), "view=plan")
     low = words(old)
-    check(not any(f for f, _ in cards(needs_part(old))) and 'class="await freshbar"' not in old and "<title>GTT Sonar" in old and not re.search(r'class="amber">\d+ new', old),
+    check(not any(f for f, _ in cards(needs_part(old))) and 'class="await freshbar"' not in old and re.search(r"<title>[^<()]+ · GTT Sonar · plan</title>", old) is not None and not re.search(r'class="amber">\d+ new', old),
           "after a day nothing is new: no mark, no notice, no count", low[:600])
     check("gtt asks you" in low and cards(needs_part(old)), "and everything GTT asked still waits")
 

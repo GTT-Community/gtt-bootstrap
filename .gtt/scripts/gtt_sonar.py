@@ -1654,8 +1654,11 @@ def cmd_start(args):
         page_path = os.path.abspath(os.path.join(LOCAL, "sonar.html"))
         if not snap or not os.path.isfile(page_path):
             return 0
-        import pathlib
-        uri = pathlib.Path(page_path).as_uri()
+        try:
+            import gtt_link
+            served, _ = gtt_link.base()                 # the running Sonar of THIS project, or None: Sonar is raised only with `gtt sonar`
+        except Exception:                              # noqa: BLE001
+            served = None
         waiting = waiting_now(snap)
         blocked = (snap.get("summary") or {}).get("stories_blocked") or 0
         # The consultation thread (Claude web) is part of the same line while none is registered: one clause, said once, so the person knows it exists.
@@ -1669,15 +1672,17 @@ def cmd_start(args):
             head = f"{waiting} cosa(s) te esperan" if waiting else "nada te espera"
             tail = f" · {blocked} historia(s) bloqueada(s)" if blocked else ""
             tail += " · sin hilo de consulta en Claude web (arriba en Sonar: «Crear el hilo»)" if no_thread else ""
-            line = f"Sonar: {head}{tail} · {uri} (solo lectura; para responder desde la página: `gtt sonar`)"
+            where = f"levantado en {served}" if served else "para verlo: `gtt sonar`"
+            line = f"Sonar: {head}{tail} · {where}"
         else:
             head = f"{waiting} thing(s) wait for you" if waiting else "nothing waits for you"
             tail = f" · {blocked} blocked Stor{'y' if blocked == 1 else 'ies'}" if blocked else ""
             tail += " · no consultation thread in Claude web yet (top of Sonar: “Create the thread”)" if no_thread else ""
-            line = f"Sonar: {head}{tail} · {uri} (read only; to answer from the page: `gtt sonar`)"
+            where = f"running at {served}" if served else "to see it: `gtt sonar`"
+            line = f"Sonar: {head}{tail} · {where}"
         spawn_watcher()
-        if prefs().get("open_on_start"):
-            open_once(uri)
+        if served and prefs().get("open_on_start"):
+            open_once(served)
         print(line)
     except Exception:                                  # noqa: BLE001
         pass

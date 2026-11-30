@@ -2,7 +2,8 @@
 """A report that names something carries its Sonar link (gtt-link.sh) and the pending questions come with theirs.
 
   K1  every kind of ref has its place in Sonar and a ref with none is left out
-  K2  the address: the served page when Sonar answers, the static page when it does not, nothing for a project Sonar was never opened for
+  K2  the address: only the exact one, with its port, of a running server that says it holds THIS project; with no such server, no link - never a file
+  K6  several projects at once: each gets the port of its own Sonar and never another's; the session line never offers a file
   K3  a review opens the card of the entry it is about
   K4  `gtt-pending.sh show` carries the link of each open question and review, and stays as it was when there is none to give
   K5  the contract every ADE reads says it
@@ -17,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -34,8 +36,10 @@ def check(label, cond, detail=""):
 
 
 class Ping(http.server.BaseHTTPRequestHandler):
+    """A stand-in Sonar server: it answers the ping saying which projects it holds."""
+
     def do_GET(self):
-        body = b'{"sonar": true}' if self.path == "/_ping" else b"x"
+        body = json.dumps({"gtt": "sonar", "projects": self.server.projects}).encode() if self.path == "/_ping" else b"x"
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -45,11 +49,26 @@ class Ping(http.server.BaseHTTPRequestHandler):
         pass
 
 
+def sonar(projects):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Ping)
+    server.projects = projects
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def stop(server):
+    server.shutdown()
+    server.server_close()
+
+
+def announce(home, name, port):
+    write(os.path.join(home, "sonar", "servers", name + ".json"), json.dumps({"pid": 1, "port": port}))
+
+
 def link(cwd, *refs, home=None):
     env = dict(os.environ)
     if home:
         env["GTT_HOME"] = home
-    import subprocess
     done = subprocess.run(["bash", ".gtt/scripts/gtt-link.sh", *refs], cwd=cwd, capture_output=True, text=True, env=env)
     return done.returncode, done.stdout, done.stderr
 
@@ -81,26 +100,58 @@ def main():
         p = acc.fresh(project, tmp, "link")
         home = os.path.join(tmp, "home")
         os.makedirs(os.path.join(home, "sonar"))
+        mark = gtt_link.project_id(p)
         rc, out, err = link(p, "STORY-1", home=home)
-        check("a project Sonar was never opened for gets no link, and is told how to open it", rc == 0 and out == "" and "gtt sonar" in err, out + err)
+        check("with no Sonar running there is no link, and the person is told to raise it with `gtt sonar`", rc == 0 and out == "" and "gtt sonar" in err, out + err)
         write(os.path.join(p, ".gtt", "local", "sonar.html"), "<html></html>")
+        rc, out, err = link(p, "STORY-1", home=home)
+        check("a static page on disk gives no link either: never a file", out == "" and "file://" not in out + err, out + err)
+        server = sonar([mark])
+        port = server.server_address[1]
+        announce(home, mark, port)
         rc, out, err = link(p, "STORY-1", "EPIC-2", "nonsense", "STORY-1", home=home)
         lines = out.strip().splitlines()
-        check("with the page there and no server: the static page, one line per ref that has a place, without repeats",
-              len(lines) == 2 and all("file://" in l and "sonar.html#/view=plan&q=" in l for l in lines), out)
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Ping)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        port = server.server_address[1]
-        write(os.path.join(home, "sonar", "server.json"), json.dumps({"pid": 1, "port": port}))
-        rc, out, err = link(p, "STORY-1", home=home)
-        check("with Sonar answering: the served address, naming the project", out.startswith(f"STORY-1  http://127.0.0.1:{port}/#/view=plan&q=STORY-1&repo=") and "repo=" in out, out)
-        server.shutdown()
-        server.server_close()
-        server = None
-        rc, out, err = link(p, "STORY-1", home=home)
-        check("a server that stopped answering falls back to the static page", "file://" in out and "127.0.0.1" not in out, out)
+        check("with this project's Sonar running: the exact address with its port, naming the project, one line per ref that has a place, without repeats",
+              len(lines) == 2 and lines[0].startswith(f"STORY-1  http://127.0.0.1:{port}/#/view=plan&q=STORY-1&repo=") and "file://" not in out, out + err)
         rc, out, err = link(p, "--json", "PROP-1", home=home)
         check("--json is machine readable", json.loads(out)["links"][0]["ref"] == "PROP-1", out)
+        stop(server)
+        server = None
+        rc, out, err = link(p, "STORY-1", home=home)
+        check("a server that stopped answering gives no link", out == "" and "gtt sonar" in err, out + err)
+
+        # K6 ----------------------------------------------------------------------------------------------------
+        print("K6  several projects at once")
+        names = ["one", "two", "three", "four"]
+        many = {n: acc.fresh(project, tmp, "multi-" + n) for n in names}
+        multi = os.path.join(tmp, "home-multi")
+        servers = {n: sonar([gtt_link.project_id(many[n])]) for n in names}
+        for n in names:
+            announce(multi, gtt_link.project_id(many[n]), servers[n].server_address[1])
+        got = {n: link(many[n], "STORY-1", home=multi)[1] for n in names}
+        check("four projects, four Sonars: each gets the port of its own", all(got[n].startswith(f"STORY-1  http://127.0.0.1:{servers[n].server_address[1]}/") for n in names), str(got))
+        announce(multi, gtt_link.project_id(many["one"]), servers["two"].server_address[1])
+        rc, out, err = link(many["one"], "STORY-1", home=multi)
+        check("a port that now answers for another project is never given as this one's", out == "" and "gtt sonar" in err, out + err)
+        folder = sonar([gtt_link.project_id(many["one"]), gtt_link.project_id(many["three"])])
+        announce(multi, "f-0000000000000000", folder.server_address[1])
+        rc, out, err = link(many["one"], "STORY-1", home=multi)
+        check("a Sonar opened over a folder that holds the project serves for its link", f":{folder.server_address[1]}/" in out and "repo=" in out, out + err)
+        rc, out, err = link(many["three"], "STORY-1", home=multi)
+        check("and the project's own Sonar is preferred to it", f":{servers['three'].server_address[1]}/" in out, out + err)
+
+        def session_line(where):
+            done = subprocess.run(["bash", ".gtt/scripts/gtt-sonar.sh", "start"], cwd=where, capture_output=True, text=True, env=dict(os.environ, GTT_HOME=multi, GTT_SONAR_NO_WATCH="1"))
+            return done.stdout.strip()
+
+        line = session_line(many["two"])
+        check("the session line of a project whose Sonar runs gives its exact address", f"http://127.0.0.1:{servers['two'].server_address[1]}/" in line and "file://" not in line, line)
+        stop(servers["four"])
+        line = session_line(many["four"])
+        check("with it not running, the line says to raise it with `gtt sonar` and offers no address", "gtt sonar" in line and "file://" not in line and "http://" not in line, line)
+        for n in ("one", "two", "three"):
+            stop(servers[n])
+        stop(folder)
 
         # K3 + K4 -----------------------------------------------------------------------------------------------
         print("K3  a review opens the card of its entry; K4  the pending questions carry their link")
@@ -114,13 +165,17 @@ def main():
         check("(a proposal with its review is open)", rc == 0 and "REV-" in o, o + e)
         rev = re.search(r"REV-(\d+)", o).group(0)
         prop = re.search(r"proposals/(PROP-\d+)", o).group(1)
+        server = sonar([mark])
+        announce(home, mark, server.server_address[1])
         rc, out, err = link(p, rev, home=home)
         check(f"{rev} opens the card of {prop}", f"card={prop}" in out, out + err)
+        os.environ["GTT_HOME"] = home
         rc, out, err = bash(p, ".gtt/scripts/gtt-pending.sh", "show")
         check("the pending batch carries the link of each question", "↳ Sonar:" in out and f"card={prop}" in out, out[-500:])
-        os.remove(os.path.join(p, ".gtt", "local", "sonar.html"))
+        stop(server)
+        server = None
         rc, plain, err = bash(p, ".gtt/scripts/gtt-pending.sh", "show")
-        check("without a page for the project the batch is exactly what it was: no link line", "↳ Sonar:" not in plain and "REV-" in plain, plain[-300:])
+        check("with Sonar not running the batch carries no link line", "↳ Sonar:" not in plain and "REV-" in plain, plain[-300:])
 
         # K5 ----------------------------------------------------------------------------------------------------
         print("K5  the contract every ADE reads")

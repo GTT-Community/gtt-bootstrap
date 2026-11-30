@@ -3068,7 +3068,7 @@ function render() {
       try { var x = readHash(); delete x.at; history.replaceState(null, "", "#/" + Object.keys(x).filter(function (k) { return x[k] !== ""; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&")); } catch (e) {}
     }, 0);
   }
-  document.title = (FRESH_PAINTED ? "(" + freshItems(snap).length + ") " : "") + "GTT Sonar · " + view;     /* seen from another tab, while you are in the chat */
+  document.title = (FRESH_PAINTED ? "(" + freshItems(snap).length + ") " : "") + (snap && OK.length === 1 ? snap.repo.name + " · " : "") + "GTT Sonar · " + view;     /* seen from another tab, while you are in the chat */
 }
 function schedule() {
   if (timer) { clearTimeout(timer); timer = null; }

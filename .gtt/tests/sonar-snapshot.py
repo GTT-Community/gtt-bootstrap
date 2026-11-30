@@ -243,8 +243,8 @@ def main():
         check(snap["repo_state"] is None or isinstance(snap["repo_state"]["uncommitted"], int), "repo_state is a count or no data, never a guess", str(snap["repo_state"]))
         started = subprocess.run(["bash", ".gtt/scripts/gtt-sonar.sh", "start"], cwd=dest, capture_output=True, text=True, timeout=60)
         lines = [l for l in started.stdout.splitlines() if l.strip()]
-        check(started.returncode == 0 and len(lines) == 1 and lines[0].startswith("Sonar:") and "file://" in lines[0] and "sonar.html" in lines[0],
-              "`start` prints exactly one line: where the page is and what waits", started.stdout + started.stderr)
+        check(started.returncode == 0 and len(lines) == 1 and lines[0].startswith("Sonar:") and "`gtt sonar`" in lines[0] and "file://" not in lines[0] and "http://" not in lines[0],
+              "`start` prints exactly one line: what waits and, with Sonar not running for this project, that `gtt sonar` raises it - never a file", started.stdout + started.stderr)
         check(not os.path.exists(os.path.join(dest, ".gtt", "local", "sonar-opened")), "`start` opens nothing unless the human asked for it")
         prefs_run = subprocess.run(["bash", ".gtt/scripts/gtt-sonar.sh", "prefs", "--open-on-start", "on"], cwd=dest, capture_output=True, text=True, timeout=60)
         prefs_file = json.load(open(os.path.join(dest, ".gtt", "local", "sonar-prefs.json"), encoding="utf-8"))

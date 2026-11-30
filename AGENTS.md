@@ -338,7 +338,7 @@ In `.gtt/docs/agents/operations.md` → *Consultation thread*.
 
 ## Sonar links
 
-When you tell the human about an Epic, a Story, a proposal, an idea, a review, a decision or a gap, give its Sonar link so they go straight to it: `bash .gtt/scripts/gtt-link.sh REF [REF ...]` (one call for all the refs you name). It prints nothing when Sonar was not opened for the project and leaves out what has no place in it. Never build an address by hand, and never search for one.
+When you tell the human about an Epic, a Story, a proposal, an idea, a review, a decision or a gap, give its Sonar link so they go straight to it: `bash .gtt/scripts/gtt-link.sh REF [REF ...]` (one call for all the refs you name). It prints nothing unless this project's Sonar is running (then the exact address, with its port) and leaves out what has no place in it. Sonar is raised only with `gtt sonar`: with no link, tell the human to run it. Never build an address by hand, never search for one and never offer a `file://` page.
 
 In `.gtt/docs/agents/operations.md` → *Sonar links*.
 

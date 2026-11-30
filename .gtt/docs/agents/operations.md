@@ -516,8 +516,10 @@ searched or invented:
 | `ADR-n` | Design, the decisions |
 | `GAP-n`, `OBS-n`, a finding code (`GOV-…`, `DEF-…`, `DLV-…`, `GTT-…`) | Health, searched for it |
 
-The address is the one Sonar is served at when it is running and otherwise the static page the watcher keeps; for a project Sonar was never
-opened for it prints nothing (`gtt sonar` opens it) and a ref with no place is left out. Give the link after the thing it points to, on the
+**Sonar is raised only with `gtt sonar`.** The only address you ever give is the one this script prints: the exact one, with its port, of a server
+that is running now and says it holds this project (`gtt sonar` runs one per project, so several projects work side by side, each on its own
+port). With no such server it prints nothing: say that Sonar is not running and that `gtt sonar` raises it. Never offer a `file://` page, an
+address from earlier in the conversation or one built by hand. A ref with no place is left out. Give the link after the thing it points to, on the
 same line or the next, and only for what you name: a report is not a table of links. `gtt-pending.sh show` already carries the link of each
 open question and review, so show its output as it is.
 

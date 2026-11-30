@@ -165,7 +165,7 @@
       "title": "AGENTS.md — GTT Bootstrap Agent Contract",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "a7c3a06da809b7894694086fc3f58a69e2b57c1eba2d8c49853c0591531bc551",
+      "sha256": "09b0d2a6b2406b7709ece0261a989916edf2dac451c606cb000496d6d73062a8",
       "aliases": [],
       "sections": [
         {
@@ -3435,7 +3435,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "58bd2041d711e4b4f695f77c8c9ba8d5728371e55f1ff0d64f25629b7473b7d5",
+      "sha256": "0720cf86d287d3f294e88b1dfe491aad5cc0240d6cdd6354d5103197db3b38b6",
       "aliases": [],
       "sections": [
         {
@@ -3444,7 +3444,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 553
+          "line_end": 555
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3580,23 +3580,23 @@
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
           "line_start": 505,
-          "line_end": 523
+          "line_end": 525
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 524,
-          "line_end": 534
+          "line_start": 526,
+          "line_end": 536
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 535,
-          "line_end": 553
+          "line_start": 537,
+          "line_end": 555
         }
       ],
       "references": [],
@@ -5550,7 +5550,7 @@
       "title": "GTT Bootstrap — Usage Guide",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "fc5e124d3eb0b3e872017818743f6c7ddaf92496a2cacbcc9a1b5502ed677997",
+      "sha256": "599ac4cb8d258cd1c6724d6cb99675eb8704a2a0ebf9baa2115e0cc358f42594",
       "aliases": [],
       "sections": [
         {
@@ -5559,7 +5559,7 @@
           "anchor": "gtt-bootstrap--usage-guide",
           "path": "GTT Bootstrap — Usage Guide",
           "line_start": 1,
-          "line_end": 576
+          "line_end": 581
         },
         {
           "heading": "The normal workflow",
@@ -5671,151 +5671,151 @@
           "anchor": "sonar-see-everything-in-one-page",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page",
           "line_start": 265,
-          "line_end": 322
+          "line_end": 327
         },
         {
           "heading": "Ideas",
           "level": 3,
           "anchor": "ideas",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page > Ideas",
-          "line_start": 278,
-          "line_end": 284
+          "line_start": 283,
+          "line_end": 289
         },
         {
           "heading": "Notes",
           "level": 3,
           "anchor": "notes",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page > Notes",
-          "line_start": 285,
-          "line_end": 300
+          "line_start": 290,
+          "line_end": 305
         },
         {
           "heading": "Thinking the questions through in Claude web",
           "level": 3,
           "anchor": "thinking-the-questions-through-in-claude-web",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page > Thinking the questions through in Claude web",
-          "line_start": 301,
-          "line_end": 322
+          "line_start": 306,
+          "line_end": 327
         },
         {
           "heading": "Protected artifacts (GTTGuard)",
           "level": 2,
           "anchor": "protected-artifacts-gttguard",
           "path": "GTT Bootstrap — Usage Guide > Protected artifacts (GTTGuard)",
-          "line_start": 323,
-          "line_end": 362
+          "line_start": 328,
+          "line_end": 367
         },
         {
           "heading": "Request example (            )",
           "level": 2,
           "anchor": "request-example-------------",
           "path": "GTT Bootstrap — Usage Guide > Request example (            )",
-          "line_start": 363,
-          "line_end": 395
+          "line_start": 368,
+          "line_end": 400
         },
         {
           "heading": "Context layers",
           "level": 2,
           "anchor": "context-layers",
           "path": "GTT Bootstrap — Usage Guide > Context layers",
-          "line_start": 396,
-          "line_end": 434
+          "line_start": 401,
+          "line_end": 439
         },
         {
           "heading": "L0 — governed context",
           "level": 3,
           "anchor": "l0--governed-context",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L0 — governed context",
-          "line_start": 398,
-          "line_end": 405
+          "line_start": 403,
+          "line_end": 410
         },
         {
           "heading": "L1 — architecture decisions",
           "level": 3,
           "anchor": "l1--architecture-decisions",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L1 — architecture decisions",
-          "line_start": 406,
-          "line_end": 413
+          "line_start": 411,
+          "line_end": 418
         },
         {
           "heading": "L2 — documentation",
           "level": 3,
           "anchor": "l2--documentation",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L2 — documentation",
-          "line_start": 414,
-          "line_end": 421
+          "line_start": 419,
+          "line_end": 426
         },
         {
           "heading": "L3 — implementation",
           "level": 3,
           "anchor": "l3--implementation",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L3 — implementation",
-          "line_start": 422,
-          "line_end": 434
+          "line_start": 427,
+          "line_end": 439
         },
         {
           "heading": "Freeze and the two-regime model",
           "level": 2,
           "anchor": "freeze-and-the-two-regime-model",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model",
-          "line_start": 435,
-          "line_end": 460
+          "line_start": 440,
+          "line_end": 465
         },
         {
           "heading": "Bootstrap regime",
           "level": 3,
           "anchor": "bootstrap-regime",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model > Bootstrap regime",
-          "line_start": 439,
-          "line_end": 446
+          "line_start": 444,
+          "line_end": 451
         },
         {
           "heading": "Governed regime",
           "level": 3,
           "anchor": "governed-regime",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model > Governed regime",
-          "line_start": 447,
-          "line_end": 460
+          "line_start": 452,
+          "line_end": 465
         },
         {
           "heading": "Keeping context useful",
           "level": 2,
           "anchor": "keeping-context-useful",
           "path": "GTT Bootstrap — Usage Guide > Keeping context useful",
-          "line_start": 461,
-          "line_end": 472
+          "line_start": 466,
+          "line_end": 477
         },
         {
           "heading": "Tool-specific adapters",
           "level": 2,
           "anchor": "tool-specific-adapters",
           "path": "GTT Bootstrap — Usage Guide > Tool-specific adapters",
-          "line_start": 473,
-          "line_end": 497
+          "line_start": 478,
+          "line_end": 502
         },
         {
           "heading": "Operational checklist",
           "level": 2,
           "anchor": "operational-checklist",
           "path": "GTT Bootstrap — Usage Guide > Operational checklist",
-          "line_start": 498,
-          "line_end": 525
+          "line_start": 503,
+          "line_end": 530
         },
         {
           "heading": "Guiding principle",
           "level": 2,
           "anchor": "guiding-principle",
           "path": "GTT Bootstrap — Usage Guide > Guiding principle",
-          "line_start": 526,
-          "line_end": 576
+          "line_start": 531,
+          "line_end": 581
         },
         {
           "heading": "Deployment target: bootstrap repository vs. host project",
           "level": 3,
           "anchor": "deployment-target-bootstrap-repository-vs-host-project",
           "path": "GTT Bootstrap — Usage Guide > Guiding principle > Deployment target: bootstrap repository vs. host project",
-          "line_start": 532,
-          "line_end": 576
+          "line_start": 537,
+          "line_end": 581
         }
       ],
       "references": [],
@@ -5837,7 +5837,7 @@
       "title": "GTT Bootstrap — Guía de uso",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "662d5cbe626dc97a15364948d59ae9fc7aecbdc0c8216ce1998db2b39f166c5f",
+      "sha256": "d255b9709bf200f0e23d4aba6dc486c4203db4e30d03d21faf76cbea1943943b",
       "aliases": [],
       "sections": [
         {
@@ -5846,7 +5846,7 @@
           "anchor": "gtt-bootstrap--guía-de-uso",
           "path": "GTT Bootstrap — Guía de uso",
           "line_start": 1,
-          "line_end": 581
+          "line_end": 586
         },
         {
           "heading": "Flujo normal",
@@ -5958,151 +5958,151 @@
           "anchor": "sonar-todo-en-una-página",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página",
           "line_start": 267,
-          "line_end": 325
+          "line_end": 330
         },
         {
           "heading": "Ideas",
           "level": 3,
           "anchor": "ideas",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página > Ideas",
-          "line_start": 280,
-          "line_end": 287
+          "line_start": 285,
+          "line_end": 292
         },
         {
           "heading": "Notas",
           "level": 3,
           "anchor": "notas",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página > Notas",
-          "line_start": 288,
-          "line_end": 303
+          "line_start": 293,
+          "line_end": 308
         },
         {
           "heading": "Pensar las preguntas en Claude web",
           "level": 3,
           "anchor": "pensar-las-preguntas-en-claude-web",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página > Pensar las preguntas en Claude web",
-          "line_start": 304,
-          "line_end": 325
+          "line_start": 309,
+          "line_end": 330
         },
         {
           "heading": "Artefactos protegidos (GTTGuard)",
           "level": 2,
           "anchor": "artefactos-protegidos-gttguard",
           "path": "GTT Bootstrap — Guía de uso > Artefactos protegidos (GTTGuard)",
-          "line_start": 326,
-          "line_end": 369
+          "line_start": 331,
+          "line_end": 374
         },
         {
           "heading": "Ejemplo de solicitud (            )",
           "level": 2,
           "anchor": "ejemplo-de-solicitud-------------",
           "path": "GTT Bootstrap — Guía de uso > Ejemplo de solicitud (            )",
-          "line_start": 370,
-          "line_end": 400
+          "line_start": 375,
+          "line_end": 405
         },
         {
           "heading": "Capas de contexto",
           "level": 2,
           "anchor": "capas-de-contexto",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto",
-          "line_start": 401,
-          "line_end": 439
+          "line_start": 406,
+          "line_end": 444
         },
         {
           "heading": "L0 — contexto gobernado",
           "level": 3,
           "anchor": "l0--contexto-gobernado",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L0 — contexto gobernado",
-          "line_start": 403,
-          "line_end": 410
+          "line_start": 408,
+          "line_end": 415
         },
         {
           "heading": "L1 — decisiones arquitectónicas",
           "level": 3,
           "anchor": "l1--decisiones-arquitectónicas",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L1 — decisiones arquitectónicas",
-          "line_start": 411,
-          "line_end": 418
+          "line_start": 416,
+          "line_end": 423
         },
         {
           "heading": "L2 — documentación",
           "level": 3,
           "anchor": "l2--documentación",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L2 — documentación",
-          "line_start": 419,
-          "line_end": 426
+          "line_start": 424,
+          "line_end": 431
         },
         {
           "heading": "L3 — implementación",
           "level": 3,
           "anchor": "l3--implementación",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L3 — implementación",
-          "line_start": 427,
-          "line_end": 439
+          "line_start": 432,
+          "line_end": 444
         },
         {
           "heading": "Freeze y modelo de dos regímenes",
           "level": 2,
           "anchor": "freeze-y-modelo-de-dos-regímenes",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes",
-          "line_start": 440,
-          "line_end": 465
+          "line_start": 445,
+          "line_end": 470
         },
         {
           "heading": "Régimen de bootstrap",
           "level": 3,
           "anchor": "régimen-de-bootstrap",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes > Régimen de bootstrap",
-          "line_start": 444,
-          "line_end": 451
+          "line_start": 449,
+          "line_end": 456
         },
         {
           "heading": "Régimen gobernado",
           "level": 3,
           "anchor": "régimen-gobernado",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes > Régimen gobernado",
-          "line_start": 452,
-          "line_end": 465
+          "line_start": 457,
+          "line_end": 470
         },
         {
           "heading": "Mantener útil el contexto",
           "level": 2,
           "anchor": "mantener-útil-el-contexto",
           "path": "GTT Bootstrap — Guía de uso > Mantener útil el contexto",
-          "line_start": 466,
-          "line_end": 477
+          "line_start": 471,
+          "line_end": 482
         },
         {
           "heading": "Adaptadores por herramienta",
           "level": 2,
           "anchor": "adaptadores-por-herramienta",
           "path": "GTT Bootstrap — Guía de uso > Adaptadores por herramienta",
-          "line_start": 478,
-          "line_end": 502
+          "line_start": 483,
+          "line_end": 507
         },
         {
           "heading": "Checklist operativo",
           "level": 2,
           "anchor": "checklist-operativo",
           "path": "GTT Bootstrap — Guía de uso > Checklist operativo",
-          "line_start": 503,
-          "line_end": 530
+          "line_start": 508,
+          "line_end": 535
         },
         {
           "heading": "Principio rector",
           "level": 2,
           "anchor": "principio-rector",
           "path": "GTT Bootstrap — Guía de uso > Principio rector",
-          "line_start": 531,
-          "line_end": 581
+          "line_start": 536,
+          "line_end": 586
         },
         {
           "heading": "Destino del despliegue: repositorio Bootstrap vs. proyecto anfitrión",
           "level": 3,
           "anchor": "destino-del-despliegue-repositorio-bootstrap-vs-proyecto-anfitrión",
           "path": "GTT Bootstrap — Guía de uso > Principio rector > Destino del despliegue: repositorio Bootstrap vs. proyecto anfitrión",
-          "line_start": 537,
-          "line_end": 581
+          "line_start": 542,
+          "line_end": 586
         }
       ],
       "references": [],

@@ -268,6 +268,11 @@ GTT Sonar is the visible face of observation. `gtt sonar` generates one HTML pag
 run in a folder that holds your projects (`cd ~/dev && gtt sonar`) it finds every GTT project under it and shows them all, to move between them in the page; nothing to list or register. A project with an older Bootstrap is read with the newer one, without touching it. It is the departures board of an airport:
 you see what leaves, what is late and what waits for you, but nothing is launched from the screen.
 
+- **Several projects at once:** run `gtt sonar` inside each one. Each project has **its own Sonar on its own port** (it tries to use the same one every time), reads
+  only its own with its own release, and the browser tab says its name. `gtt sonar status` lists the ones running; `gtt sonar stop` closes the one of the project you are
+  in and `gtt sonar stop --all` closes them all.
+- **Raised only with `gtt sonar`:** the chat gives you a link only when that project's Sonar is running, and it is the exact address with its port. Otherwise it
+  tells you to run `gtt sonar`. It never offers a file. The static page is still there when you ask for it (`gtt sonar --static`).
 - **Three views:** portfolio (all your projects, and *I need you*: only what holds work back, ordered by the open Stories each item unblocks. That is open questions, Epics with work already built or under way and no approval yet (one batch command when there are several) and promotion sets ready to apply. Epics with no movement wait in a collapsed list), project (what is coming, the flow line per Epic, the Stories by state, the signals) and latest (what Claude, you and GTT did, by day).
 - **Read only.** The page does not read or write anything: it is drawn from a snapshot GTT calculated (`gtt-sonar.sh snapshot`). Every act that is yours is a command with a *copy* button; you run it in the terminal.
 - **Derived and disposable.** `.gtt/local/sonar.html` and `sonar.json` are outside git; delete them and `gtt sonar` brings them back. The portfolio page lives in `~/.gtt/sonar/index.html`.

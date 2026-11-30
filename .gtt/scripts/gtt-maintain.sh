@@ -62,7 +62,7 @@ else
 fi
 
 out="$(bash .gtt/scripts/gtt-reconcile.sh 2>&1)"
-if printf '%s' "$out" | grep -q 'nothing to reconcile'; then
+if grep -q 'nothing to reconcile' <<<"$out"; then
   out="$(bash .gtt/scripts/gtt-index.sh 2>&1)"
   if [ $? -eq 0 ]; then
     echo "$OK Index rebuilt$(printf '%s\n' "$out" | sed -n 's/^gtt-index: OK - \(.*\) indexed.*/ (\1)/p')."
