@@ -48,7 +48,7 @@
     "answer_chars": 120,
     "plain_chars": 420,
     "cites": { "max": 2, "quote_min": 12, "quote_max": 160 },
-    "plain_min_chars": 40,
+    "plain_min_chars": 40, "topic_chars": 60,
     "terms": { "max": 4 },
     "long_token": 40,
     "note": "A question may use ask_max_lines (each option carries a description line); a decision max_lines. The limits apply to what the engine writes (up to and including the answer label); the answer area is the human's and is only checked for key shapes and its line length."
@@ -61,6 +61,8 @@
     "promote": { "en": "Review what changes and run the command in your terminal. Only you promote: the agent prepared it and cannot apply it.", "es": "Revisa qué cambia y ejecuta el comando en tu terminal. Solo tú promueves: el agente lo preparó y no puede aplicarlo." },
     "ratify": { "en": "Approve it in your terminal with the command shown. Only you approve: until then it stays proposed.", "es": "Apruébalo en tu terminal con el comando que se muestra. Solo tú apruebas: hasta entonces queda propuesto." },
     "adopt": { "en": "Adopt this draft into the inbox with the command shown, or leave it where it is.", "es": "Adopta este borrador en la Bandeja con el comando que se muestra, o déjalo donde está." },
+    "observation": { "en": "GTT saw something that differs from the design. Decide in your terminal with one of the commands shown: accept it, reject it or defer it.", "es": "GTT vio algo que difiere del diseño. Decide en tu terminal con uno de los comandos que se muestran: aceptarlo, rechazarlo o diferirlo." },
+    "freeze": { "en": "Freeze in your terminal with the command shown. Only you freeze: until then the design of this change is not yet the authority.", "es": "Congela en tu terminal con el comando que se muestra. Solo tú congelas: hasta entonces el diseño de este cambio aún no es la autoridad." },
     "blocked": { "en": "A Story cannot continue until you decide what blocks it. Open it and answer, or tell the agent how to unblock it.", "es": "Una Story no puede continuar hasta que decidas qué la bloquea. Ábrela y responde, o dile al agente cómo destrabarla." }
   },
   "cites": {

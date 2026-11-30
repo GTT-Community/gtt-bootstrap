@@ -12,7 +12,7 @@ or a conversation:
         decide, the last validation and the next step - in at most 12 lines
   gtt_flow.py state
         a hash of the working state, for the validation cache and the checkpoint
-  gtt_flow.py stage NAME --reason TEXT [--origin PROP-n|IDEA-n] SRC=DEST ...
+  gtt_flow.py stage NAME --reason TEXT [--topic TEXT --plain TEXT] [--origin PROP-n|IDEA-n] SRC=DEST ...
         prepare a promotion set under gtt-domain/proposals/staged/NAME/ (an agent may run this)
   gtt_flow.py promote NAME | promote --undo NAME
         apply a staged set, all or nothing, after the human types `apply` (the human runs this)
@@ -556,6 +556,19 @@ def cmd_stage(args):
             print(f"gtt-stage: {problem}", file=sys.stderr)
             return 1
         origin = entry_["ref"]
+    import gtt_handoff
+    import gtt_pending
+    limits = gtt_pending.contract()["limits"]
+    plain = " ".join((args.plain or "").split()) or None
+    topic = " ".join((args.topic or "").split()) or None
+    title, inherited = gtt_handoff.entry_words(origin) if origin else (None, None)
+    short_, long_, most = limits["plain_min_chars"], limits["plain_chars"], limits["topic_chars"]
+    if (plain and not short_ <= len(plain) <= long_) or (not plain and not inherited) or (topic and len(topic) > most) or (not topic and not title):
+        print("gtt-stage: the person who applies this set reads a topic and what it is about in their words, in Sonar and in the chat, not your --reason. "
+              f"Add `--topic \"what it is about\"` (up to {most} characters) and `--plain \"what changes and why, for someone who was not in the "
+              f"session\"` ({short_} to {long_} characters, any code or name explained). With `--origin PROP-n` the proposal's title and "
+              "`In plain words` are used. Nothing was staged.", file=sys.stderr)
+        return 1
     files = []
     for source, dest in pairs:
         staged = dest.replace("/", "__") + ".staged"
@@ -569,6 +582,7 @@ def cmd_stage(args):
             shutil.copyfile(source, target)
         files.append({"from": staged, "to": dest, "sha_before": sha256(dest)})
     record = {"schema": 1, "name": args.name, "reason": args.reason.strip().splitlines()[0], "files": files}
+    record.update({k: v for k, v in (("topic", topic), ("plain", plain)) if v})     # without them, the origin's title and `In plain words` are read where they are
     if origin:
         import gtt_inbox
         record["origin"] = origin
@@ -962,7 +976,7 @@ def main(argv):
     p = sub.add_parser("review"); p.add_argument("--files", action="store_true"); p.add_argument("--json", action="store_true")
     p.add_argument("--gate", action="store_true"); p.set_defaults(func=cmd_review)
     p = sub.add_parser("state"); p.set_defaults(func=cmd_state)
-    p = sub.add_parser("stage"); p.add_argument("name"); p.add_argument("--reason", required=True); p.add_argument("--origin"); p.add_argument("pairs", nargs="+"); p.set_defaults(func=cmd_stage)
+    p = sub.add_parser("stage"); p.add_argument("name"); p.add_argument("--reason", required=True); p.add_argument("--topic"); p.add_argument("--plain"); p.add_argument("--origin"); p.add_argument("pairs", nargs="+"); p.set_defaults(func=cmd_stage)
     p = sub.add_parser("promote"); p.add_argument("--undo", action="store_true"); p.add_argument("name")
     p.add_argument("--confirmed", action="store_true", help="the human already confirmed through the CLI; no prompt")
     p.add_argument("--non-interactive", action="store_true", help="show the set and its diff without asking; with --confirmed, apply it")

@@ -236,6 +236,34 @@ a.fig:hover .go,a.fig:focus-visible .go{color:var(--agent)}
 .nrow{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:18px 20px;border-bottom:1px solid var(--line-soft)}
 .nrow:last-child{border-bottom:0}
 .nrow.more{justify-content:center;padding:12px}
+/* what waits is one line each; only what is opened shows its context. What is recent wears an amber edge and age; nothing moves. */
+.ngroup{margin:0;display:flex;gap:8px;align-items:baseline;padding:10px 20px;border-bottom:1px solid var(--line-soft);background:var(--rail);font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+.ngroup.asked{color:var(--needs)}
+details.nrow{display:block;padding:0}
+details.nrow.fresh{box-shadow:inset 4px 0 0 var(--needs)}
+.nline{display:flex;gap:4px 14px;align-items:baseline;padding:13px 20px;cursor:pointer;list-style:none}
+.nline::-webkit-details-marker,.nfold>summary::-webkit-details-marker{display:none}
+.nline::before,.nfold>summary::before{content:"\25B8";color:var(--dim);flex:0 0 10px}
+details[open]>.nline::before,.nfold[open]>summary::before{content:"\25BE"}
+.nline .ref{flex:0 0 auto;min-width:74px}
+.nline .ntext{flex:1;min-width:0;overflow-wrap:anywhere}
+.nline .ntext b{font-weight:620;margin-right:10px}
+.age{flex:0 0 auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.age.fresh{color:var(--needs);font-weight:700}
+.nbody{padding:0 20px 18px 44px;display:flex;flex-direction:column;gap:2px}
+.nbody>.acts{margin-top:8px}
+.nfoot{display:flex;gap:8px 16px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.ntech{font-size:12px;color:var(--dim);min-width:0}
+.ntech summary{cursor:pointer}
+.ntech div{margin-top:4px;font-family:var(--mono);overflow-wrap:anywhere}
+.nfold{border-bottom:1px solid var(--line-soft)}
+.nfold:last-child{border-bottom:0}
+.nfold>summary{display:flex;gap:8px 14px;align-items:baseline;padding:10px 20px;cursor:pointer;list-style:none;background:var(--rail);font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+.nfold>div{border-top:1px solid var(--line-soft)}
+@media (max-width:640px){.nline{flex-wrap:wrap}.nline .ntext{flex-basis:100%;order:3;padding-left:24px}.nline .age{margin-left:auto}.nbody{padding-left:20px}}
+.tag.fresh{background:var(--needs);border-color:var(--needs);color:var(--bg);font-weight:700;white-space:nowrap;margin-left:8px}
+.await.freshbar{border-color:var(--needs-line);background:var(--needs-bg)}
+.await.freshbar a{color:var(--needs);font-weight:700;white-space:nowrap}
 .dcard{display:block}
 .dcard .dhead{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 .dcard .dhead b{font-size:15.5px}
@@ -627,7 +655,7 @@ var STR = {
     ityp: { "idea": "idea", "solicitud": "solicitud", "adr": "ADR", "proposal": "propuesta" }, ihuman: "persona", iagent: "agente", fromW: "de", forW: "para", daysW: "d en la etapa",
     lvl: { "arch": "arquitectura", "spec": "especificación", "scope": "alcance", "work": "trabajo", "non-goal": "no-objetivo" }, prio: { "urgent": "urgente", "normal": "normal", "low": "baja" },
     prioW: "prioridad", originW: "origen", trailW: "rastro", textW: "texto", openCard: "abrir", closeCard: "cerrar", youDo: "te toca",
-    kinds: { "review": "revisión", "ratify": "por ratificar", "adr-hand": "ADR a mano", "ask": "pregunta", "epic": "épica", "epic-batch": "lote de épicas", "blocked": "bloqueada" },
+    kinds: { "review": "revisión", "ratify": "por ratificar", "adr-hand": "ADR a mano", "ask": "pregunta", "observation": "observación", "epic": "épica", "epic-batch": "lote de épicas", "blocked": "bloqueada" },
     hows: { "decide": "decide", "provide": "entrega", "blocked": "bloqueada", "ratify": "ratifica", "adopt": "adopta" },
     decisions: "decisiones", decisionsNone: "Aún no hay ADR ni cambios registrados.", decKinds: { "adr": "ADR", "change": "CAMBIO" }, producedBy: "producida por", cInbox: "bandeja",
     inboxWords: { "new": "nuevas", "review": "por revisar", "ratify": "por ratificar" }, bkOrigin: "origen", bkPriority: "prioridad",
@@ -680,7 +708,7 @@ var STR = {
     ityp: { "idea": "idea", "solicitud": "request", "adr": "ADR", "proposal": "proposal" }, ihuman: "person", iagent: "agent", fromW: "from", forW: "for", daysW: "d in stage",
     lvl: { "arch": "architecture", "spec": "specification", "scope": "scope", "work": "work", "non-goal": "non-goal" }, prio: { "urgent": "urgent", "normal": "normal", "low": "low" },
     prioW: "priority", originW: "origin", trailW: "trail", textW: "text", openCard: "open", closeCard: "close", youDo: "your move",
-    kinds: { "review": "review", "ratify": "to ratify", "adr-hand": "hand-written ADR", "ask": "question", "epic": "epic", "epic-batch": "epic batch", "blocked": "blocked" },
+    kinds: { "review": "review", "ratify": "to ratify", "adr-hand": "hand-written ADR", "ask": "question", "observation": "observation", "epic": "epic", "epic-batch": "epic batch", "blocked": "blocked" },
     hows: { "decide": "decide", "provide": "provide", "blocked": "blocked", "ratify": "ratify", "adopt": "adopt" },
     decisions: "decisions", decisionsNone: "No ADR or change recorded yet.", decKinds: { "adr": "ADR", "change": "CHANGE" }, producedBy: "produced by", cInbox: "inbox",
     inboxWords: { "new": "new", "review": "to review", "ratify": "to ratify" }, bkOrigin: "origin", bkPriority: "priority",
@@ -1222,7 +1250,8 @@ function topBar2(view, snap) {
   var hn = snap ? healthN(snap) : { n: 0, amber: false };
   var tabs = [];
   if (OK.length > 1) tabs.push(tab("portfolio", L("portafolio", "portfolio")));
-  tabs.push(tab("plan", L("plan", "plan")), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
+  var nf = snap ? freshItems(snap).length : 0;
+  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
     tab("health", L("salud", "health"), hn.n, hn.amber), tab("design", L("diseño", "design")), tab("help", L("guía", "guide")));
   var paused = st.pause === "1";
   var mode = snap && editable(snap) ? h("span", { class: "edit", text: L("editable", "editable") }) : h("span", { class: "edit ro", text: L("solo lectura", "read only") });
@@ -1428,10 +1457,14 @@ function attention(snap) {
     held[id] = held[id] || [];
     if (held[id].indexOf(f.ref) < 0) held[id].push(f.ref);
   });
-  function push(it) { if (refs[it.ref]) return; refs[it.ref] = true; items.push(it); }
+  var asked = snap.asked || {};
+  var fyi = [];
+  function push(it) { if (refs[it.ref]) return; refs[it.ref] = true; it.at = asked[it.ref] || null; items.push(it); }
   (snap.needs_you || []).forEach(function (n) {
     (n.unblocks || []).concat(n.kind === "blocked" ? [n.ref] : []).forEach(function (x) { stories[x] = true; });
-    push({ ref: n.ref, title: n.title || n.ref, sub: [(T.hows[n.how] || T.kinds[n.kind] || n.kind)].concat(n.unblocks && n.unblocks.length ? [L("destraba ", "unblocks ") + n.unblocks.join(", ")] : []).concat(n.note ? [n.note] : []).join(" · "),
+    var said = n.kind === "epic" || n.kind === "epic-batch" || n.kind === "blocked";
+    push({ ref: n.ref, title: n.ask || n.title || n.ref, sub: (n.unblocks && n.unblocks.length ? [L("destraba ", "unblocks ") + n.unblocks.join(", ")] : []).concat(said && n.note ? [n.note] : []).join(" · "),
+      changes: n.changes || null, blocks: n.unblocks && n.unblocks.length ? null : n.blocks || null, detail: n.detail || null,
       choices: n.choices || null, context: n.context || null, terms: n.terms || null, cites: n.cites || null, todo: n.todo || null, why: n.why || null, until: n.until || null, command: n.command || null, kind: n.kind, target: n.entry || n.ref });
   });
   var holding = findings.filter(function (f) { return f.code === "GOV-GAP" && (held[f.ref] || f.level !== "NOTICE"); })
@@ -1439,14 +1472,17 @@ function attention(snap) {
   holding.forEach(function (f) {
     var who = held[f.ref] || [];
     gaps[f.ref] = true; who.forEach(function (x) { stories[x] = true; });
-    push({ ref: f.ref, title: f.text, sub: L("vacío abierto", "open gap") + (who.length ? " · " + L("frena ", "holds ") + who.slice(0, 3).join(", ") + (who.length > 3 ? " +" + (who.length - 3) : "") : " · " + L("bloqueante", "blocking")), about: f.ref, kind: "gap", target: who[0] || f.epic || f.ref });
+    var card = f.card || {};
+    push({ ref: f.ref, title: card.ask || f.text, context: card.context || null, sub: who.length ? L("frena ", "holds ") + who.slice(0, 3).join(", ") + (who.length > 3 ? " +" + (who.length - 3) : "") : L("bloqueante", "blocking"), about: f.ref, kind: "gap", target: who[0] || f.epic || f.ref });
   });
   findings.forEach(function (f) {
-    if (f.code === "GOV-DEC") push({ ref: f.ref, title: f.text, sub: L("decidió el agente y debes saberlo", "the agent decided and you should know"), kind: "dec", target: f.ref });
-    else if (f.code === "GOV-RUN") push({ ref: f.ref, title: f.text, sub: L("varios actos tuyos listos", "several acts of yours are ready"), command: f.fix.command, kind: "run", target: f.ref });
+    var card = f.card || {};
+    if (f.code === "GOV-DEC") fyi.push({ ref: f.ref, title: card.ask || f.text, context: card.context || null, sub: "", kind: "dec", target: f.ref, at: asked[f.ref] || null });
+    else if (f.code === "GOV-RUN") push({ ref: f.ref, title: card.ask || f.text, context: card.context || null, sub: "", command: f.fix.command, kind: "run", target: f.ref });
   });
   var quiet = findings.filter(function (f) {
-    if (f.level !== "NOTICE" || f.code === "GOV-DEC" || f.code === "GOV-RUN") return false;
+    if (f.level !== "NOTICE" || f.code === "GOV-RUN") return false;
+    if (f.code === "GOV-OBSERVATION") return !refs[f.observation];
     if (f.code === "GOV-GAP") return !gaps[f.ref];
     if (f.code === "DEF-STORY-GAP") return !gaps[gapIdOf(f)];
     if (f.code === "DEF-EPIC-PROPOSED" || f.code === "DEF-EPIC-INTENT") return !refs[f.ref];
@@ -1457,12 +1493,41 @@ function attention(snap) {
   var failed = (snap.health || []).filter(function (c) { return c.status === "fail" && !stood[c.id]; }).length;
   var blocking = urgent.filter(function (f) { return f.level === "BLOCKING"; }).length;
   var old = findings.length ? 0 : (snap.signals || []).filter(function (x) { return x.level === "WARNING" || x.level === "GOVERNANCE"; }).length;
-  var out = { lang: LANG, items: items, refs: refs, gaps: gaps, held: held, stories: stories, quiet: quiet, quietSet: new Set(quiet), urgent: urgent,
+  var out = { lang: LANG, items: items, fyi: fyi, refs: refs, gaps: gaps, held: held, stories: stories, quiet: quiet, quietSet: new Set(quiet), urgent: urgent,
     alerts: { n: urgent.length + failed + old, blocking: blocking, failed: failed } };
   if (ATTN) ATTN.set(snap, out);
   return out;
 }
 function needItems(snap) { return attention(snap).items; }
+
+/* ---------- just asked: what the chat asked in the last FRESH_HOURS and still waits. It goes first and says how long ago ---------- */
+var FRESH_HOURS = 24, NEEDS_SHOWN = 8, FRESH_PAINTED = "";
+function isAsked(it) { return !!it.at || ["ask", "review", "observation", "ratify", "run"].indexOf(it.kind) >= 0; }
+function askedItems(snap) {               /* what GTT asks, the newest first; what has no known time keeps the engine's order, after */
+  return needItems(snap).filter(isAsked).map(function (it, i) { return [it, i]; })
+    .sort(function (a, b) { return (Date.parse(b[0].at || "") || 0) - (Date.parse(a[0].at || "") || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+}
+function isFresh(it) { var t = Date.parse(it.at || ""); return !!t && Date.now() - t < FRESH_HOURS * 3600000; }
+function freshItems(snap) { return needItems(snap).filter(isFresh).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
+function freshKey(snap) { return snap ? freshItems(snap).map(function (n) { return n.ref; }).join(",") : ""; }
+function askedText(el) { el.textContent = el.getAttribute("data-pre") + ago(el.getAttribute("data-asked")); return el; }
+function askedAge(n) {
+  if (!n.at || !ago(n.at)) return null;
+  return askedText(h("span", { class: "age" + (isFresh(n) ? " fresh" : ""), "data-asked": n.at, "data-pre": "", title: L("Cuándo se pidió en el chat: ", "When it was asked in the chat: ") + new Date(n.at).toLocaleString() }));
+}
+function freshBar(snap) {                 /* on every other view: one line that takes you there */
+  var list = freshItems(snap); if (!list.length) return null;
+  return h("div", { class: "await freshbar", role: "status", "aria-label": L("nuevo en lo que GTT te pide", "new in what GTT asks you") },
+    h("span", { class: "at", text: L("GTT te pide", "GTT asks you") + " · " + list.length + " " + L(list.length > 1 ? "nuevos" : "nuevo", "new") }),
+    h("span", { class: "small", text: list[0].title }),
+    h("a", { href: hashWith({ view: "plan", at: "needs-h", na: "" }), text: L("verlo →", "see it →") }));
+}
+/* Ages move even when nothing else changes (the served page repaints only on new content). */
+setInterval(function () {
+  var a = document.activeElement, typing = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"));
+  if (freshKey(currentSnap()) !== FRESH_PAINTED && !typing && readHash().pause !== "1") { render(); return; }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-asked]"), askedText);
+}, 30000);
 function isQuiet(snap, f) { return attention(snap).quietSet.has(f); }
 /* "your move" is said only of what waits for an act today; what has no urgency just says whose it is. */
 function whoWord(snap, f) { if (!isQuiet(snap, f)) return ownerWord(f.owner); return f.owner === "human" ? L("tuyo", "yours") : f.owner === "agent" ? L("del agente", "the agent's") : ownerWord(f.owner); }
@@ -1471,6 +1536,9 @@ function whoClass(snap, f) { return "who " + (f.owner === "human" && !isQuiet(sn
 /* When a notice leaves, and why it can wait. `a` = it leaves with nothing from you (the agent's work or the work itself moves it).
    Each rule is the condition of the script that raises the finding: the test holds this table to the catalog in findings.json. */
 var QUIET = {
+  "GOV-DEC": { a: 0, t: ["Decisiones que tomó el agente, para que las sepas", "Decisions the agent took, for you to know"],
+    w: ["No te piden nada. En el Plan están en «para saber».", "They ask nothing of you. In the Plan they are under “to know”."],
+    g: ["No se va sola. Se va cuando le das el visto bueno en el chat y el agente la cierra.", "It does not leave by itself. It leaves when you give your ok in the chat and the agent closes it."] },
   "GOV-GAP": { a: 0, t: ["Decisiones abiertas que no frenan ninguna historia", "Open decisions that hold no Story"],
     w: ["Ninguna historia sin terminar las cita: se puede seguir construyendo. Si una llega a citar una, pasa sola a «te necesito».", "No unfinished Story cites them: building goes on. When one does cite a gap, it moves to “I need you” by itself."],
     g: ["No se va sola. Se va cuando el diseño la marca resuelta: como el diseño está congelado, tu respuesta entra a la Bandeja como idea, el agente propone el cambio y tú lo aceptas y promueves.", "It does not leave by itself. It leaves when the design marks it resolved: the design is frozen, so your answer enters the Inbox as an idea, the agent proposes the change and you accept and promote it."] },
@@ -1539,12 +1607,9 @@ function figures(snap) {
   var s = snap.summary || {}; var hrs = s.hours; var rc = snap.readiness ? snap.readiness.counts : null;
   var pct = (hrs && hrs.pct !== null && hrs.pct !== undefined) ? hrs.pct : s.progress_pct;
   var needs = needItems(snap);
-  var kinds = {}; needs.forEach(function (n) { var k = n.kind === "ask" ? "q" : n.kind === "gap" ? "g" : (n.kind === "epic" || n.kind === "epic-batch") ? "e" : "o"; kinds[k] = (kinds[k] || 0) + 1; });
-  var needsSub = [];
-  if (kinds.q) needsSub.push(kinds.q + " " + L(kinds.q > 1 ? "preguntas" : "pregunta", kinds.q > 1 ? "questions" : "question"));
-  if (kinds.e) needsSub.push(kinds.e + " " + L(kinds.e > 1 ? "épicas" : "épica", kinds.e > 1 ? "Epics" : "Epic"));
-  if (kinds.g) needsSub.push(kinds.g + " " + L(kinds.g > 1 ? "vacíos que frenan" : "vacío que frena", kinds.g > 1 ? "gaps holding work" : "gap holding work"));
-  if (kinds.o) needsSub.push(kinds.o + " " + L("otros", "other"));
+  var nAsked = needs.filter(isAsked).length, nElse = needs.length - nAsked, needsSub = [];      /* two parts that add up to the figure */
+  if (nAsked) needsSub.push(nAsked + " " + L(nAsked > 1 ? "pedidos por GTT" : "pedido por GTT", "asked by GTT"));
+  if (nElse) needsSub.push(nElse + " " + L(nElse > 1 ? "otros pendientes" : "otro pendiente", "other pending"));
   var alerts = attention(snap).alerts;
   var eta = fmtRange(snap.forecast_range) || (s.forecast ? fmtDate(s.forecast) : null);
   var etaSub = [s.deadline ? L("plazo ", "deadline ") + fmtDate(s.deadline) : L("sin plazo", "no deadline")];
@@ -1553,7 +1618,7 @@ function figures(snap) {
   var nextN = (snap.stories || []).filter(function (x) { return x.next && x.ready === "to_define"; }).length;
   var figHelp = { progress: L("Cuánto del trabajo está hecho: por horas si hay estimaciones, si no por historias.", "How much of the work is done: by hours if there are estimates, otherwise by Stories."),
     eta: L("Cuándo terminaría al ritmo actual. «sin calibrar» = aún hay pocos datos, es un rango.", "When it would finish at the current pace. “uncalibrated” = still little data, it is a range."),
-    needs: L("Solo lo que hoy espera un acto tuyo: preguntas, decisiones por tomar y vacíos que frenan una historia.", "Only what waits for an act of yours today: questions, decisions to take and gaps that hold a Story."),
+    needs: L("Solo lo que hoy espera un acto tuyo: lo que GTT te pide y otros pendientes, como un vacío que frena una historia.", "Only what waits for an act of yours today: what GTT asks and other pending things, like a gap that holds a Story."),
     define: L("Historias a las que les falta información antes de poder empezar.", "Stories that lack information before they can start."),
     alerts: L("Lo que GTT detectó y conviene atender pronto (BLOCKING detiene lo afectado). Es el mismo número que ves en el menú y en Salud.", "What GTT detected and should be attended soon (BLOCKING stops what it affects). The same number as in the menu and in Health.") };
   /* each figure leads to the content it counts: the click lands on it, never on the top of a view */
@@ -1651,27 +1716,24 @@ function otherAnswer(snap, n) {
   return h("div", { class: "otro" }, input, go, note);
 }
 function poll2() { if (typeof poll === "function") poll(); }
-/* A question is a card with what the person needs to decide: why it matters, what each option makes the agent do, which one is recommended, what happens
-   if they do not answer, and a way out (their own words, or thinking it in the thread). Before, the options came as bare labels. */
-function decisionCard(snap, n) {
+/* One line per request: the question, what it holds and how long ago. Opened, it gives what the person needs to decide, in plain words: what it is
+   about, why it matters, what each option makes the agent do, what happens with no answer, and a way out (their own words, or the thread). The agent's
+   own line is there too, apart. What was opened or closed is remembered, so a repaint or a reload never undoes it. */
+var OPENED = (function () { try { return JSON.parse(sessionStorage.getItem("gtt-sonar-needs") || "{}") || {}; } catch (e) { return {}; } })();
+function remembered(key, byDefault) { return OPENED[key] === undefined ? !!byDefault : !!OPENED[key]; }
+function keep(key, open) {
+  OPENED[key] = open;
+  try { sessionStorage.setItem("gtt-sonar-needs", JSON.stringify(OPENED)); } catch (e) { /* storage may be blocked */ }
+}
+function fold(el, key) {
+  el.querySelector("summary").addEventListener("click", function () { keep(key, !el.open); });        /* the click comes before the change */
+  var work = function (ev) { if (el.open && !(ev.target.closest && ev.target.closest("summary"))) keep(key, true); };
+  el.addEventListener("input", work); el.addEventListener("click", work);          /* what the person is working on never closes under them */
+  return el;
+}
+function optionList(snap, n, note) {
   var edit = editable(snap);
-  var card = h("div", { class: "nrow dcard" });
-  card.appendChild(h("div", { class: "dhead" }, h("span", { class: "ref", text: n.ref }),
-    h("div", { class: "grow2" }, h("b", { text: n.title }), h("span", { class: "small", text: n.sub || "" })), consultButton(snap, n.ref) || consultButton(snap, n.target) || null));
-  if (n.context) card.appendChild(h("div", { class: "dplain" }, h("span", { class: "k2", text: L("en simple", "in plain words") }), document.createTextNode(" " + n.context)));
-  if (n.terms && n.terms.length) {
-    var dl = h("dl", { class: "dterms", "aria-label": L("términos de ", "terms of ") + n.ref });
-    n.terms.forEach(function (t) { dl.appendChild(h("dt", { text: t.term })); dl.appendChild(h("dd", { text: t.meaning })); });
-    card.appendChild(dl);
-  }
-  if (n.why) card.appendChild(h("div", { class: "dwhy" }, h("span", { class: "k2", text: L("por qué importa", "why it matters") }), document.createTextNode(" " + n.why)));
-  (n.cites || []).forEach(function (x) {
-    card.appendChild(h("blockquote", { class: "dcite", "aria-label": L("fuente de ", "source of ") + n.ref },
-      "\u201c" + x.quote + "\u201d", h("div", { class: "small" }, L("dice el documento: ", "the document says: "), docLink(snap, x.path, x.path + (x.anchor ? " \u203a " + x.anchor : "")))));
-  });
-  if (n.todo) card.setAttribute("title", n.todo);
   var opts = h("div", { class: "dopts", role: "group", "aria-label": L("opciones de ", "options of ") + n.ref });
-  var note = h("span", { class: "small", text: FORM_MSG[n.ref] || "" });
   n.choices.forEach(function (c, i) {
     var m = /gtt answer (\d+) (\d+)/.exec(c.command || "");
     var row = h("div", { class: "dopt" + (c.recommended ? " rec" : "") });
@@ -1696,27 +1758,69 @@ function decisionCard(snap, n) {
     row.appendChild(right);
     opts.appendChild(row);
   });
-  card.appendChild(opts);
-  if (edit && n.kind === "ask") card.appendChild(otherAnswer(snap, n));
+  return opts;
+}
+function needBody(snap, n) {
+  var card = h("div", { class: "nbody" });
+  if (n.context) card.appendChild(h("div", { class: "dplain" }, h("span", { class: "k2", text: L("en simple", "in plain words") }), document.createTextNode(" " + n.context)));
+  else if (n.kind === "ratify") card.appendChild(h("div", { class: "duntil", text: L("Este pedido se preparó sin explicación en simple: pídele al agente que lo explique antes de aplicarlo.", "This request was prepared with no plain-words explanation: ask the agent to explain it before you apply it.") }));
+  if (n.terms && n.terms.length) {
+    var dl = h("dl", { class: "dterms", "aria-label": L("términos de ", "terms of ") + n.ref });
+    n.terms.forEach(function (t) { dl.appendChild(h("dt", { text: t.term })); dl.appendChild(h("dd", { text: t.meaning })); });
+    card.appendChild(dl);
+  }
+  if (n.why) card.appendChild(h("div", { class: "dwhy" }, h("span", { class: "k2", text: L("por qué importa", "why it matters") }), document.createTextNode(" " + n.why)));
+  (n.cites || []).forEach(function (x) {
+    card.appendChild(h("blockquote", { class: "dcite", "aria-label": L("fuente de ", "source of ") + n.ref },
+      "\u201c" + x.quote + "\u201d", h("div", { class: "small" }, L("dice el documento: ", "the document says: "), docLink(snap, x.path, x.path + (x.anchor ? " \u203a " + x.anchor : "")))));
+  });
+  if (n.changes) card.appendChild(h("div", { class: "dwhy" }, h("span", { class: "k2", text: L("cambia", "changes") }), document.createTextNode(" " + n.changes)));
+  if (n.blocks) card.appendChild(h("div", { class: "dwhy" }, h("span", { class: "k2", text: L("bloquea", "blocks") }), document.createTextNode(" " + n.blocks)));
+  var note = h("span", { class: "small", text: "" });
+  if (n.choices && n.choices.some(function (c) { return c.does; })) {
+    note.textContent = FORM_MSG[n.ref] || "";
+    card.appendChild(optionList(snap, n, note));
+    if (editable(snap) && n.kind === "ask") card.appendChild(otherAnswer(snap, n));
+  } else if (n.command || n.about || (n.choices && n.choices.length)) card.appendChild(actNode(snap, n));
   if (n.until) card.appendChild(h("div", { class: "duntil", text: L("Si no respondes: ", "If you do not answer: ") + n.until }));
   card.appendChild(note);
+  var ask = consultButton(snap, n.ref) || consultButton(snap, n.target) || null;
+  var tech = n.detail ? h("details", { class: "ntech" }, h("summary", { text: L("detalle técnico", "technical detail") }), h("div", { text: n.detail })) : null;
+  if (ask || tech) card.appendChild(h("div", { class: "nfoot" }, ask, tech));
   return card;
+}
+function needRow(snap, n, byDefault) {
+  var el = h("details", { class: "nrow" + (n.choices && n.choices.length ? " dcard" : "") + (isFresh(n) ? " fresh" : ""), id: "need-" + n.ref, title: n.todo || null },
+    h("summary", { class: "nline" }, h("span", { class: "ref", text: n.ref }),
+      h("span", { class: "ntext" }, h("b", { text: n.title }), n.sub ? h("span", { class: "small", text: n.sub }) : null), askedAge(n)),
+    needBody(snap, n));
+  if (remembered(n.ref, byDefault)) el.open = true;
+  return fold(el, n.ref);
 }
 function needsBlock(snap) {
   var st = readHash(); var items = needItems(snap); var all = st.na === "1";
-  var shown = all ? items : items.slice(0, 3);
+  var asked = askedItems(snap), other = items.filter(function (n) { return !isAsked(n); }), know = attention(snap).fyi;
+  if (!items.length && !know.length) return null;
   var box = h("section", { class: "needs", "aria-labelledby": "needs-h" },
     h("div", { class: "top", title: L("Lo que solo tú puedes resolver hoy. Aprobar y promover se copian a tu terminal.", "What only you can resolve today. Approving and promoting are copied to your terminal.") }, h("h2", { id: "needs-h", text: L("te necesito", "I need you") }), h("span", { class: "count", text: items.length }),
       ));
   if (!items.length) box.appendChild(h("div", { class: "empty", text: L("Nada te espera.", "Nothing waits for you.") }));
-  shown.forEach(function (n) {
-    if (n.choices && n.choices.some(function (c) { return c.does; })) { box.appendChild(decisionCard(snap, n)); return; }
-    box.appendChild(h("div", { class: "nrow", title: n.todo || null }, h("span", { class: "ref", text: n.ref }),
-      h("div", { class: "grow2" }, h("b", { text: n.title }), h("span", { class: "small", text: n.sub || "" })),
-      consultButton(snap, n.ref) || consultButton(snap, n.target) || null, actNode(snap, n)));
-  });
-  if (items.length > 3) box.appendChild(h("div", { class: "nrow more" }, h("button", { type: "button", class: "btn ghost", on: { click: function () { go({ na: all ? "" : "1" }); } }, text: all ? L("ver menos", "see less") : L("ver todo (", "see all (") + items.length + ")" })));
-  return items.length ? box : null;
+  var first = asked[0] || other[0];
+  function opens(n) { return st.n ? n.ref === st.n : n === first; }           /* only one comes open: the one a link names, or the newest */
+  function linked(list) { return !!st.n && list.some(function (n) { return n.ref === st.n; }); }
+  var shown = all || linked(asked) ? asked : asked.slice(0, NEEDS_SHOWN);
+  if (asked.length) box.appendChild(h("h3", { class: "ngroup asked" }, L("GTT te pide", "GTT asks you") + " · " + asked.length));
+  shown.forEach(function (n) { box.appendChild(needRow(snap, n, opens(n))); });
+  if (asked.length > NEEDS_SHOWN && !linked(asked)) box.appendChild(h("div", { class: "nrow more" }, h("button", { type: "button", class: "btn ghost", on: { click: function () { go({ na: all ? "" : "1" }); } }, text: all ? L("ver menos", "see less") : L("ver todo (", "see all (") + asked.length + ")" })));
+  function folded(key, label, list, openNow) {
+    if (!list.length) return;
+    var el = h("details", { class: "nfold", "data-fold": key }, h("summary", null, label + " · " + list.length), h("div", null, list.map(function (n) { return needRow(snap, n, opens(n)); })));
+    if (remembered("@" + key, openNow || linked(list))) el.open = true;
+    box.appendChild(fold(el, "@" + key));
+  }
+  folded("other", L("otros pendientes tuyos", "other pending things of yours"), other, !asked.length);
+  folded("know", L("para saber, no te pide nada", "to know, nothing is asked of you"), know, false);
+  return box;
 }
 function shadowStrip(snap) {
   var sh = snap.shadow; if (!sh || !sh.length) return null;
@@ -2178,12 +2282,13 @@ function viewPlan() {
     L("El plan de construcción: cada épica (un objetivo grande) con sus historias (los pasos pequeños que la construyen), en el orden en que se construyen.", "The build plan: each Epic (a big goal) with its Stories (the small steps that build it), in the order they are built."),
     L("Para saber cuánto falta, qué está en curso, qué te espera a ti y qué está bloqueado, sin leer el backlog.", "To know how much is left, what is in progress, what waits for you and what is blocked, without reading the backlog."),
     [L("Arriba están las cifras: avance, fecha estimada, lo que te espera y lo que falta definir. Haz clic en una y llegas a su contenido.", "At the top are the figures: progress, estimated date, what waits for you and what is left to define. Click one and you land on its content."),
-     L("«te necesito» es lo único que espera una decisión tuya: respóndelo ahí, o usa «Consultar en Claude» si necesitas pensarlo.", "“I need you” is the only thing waiting for a decision of yours: answer it there, or use “Consult in Claude” if you need to think it through."),
+     L("«te necesito» es lo único que espera una decisión tuya: respóndelo ahí, o usa «Consultar en Claude» si necesitas pensarlo. Cada pedido es una línea: ábrela para ver de qué se trata. Arriba va lo que GTT te pide, lo más nuevo primero.", "“I need you” is the only thing waiting for a decision of yours: answer it there, or use “Consult in Claude” if you need to think it through. Each request is one line: open it to see what it is about. What GTT asks goes first, the newest on top."),
      L("Abre una épica con un clic: verás su objetivo, alcance y sus historias. Los vacíos abiertos traen su contexto y un botón para consultarlos.", "Open an Epic with a click: you will see its goal, scope and Stories. Open gaps come with their context and a button to consult them."),
      L("Con los filtros y la búsqueda acotas; pasa el mouse sobre una cifra o una etiqueta para ver qué significa.", "Narrow with the filters and the search; hover a figure or a tag to see what it means.")],
     ["epic", "story", "states", "todefine", "gap", "blocked", "uncal", "whose"]));
-  main.appendChild(figures(snap)); main.appendChild(nowBlock(snap));
+  main.appendChild(figures(snap));
   var nb = needsBlock(snap); if (nb) main.appendChild(nb);
+  main.appendChild(nowBlock(snap));
   var sh = shadowStrip(snap); if (sh) main.appendChild(sh);
   main.appendChild(h("div", { class: "secline", id: "plan-list" }, h("h2", { class: "sec", title: L("En el orden en que se construye.", "In the order it is built."), text: "plan" })));
   main.appendChild(planFilters(snap));
@@ -2485,7 +2590,7 @@ function viewPortfolio2() {
     var href = "#/view=plan&repo=" + encodeURIComponent(s.repo.path);
     var needs = needItems(s).length;
     rows.appendChild(h("tr", null, h("td", null, h("a", { href: href, text: s.repo.name })), h("td", { class: "mono", text: s.suite_version || "—" }), h("td", null, h("span", { class: "tag " + (s.project.phase === "DEV" ? "dev" : "think"), text: s.project.phase })),
-      h("td", { class: "mono", text: s.summary.progress_pct === null ? "—" : s.summary.progress_pct + "%" }), h("td", { class: "mono", text: String(needs) }), h("td", { class: "mono", text: rc ? String(rc.to_define) : L("sin dato", "no data") }),
+      h("td", { class: "mono", text: s.summary.progress_pct === null ? "—" : s.summary.progress_pct + "%" }), h("td", { class: "mono" }, String(needs), freshItems(s).length ? h("span", { class: "tag fresh", text: freshItems(s).length + " " + L(freshItems(s).length > 1 ? "nuevos" : "nuevo", "new") }) : null), h("td", { class: "mono", text: rc ? String(rc.to_define) : L("sin dato", "no data") }),
       h("td", { class: "mono", text: String(hn.n) }), h("td", null, inboxWords(s))));
   });
   var heads = [L("El proyecto; haz clic para abrir su plan.", "The project; click to open its plan."), L("Versión de GTT instalada en el proyecto.", "Version of GTT installed in the project."), L("DEV = se está construyendo; THINK = aún se diseña.", "DEV = being built; THINK = still being designed."),
@@ -2693,6 +2798,8 @@ function render() {
   if (document.activeElement && (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT")) { try { sel = [document.activeElement.selectionStart, document.activeElement.selectionEnd]; } catch (e) { sel = null; } }
   while (app.firstChild) app.removeChild(app.firstChild);
   app.appendChild(topBar2(view, snap));
+  var fbar = snap && view !== "plan" && view !== "portfolio" ? freshBar(snap) : null; if (fbar) app.appendChild(fbar);
+  FRESH_PAINTED = freshKey(snap);
   var cbar = snap ? consultBar(snap) : null; if (cbar) app.appendChild(cbar);
   var wbar = snap ? awaitingBar(snap) : null; if (wbar) app.appendChild(wbar);
   var mbar = view === "plan" || view === "inbox" ? modeBar(snap) : null; if (mbar) app.appendChild(mbar);
@@ -2713,7 +2820,7 @@ function render() {
       try { var x = readHash(); delete x.at; history.replaceState(null, "", "#/" + Object.keys(x).filter(function (k) { return x[k] !== ""; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&")); } catch (e) {}
     }, 0);
   }
-  document.title = "GTT Sonar · " + view;
+  document.title = (FRESH_PAINTED ? "(" + freshItems(snap).length + ") " : "") + "GTT Sonar · " + view;     /* seen from another tab, while you are in the chat */
 }
 function schedule() {
   if (timer) { clearTimeout(timer); timer = null; }

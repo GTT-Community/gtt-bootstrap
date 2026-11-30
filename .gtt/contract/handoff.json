@@ -11,14 +11,16 @@
       "changes": "Changes",
       "blocks": "Blocks",
       "run": "Run",
-      "optional": "Optional"
+      "optional": "Optional",
+      "plain": "In plain words"
     },
     "es": {
       "what": "Qué",
       "changes": "Cambia",
       "blocks": "Bloquea",
       "run": "Ejecuta",
-      "optional": "Opcional"
+      "optional": "Opcional",
+      "plain": "En simple"
     }
   },
   "acts": {
@@ -40,7 +42,11 @@
         "en": "the governed change it carries",
         "es": "el cambio gobernado que contiene"
       },
-      "script": "bash .gtt/scripts/gtt-promote.sh {set}"
+      "script": "bash .gtt/scripts/gtt-promote.sh {set}",
+      "ask": {
+        "en": "Apply to the design: {subject}?",
+        "es": "¿Aplicar al diseño: {subject}?"
+      }
     },
     "approve": {
       "args": [
@@ -59,6 +65,10 @@
       "blocks": {
         "en": "the Stories of {epic}",
         "es": "las Stories de {epic}"
+      },
+      "ask": {
+        "en": "Approve the Epic: {subject}?",
+        "es": "¿Aprobar la épica: {subject}?"
       }
     },
     "accept": {
@@ -140,7 +150,15 @@
         "en": "direct edits of the governed design (changes go through the change flow)",
         "es": "las ediciones directas del diseño gobernado (los cambios pasan por el flujo de cambio)"
       },
-      "script": "bash .gtt/scripts/gtt-freeze.sh"
+      "script": "bash .gtt/scripts/gtt-freeze.sh",
+      "ask": {
+        "en": "Freeze the design?",
+        "es": "¿Congelar el diseño?"
+      },
+      "plain": {
+        "en": "From the freeze on, the approved design is what rules: changing it takes a proposal. The code stays free to change.",
+        "es": "Desde que congelas, manda el diseño aprobado: para cambiarlo hay que proponerlo. El código se puede seguir cambiando."
+      }
     },
     "run": {
       "args": [
@@ -157,7 +175,112 @@
         "es": "lo que dice su plan (pregunta una vez si cambia algo)"
       },
       "blocks": null,
-      "script": "bash .gtt/scripts/gtt-run.sh execute {run} --confirmed-by-human"
+      "script": "bash .gtt/scripts/gtt-run.sh execute {run} --confirmed-by-human",
+      "ask": {
+        "en": "Run the plan: {subject}?",
+        "es": "¿Ejecutar el plan: {subject}?"
+      }
+    }
+  },
+  "asks": {
+    "review": {
+      "en": "Accept the proposal: {subject}?",
+      "es": "¿Aceptas la propuesta: {subject}?"
+    },
+    "adr-hand": {
+      "en": "Adopt the written decision: {subject}?",
+      "es": "¿Adoptar la decisión escrita: {subject}?"
+    },
+    "blocked": {
+      "en": "Stopped: {subject}",
+      "es": "Detenida: {subject}"
+    },
+    "gap": {
+      "en": "Still to be decided: {subject}",
+      "es": "Falta decidir: {subject}"
+    }
+  },
+  "observations_note": "What GTT observed, said for a person: the question and what it means. The rule and its detail stay as the technical detail.",
+  "observations": {
+    "GTT-MODULES": {
+      "ask": {
+        "en": "There is code outside the folders the design declares. Is that right?",
+        "es": "Hay código fuera de las carpetas que declara el diseño. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "The design says in which folders the code lives, and some code is somewhere else.",
+        "es": "El diseño dice en qué carpetas va el código, y hay código en otro lugar."
+      }
+    },
+    "GTT-STACK": {
+      "ask": {
+        "en": "The project uses a technology the design does not name. Is that right?",
+        "es": "El proyecto usa una tecnología que el diseño no nombra. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "A technology appears in the project that the approved design did not choose.",
+        "es": "En el proyecto aparece una tecnología que el diseño aprobado no eligió."
+      }
+    },
+    "GTT-DEPENDS": {
+      "ask": {
+        "en": "One part of the code uses another it should not. Is that right?",
+        "es": "Una parte del código usa otra que no debería. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "The design says which parts of the code may use which, and one of those limits is crossed.",
+        "es": "El diseño dice qué partes del código pueden usar a cuáles, y se cruzó uno de esos límites."
+      }
+    },
+    "GTT-PROTECTED": {
+      "ask": {
+        "en": "Something marked as protected changed. Is that right?",
+        "es": "Cambió algo marcado como protegido. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "A file or a piece of code you asked to protect is not as it was.",
+        "es": "Un archivo o una parte del código que pediste proteger ya no está como estaba."
+      }
+    },
+    "GTT-GOVERNED": {
+      "ask": {
+        "en": "The approved design changed without going through its flow. Is that right?",
+        "es": "El diseño aprobado cambió sin pasar por su flujo. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "A document of the frozen design was changed directly, not through a proposal you accepted.",
+        "es": "Un documento del diseño congelado se cambió directamente, sin una propuesta que aceptaras."
+      }
+    },
+    "GTT-ADR-HAND": {
+      "ask": {
+        "en": "A decision was written directly into the design. Is that right?",
+        "es": "Se escribió una decisión directamente en el diseño. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "A decision document appeared in the design without going through the inbox.",
+        "es": "Apareció un documento de decisión en el diseño sin pasar por la Bandeja."
+      }
+    },
+    "GTT-COMMITS": {
+      "ask": {
+        "en": "Some commits do not follow the agreed format. Is that right?",
+        "es": "Hay commits que no siguen el formato acordado. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "The project agreed how commit messages are written, and some are written another way.",
+        "es": "El proyecto acordó cómo se escriben los mensajes de commit, y algunos están escritos de otra forma."
+      }
+    },
+    "default": {
+      "ask": {
+        "en": "GTT saw something that differs from the design. Is that right?",
+        "es": "GTT vio algo distinto al diseño. ¿Está bien así?"
+      },
+      "plain": {
+        "en": "Something in the project does not match what the design says.",
+        "es": "Algo del proyecto no coincide con lo que dice el diseño."
+      }
     }
   }
 }

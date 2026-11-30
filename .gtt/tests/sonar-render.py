@@ -205,9 +205,9 @@ def plan_checks(tmp, chrome):
     check(f"alerts · {n_alert}" in words(dom(static, "health")), "and Health opens with that number")
     held = {re.search(r"GAP-\d+", f["text"]).group(0) for f in findings if f["code"] == "DEF-STORY-GAP"}
     gap_refs = {f["ref"] for f in findings if f["code"] == "GOV-GAP" and (f["ref"] in held or f["level"] != "NOTICE")}
-    want = {n["ref"] for n in snapshot.get("needs_you") or []} | gap_refs | {f["ref"] for f in findings if f["code"] in ("GOV-DEC", "GOV-RUN")}
+    want = {n["ref"] for n in snapshot.get("needs_you") or []} | gap_refs | {f["ref"] for f in findings if f["code"] == "GOV-RUN"}
     fneeds = fig("needs")
-    check(fneeds is not None and int(fneeds.group(1)) == len(want), "I need you: what the engine declares, the gaps that hold a Story, a decision to know and a plan to run - and nothing else", f"{fneeds.group(1) if fneeds else None} want {len(want)} {sorted(want)}")
+    check(fneeds is not None and int(fneeds.group(1)) == len(want), "I need you: what the engine declares, the gaps that hold a Story and a plan to run - and nothing else (a decision to know asks nothing)", f"{fneeds.group(1) if fneeds else None} want {len(want)} {sorted(want)}")
     sys.path.insert(0, os.path.join(ROOT, ".gtt", "scripts"))
     sys.dont_write_bytecode = True
     import gtt_sonar
@@ -370,7 +370,8 @@ def main():
             alldom = body_of(dom_of("inbox&ia=1"))
             check(">Parked<" in re.sub(r"<span[^>]*>\d+</span>", "", alldom) and ">Rejected<" in re.sub(r"<span[^>]*>\d+</span>", "", alldom) and 'id="card-IDEA-010"' in alldom and 'id="card-PROP-009"' in alldom, "[bandeja] `all` adds the parked and the rejected")
             needs = body_of(dom_of("plan&na=1"))
-            check("decide" in needs and "REV-" in needs and "ratify" in needs and "adopt" in needs, "[te necesito] review, ratify and adr-hand are drawn")
+            check("REV-" in needs and "Accept the proposal:" in needs and 'id="need-PROP-003"' in needs and "Adopt the written decision:" in needs,
+                  "[te necesito] review, ratify and adr-hand are drawn, each as a clear question")
             check("gtt adr adopt" in needs and "gtt run 4" in needs and "gtt approve EPIC-010" in needs, "[te necesito] each act brings its command, shown short")
             check("cd '" not in re.sub(r"<[^>]+>", " ", needs) or "&amp;&amp;" not in re.sub(r"<[^>]+>", " ", needs), "[te necesito] the command is shown without the `cd`")
             mine = body_of(dom_of("inbox&mine=1"))

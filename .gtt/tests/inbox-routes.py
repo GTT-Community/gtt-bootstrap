@@ -215,7 +215,7 @@ def accepted(p, level, form, body, idea_text, option="1", slug=None, number=None
 
 
 def stage(p, name, origin, *pairs, reason="a change"):
-    args = [STAGE, name, "--reason", reason]
+    args = [STAGE, name, "--reason", reason, "--topic", "A test change", "--plain", "A change made by the tests, said in plain words for whoever applies it."]
     if origin:
         args += ["--origin", origin]
     return sh(p, *args, *pairs)

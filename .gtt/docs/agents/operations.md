@@ -90,6 +90,13 @@ that the command is exact: `bash .gtt/scripts/gtt-handoff.sh promote <set> | app
 It prints `@gtt · For you` (`@gtt · Para ti` in Spanish), what is asked, what it changes, what it blocks and the command, and it refuses
 (exit 1, saying why) when the set, the Epic, the observation or the plan does not exist, so a command that cannot work
 is never shown. Show its output as it is. Nothing was applied; it is the human's decision.
+**What the person reads is stored in their words** - a question, what it is about, what it blocks. Your own line (a `--reason`, a rule's
+detail) is shown apart, as technical detail. A question takes `--header` and `--context`; a proposal its `In plain words`; a promotion set
+takes both from its `--origin`, and without one `gtt-stage.sh` asks for `--topic` and `--plain` and stages nothing without them. Write them
+for someone who was not in the session, with any code or name explained: the chat and Sonar show those same words.
+What you ask this way - an act handed over, or a question, review or decision written with `gtt-pending.sh` - is also in Sonar: it
+waits there until the project shows it is no longer pending, and for 24 hours it shows first as just asked in the chat. So never ask
+in your own words only: what is written just in the chat does not reach Sonar.
 
 ## Protected artifacts (GTTGuard)
 

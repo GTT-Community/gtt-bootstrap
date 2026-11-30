@@ -540,7 +540,7 @@
     "GOV-DEC": {
       "plane": "governance",
       "owner": "human",
-      "level": "WARNING",
+      "level": "NOTICE",
       "text": {
         "en": "the agent decided: {what}",
         "es": "el agente decidió: {what}"

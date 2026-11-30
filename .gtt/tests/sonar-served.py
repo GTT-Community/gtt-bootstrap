@@ -232,6 +232,9 @@ async def drive(chrome, port):
         print("an answer in your own words, when no option is it")
         ask_id = await page.ev("(document.querySelector('input[id^=ans-ASK]') || {}).id || null")
         check(bool(ask_id), "a question offers a field for another answer", str(ask_id))
+        await page.ev("""(function () { var e = document.getElementById(%s), d = e && e.closest('details'); while (d) { if (!d.open) d.querySelector('summary').click(); d = d.parentElement.closest('details'); } return 1; })()""" % json.dumps(ask_id))    # one line each: the person opens it
+        await asyncio.sleep(0.5)
+        check(await page.ev("document.getElementById(%s).closest('details.nrow').open" % json.dumps(ask_id)), "a click on its line opens the request", str(ask_id))
         ask_no = str(int(re.search(r"(\d+)", ask_id or "0").group(1)))
         await page.ev("window.__setv('%s', 'depends on the season')" % ask_id)
         before = len(State.acts)

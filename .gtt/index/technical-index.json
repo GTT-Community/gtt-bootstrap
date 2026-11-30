@@ -3435,7 +3435,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "b5795250dc14be45b697ce64001a441a7034a584feba8ba393638b070e5c2b71",
+      "sha256": "984eefe6716fea59fca6d464bcd207b8b250042489a0ab00529e3bd6b59887ab",
       "aliases": [],
       "sections": [
         {
@@ -3444,7 +3444,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 534
+          "line_end": 541
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3452,143 +3452,143 @@
           "anchor": "working-without-unnecessary-interruption",
           "path": "Working inside a governed project > Working without unnecessary interruption",
           "line_start": 9,
-          "line_end": 93
+          "line_end": 100
         },
         {
           "heading": "Protected artifacts (GTTGuard)",
           "level": 2,
           "anchor": "protected-artifacts-gttguard",
           "path": "Working inside a governed project > Protected artifacts (GTTGuard)",
-          "line_start": 94,
-          "line_end": 142
+          "line_start": 101,
+          "line_end": 149
         },
         {
           "heading": "Session continuity",
           "level": 2,
           "anchor": "session-continuity",
           "path": "Working inside a governed project > Session continuity",
-          "line_start": 143,
-          "line_end": 173
+          "line_start": 150,
+          "line_end": 180
         },
         {
           "heading": "Artifact identity and technical index",
           "level": 2,
           "anchor": "artifact-identity-and-technical-index",
           "path": "Working inside a governed project > Artifact identity and technical index",
-          "line_start": 174,
-          "line_end": 189
+          "line_start": 181,
+          "line_end": 196
         },
         {
           "heading": "Validation",
           "level": 2,
           "anchor": "validation",
           "path": "Working inside a governed project > Validation",
-          "line_start": 190,
-          "line_end": 211
+          "line_start": 197,
+          "line_end": 218
         },
         {
           "heading": "Provenance, gaps, sources and working agreements",
           "level": 2,
           "anchor": "provenance-gaps-sources-and-working-agreements",
           "path": "Working inside a governed project > Provenance, gaps, sources and working agreements",
-          "line_start": 212,
-          "line_end": 243
+          "line_start": 219,
+          "line_end": 250
         },
         {
           "heading": "Inbox",
           "level": 2,
           "anchor": "inbox",
           "path": "Working inside a governed project > Inbox",
-          "line_start": 244,
-          "line_end": 296
+          "line_start": 251,
+          "line_end": 303
         },
         {
           "heading": "Observation",
           "level": 2,
           "anchor": "observation",
           "path": "Working inside a governed project > Observation",
-          "line_start": 297,
-          "line_end": 347
+          "line_start": 304,
+          "line_end": 354
         },
         {
           "heading": "Backlog in detail",
           "level": 2,
           "anchor": "backlog-in-detail",
           "path": "Working inside a governed project > Backlog in detail",
-          "line_start": 348,
-          "line_end": 380
+          "line_start": 355,
+          "line_end": 387
         },
         {
           "heading": "Delivery planning",
           "level": 2,
           "anchor": "delivery-planning",
           "path": "Working inside a governed project > Delivery planning",
-          "line_start": 381,
-          "line_end": 395
+          "line_start": 388,
+          "line_end": 402
         },
         {
           "heading": "Simple execution",
           "level": 2,
           "anchor": "simple-execution",
           "path": "Working inside a governed project > Simple execution",
-          "line_start": 396,
-          "line_end": 405
+          "line_start": 403,
+          "line_end": 412
         },
         {
           "heading": "Why a freeze or a promotion is refused, and what keeps it from failing late",
           "level": 2,
           "anchor": "why-a-freeze-or-a-promotion-is-refused-and-what-keeps-it-from-failing-late",
           "path": "Working inside a governed project > Why a freeze or a promotion is refused, and what keeps it from failing late",
-          "line_start": 406,
-          "line_end": 420
+          "line_start": 413,
+          "line_end": 427
         },
         {
           "heading": "Pending events",
           "level": 2,
           "anchor": "pending-events",
           "path": "Working inside a governed project > Pending events",
-          "line_start": 421,
-          "line_end": 435
+          "line_start": 428,
+          "line_end": 442
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "Working inside a governed project > Domain migration",
-          "line_start": 436,
-          "line_end": 467
+          "line_start": 443,
+          "line_end": 474
         },
         {
           "heading": "Consultation thread",
           "level": 2,
           "anchor": "consultation-thread",
           "path": "Working inside a governed project > Consultation thread",
-          "line_start": 468,
-          "line_end": 485
+          "line_start": 475,
+          "line_end": 492
         },
         {
           "heading": "Sonar links",
           "level": 2,
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
-          "line_start": 486,
-          "line_end": 504
+          "line_start": 493,
+          "line_end": 511
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 505,
-          "line_end": 515
+          "line_start": 512,
+          "line_end": 522
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 516,
-          "line_end": 534
+          "line_start": 523,
+          "line_end": 541
         }
       ],
       "references": [],
@@ -7440,7 +7440,7 @@
       "title": "Draft an ADR and its promotion package",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "278fa21cd80edb43dfc473d35597d5c053ed5b9ab80f63e09b73f7fe2ea9c29f",
+      "sha256": "68d095126b5673f49bd85f33771e8ee64550793c482a673b8fa06bb18aca7fc2",
       "aliases": [],
       "sections": [
         {
@@ -7449,7 +7449,7 @@
           "anchor": "draft-an-adr-and-its-promotion-package",
           "path": "Draft an ADR and its promotion package",
           "line_start": 8,
-          "line_end": 162
+          "line_end": 167
         },
         {
           "heading": "Two sources of an ADR",
@@ -7505,15 +7505,15 @@
           "anchor": "stage-the-promotion-set",
           "path": "Draft an ADR and its promotion package > Stage the promotion set",
           "line_start": 137,
-          "line_end": 152
+          "line_end": 157
         },
         {
           "heading": "Tell the user",
           "level": 2,
           "anchor": "tell-the-user",
           "path": "Draft an ADR and its promotion package > Tell the user",
-          "line_start": 153,
-          "line_end": 162
+          "line_start": 158,
+          "line_end": 167
         }
       ],
       "references": [],

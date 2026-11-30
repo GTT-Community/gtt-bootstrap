@@ -50,7 +50,7 @@ def route(ref):
         entry = _review_entry(m.group(1))
         return f"view=inbox&card={quote(entry)}" if entry else "view=inbox"
     if re.fullmatch(r"(?:ASK|DEC)-\d+", r):
-        return "view=plan&f=mine"                                    # what waits for the person
+        return f"view=plan&n={quote(r)}&at=need-{quote(r)}"          # the very card, open
     if re.fullmatch(r"ADR-\d+", r):
         return "view=design&dt=adr"
     if re.fullmatch(r"(?:GAP|OBS)-\d+", r) or re.fullmatch(r"(?:GOV|DEF|DLV|GTT|CODE)-[A-Z0-9-]+", r):

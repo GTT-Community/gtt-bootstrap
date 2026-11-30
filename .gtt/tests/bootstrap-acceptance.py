@@ -2492,7 +2492,8 @@ def continuity(project, tmp):
     original = open(os.path.join(m, "LICENSE"), encoding="utf-8").read()
     write(os.path.join(m, "draft-license.txt"), original + "\nAn added line.\n")
     write(os.path.join(m, "draft-note.md"), "# A new note\n")
-    rc, out, err = bash(m, ".gtt/scripts/gtt-stage.sh", "demo", "--reason", "a demo change", "draft-license.txt=LICENSE", "draft-note.md=notes/new.md")
+    rc, out, err = bash(m, ".gtt/scripts/gtt-stage.sh", "demo", "--reason", "a demo change", "--topic", "A demo change", "--plain",
+                        "A line is added to the licence and a new note is written, to try a promotion.", "draft-license.txt=LICENSE", "draft-note.md=notes/new.md")
     spec = read_json(os.path.join(m, "gtt-domain/proposals/staged/demo/promote.json"))
     check(rc == 0 and spec["reason"] == "a demo change" and [f["to"] for f in spec["files"]] == ["LICENSE", "notes/new.md"]
           and spec["files"][0]["sha_before"] and spec["files"][1]["sha_before"] is None and all(f["from"].endswith(".staged") for f in spec["files"])

@@ -69,8 +69,8 @@ def main():
         sys.path.insert(0, os.path.join(project, ".gtt", "scripts"))
         import gtt_link
         cases = {"STORY-783": "view=plan&q=STORY-783", "STORY-ALR22c": "view=plan&q=STORY-ALR22c", "EPIC-032": "view=plan&q=EPIC-032",
-                 "PROP-009": "view=inbox&card=PROP-009", "IDEA-004": "view=inbox&card=IDEA-004", "ASK-003": "view=plan&f=mine",
-                 "DEC-012": "view=plan&f=mine", "ADR-013": "view=design&dt=adr", "GAP-006": "view=health&hq=GAP-006",
+                 "PROP-009": "view=inbox&card=PROP-009", "IDEA-004": "view=inbox&card=IDEA-004", "ASK-003": "view=plan&n=ASK-003&at=need-ASK-003",
+                 "DEC-012": "view=plan&n=DEC-012&at=need-DEC-012", "ADR-013": "view=design&dt=adr", "GAP-006": "view=health&hq=GAP-006",
                  "GOV-GAP": "view=health&hq=GOV-GAP", "DLV-NO-PLAN": "view=health&hq=DLV-NO-PLAN"}
         for ref, want in cases.items():
             check(f"{ref} -> {want}", gtt_link.route(ref) == want, str(gtt_link.route(ref)))

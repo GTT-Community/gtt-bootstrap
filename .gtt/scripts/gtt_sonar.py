@@ -430,14 +430,201 @@ def ratify_command(e, engine):
 
 
 def staged_sets():
-    """Promotion sets that are ready and say where they come from (`origin` in promote.json): {name: (origin, reason)}."""
+    """Promotion sets that wait for the human: {name: (origin or None, reason)}. A set that names its origin, or one that carries
+    files (before the freeze a set needs no origin, and it waits just the same). A folder left without its spec is not one."""
     import glob
     out = {}
     for path in sorted(glob.glob("gtt-domain/proposals/staged/*/promote.json")):
         spec = read_json(path)
-        if isinstance(spec, dict) and isinstance(spec.get("origin"), str) and spec["origin"].strip():
-            out[os.path.basename(os.path.dirname(path))] = (spec["origin"].strip(), short(spec.get("reason"), 120))
+        if not isinstance(spec, dict):
+            continue
+        name = os.path.basename(os.path.dirname(path))
+        origin = spec["origin"].strip() if isinstance(spec.get("origin"), str) else ""
+        if origin or (spec.get("files") and safe(lambda: complete_set(name), False)):
+            out[name] = (origin or None, short(spec.get("reason"), 120))
     return out
+
+
+def complete_set(name):
+    """True when every file the set carries is there: without an origin, only a set the command can apply is shown."""
+    import gtt_handoff
+    return not gtt_handoff.check("staged-set", {"set": name})[0]
+
+
+OBSERVATION_ACTS = ("accept", "reject", "defer")
+ACT_COMMANDS = {"promote": r"(?:gtt promote|gtt-promote\.sh)\s+{0}", "approve": r"(?:gtt approve|gtt-approve\.sh)\s+{0}", "freeze": r"(?:gtt freeze|gtt-freeze\.sh)"}
+
+
+def acts_on(row, act, args):
+    """True when the row's command is that act on that thing, whatever the row calls itself (a proposal's card carries `gtt promote <set>`)."""
+    pattern = ACT_COMMANDS.get(act)
+    return bool(pattern) and bool(re.search(pattern.format(*[re.escape(a) for a in args]) + r"(?![\w.-])", str(row.get("command") or "")))
+
+
+def handoff_needs(needs, to_approve, epics, stories, at, is_open):
+    """Adds to `needs` what gtt-handoff handed to the person and the project still waits for, when no other source already shows it,
+    and returns {ref: when} of everything the chat asked and still waits (the page shows the recent ones first). A row added here
+    uses a kind the page draws; an observation has its own, so the page never takes it for a numbered question. Nothing is read from
+    a note but which act, on what and when: the command is built and checked again by gtt_handoff. An Epic that gets a row here
+    leaves `to_approve`, so it is listed once."""
+    import gtt_handoff
+    contract = read_json(gtt_handoff.CONTRACT)
+    if not isinstance(contract, dict):
+        return {}
+    lang = gtt_handoff.language()
+
+    def built(act, args):
+        out, problem = gtt_handoff.build(act, args, contract)
+        return None if problem else out
+
+    def row(ref, kind, how, title, command, **extra):
+        return {"ref": ref, "kind": kind, "how": how, "title": short(title, 200), "weight": {"stories": 0, "hours": None},
+                "unblocks": [], "note": None, "for": None, "entry": None, "command": command, **extra}
+
+    def add_row(act, args):
+        if act == "promote":
+            out = None if any(acts_on(n, act, args) for n in needs) else built(act, args)
+            if out:
+                needs.append(row(args[0], "ratify", "ratify", out["what"], at(out["command"])))
+        elif act == "approve":
+            epic = next((e for e in epics if e["id"] == args[0]), None)
+            listed = any(n["ref"] == args[0] or args[0] in (n.get("refs") or []) or acts_on(n, act, args) for n in needs)
+            out = built(act, args) if epic and not listed else None
+            if out:
+                opened = [s for s in stories if s["epic"] == args[0] and is_open(s)]
+                # Exactly the keys of the page's own Epic row (no `how`), so it is drawn the same way.
+                needs.append({"ref": args[0], "kind": "epic", "title": epic.get("title") or args[0],
+                              "weight": {"stories": len(opened), "hours": epic["estimate_h"]}, "unblocks": [s["id"] for s in opened][:3],
+                              "note": None, "command": at(out["command"])})
+                to_approve[:] = [r for r in to_approve if r["ref"] != args[0]]
+        elif act in OBSERVATION_ACTS and not any(n["ref"] == args[0] for n in needs):
+            out = built(act, args)
+            if not out:
+                return
+            choices = []
+            for option in OBSERVATION_ACTS:                       # the verb is the option, the rest of the contract line is what it means
+                other = built(option, args)
+                if other:
+                    does = other["what"].partition(": ")[2]
+                    choices.append({"label": other["what"].split(" ", 1)[0], "does": short(does or other["what"], 160),
+                                    "recommended": False, "command": at(other["command"])})
+            needs.append(row(args[0], "observation", "decide", out["ask"], at(out["command"]), choices=choices,     # a question, never a verdict
+                             context=None, terms=[], cites=[], why=None, until=None))
+        elif act == "freeze" and not any(acts_on(n, act, args) for n in needs):
+            out = built(act, args)
+            if out:
+                needs.append(row("FREEZE", "ratify", "ratify", out["what"], at(out["command"])))
+
+    def refs_of(act, args):
+        if act == "pending":
+            return [args[0]]
+        if act == "run":
+            number = gtt_handoff.run_number(args[0])
+            return [f"RUN-{number:03d}"] + [n["ref"] for n in needs if re.search(rf"gtt run 0*{number}(?![\w.-])", str(n.get("command") or ""))]
+        if act in OBSERVATION_ACTS:
+            return [args[0]]
+        return [n["ref"] for n in needs if (act == "approve" and n["ref"] == args[0]) or (act == "promote" and n["ref"] == args[0]) or acts_on(n, act, args)]
+
+    asked = {}
+    for note in sorted(gtt_handoff.notes(), key=lambda n: str(n.get("at") or "")):
+        act, args = note["act"], note["args"]
+        try:                                            # one note that cannot be read never hides the others
+            if not all(isinstance(a, str) for a in args) or not gtt_handoff.still_waiting(note):
+                continue
+            add_row(act, args)
+            if isinstance(note.get("at"), str):
+                for ref in refs_of(act, args):
+                    asked[ref] = max(note["at"], asked.get(ref, ""))
+        except (Exception, SystemExit):
+            continue
+    return asked
+
+
+def speak(needs, by_ref, findings):
+    """What each thing that waits says to the person: `ask` (one clear question), `context` (in plain words, for someone who was not in
+    the session), `blocks` and, apart, `detail` (the agent's or the machine's own line). The words come from the same place as the
+    console message (gtt_handoff), so the chat and Sonar say the same. What nobody wrote in plain words stays null: never invented."""
+    import gtt_handoff
+    contract = read_json(gtt_handoff.CONTRACT)
+    if not isinstance(contract, dict):
+        return
+    lang = gtt_handoff.language()
+    asks = contract.get("asks", {})
+
+    def frame(key, subject):
+        text = (asks.get(key) or {}).get(lang)
+        return text.format(subject=subject) if text and subject else None
+
+    def of_act(act, args):
+        out, problem = gtt_handoff.build(act, args, contract)
+        return None if problem else out
+
+    def one_row(n):
+        command, kind = str(n.get("command") or ""), n["kind"]
+        words = {"ask": None, "changes": None, "blocks": None, "detail": None}
+        out = None
+        staged_name = re.search(r"(?:gtt promote|gtt-promote\.sh)\s+([\w.-]+)", command)
+        epic = re.search(r"(?:gtt approve|gtt-approve\.sh)\s+(EPIC-\d+)", command)
+        plan = re.search(r"gtt run\s+(\d+)", command)
+        if kind == "observation":
+            out = of_act("accept", [n["ref"]]) or of_act("defer", [n["ref"]])
+        elif kind == "epic-batch":
+            pass
+        elif staged_name:
+            out = of_act("promote", [staged_name.group(1)])
+        elif epic:
+            out = of_act("approve", [epic.group(1)])
+        elif plan:
+            out = of_act("run", [plan.group(1)])
+        elif n["ref"] == "FREEZE":
+            out = of_act("freeze", [])
+        if out:
+            if out["act"] == "promote":              # the agent's reason and the files are the technical side of a set
+                words = {"ask": out["ask"], "changes": None, "blocks": None, "detail": f"{out['what']} · {out['changes']}"}
+            else:                                    # the same `Changes` and `Blocks` the console message says; nothing said twice
+                words = {"ask": out["ask"], "changes": None if kind == "observation" else out["changes"],
+                         "blocks": None if kind == "observation" else out["blocks"], "detail": out["detail"]}
+            if kind == "observation":
+                words["changes"] = out["changes"]
+            if not n.get("context"):
+                n["context"] = out["plain"]
+        elif kind == "review":
+            entry = by_ref.get(n.get("entry"))              # already read with the inbox: never read again per review
+            words = {"ask": frame("review", gtt_handoff.one(entry.get("title"), 90) if entry else None), "changes": None, "blocks": None, "detail": n["title"]}
+            if entry and not n.get("context"):
+                import gtt_inbox
+                n["context"] = plain_words(entry.get("body"), gtt_inbox.contract())
+        elif kind == "adr-hand":
+            words["ask"] = frame("adr-hand", n["title"])
+        elif kind == "blocked":
+            words["ask"] = frame("blocked", n["title"])
+            n["context"] = n.get("context") or gtt_handoff.one(n.get("note"))
+        n.update(words)
+
+    for n in needs:
+        safe(lambda: one_row(n))
+        for key in ("ask", "context", "changes", "blocks", "detail"):
+            n.setdefault(key, None)
+
+    def one_finding(f):
+        if f["code"] == "GOV-DEC":                          # a decision to know: what was decided and why, as the event says it
+            import gtt_pending
+            c = gtt_pending.contract()
+            ev = next((e for e in gtt_pending.events(c) if f"DEC-{e['number']:03d}" == f["ref"] and e["kind"] == "DEC"), None)
+            if ev:
+                why = ev["fields"].get("reason")
+                f["card"] = {"ask": gtt_handoff.one(ev["title"], 120), "context": gtt_handoff.one(" ".join(filter(None, [ev["fields"].get("decided"), why and "— " + why])))}
+        elif f["code"] == "GOV-RUN":
+            number = gtt_handoff.run_number(f["ref"])
+            out = of_act("run", [str(number)])
+            if out:
+                f["card"] = {"ask": out["ask"], "context": out["plain"]}
+        elif f["code"] == "GOV-GAP":
+            topic = f["text"].partition(": ")[2] or f["text"]
+            f["card"] = {"ask": frame("gap", topic), "context": ((f.get("fix") or {}).get("ask"))}
+
+    for f in findings or []:
+        safe(lambda: one_finding(f))
 
 
 def adr_hand_items():
@@ -952,9 +1139,11 @@ def build(root, docs=False):
         needs.extend(inbox_needs)
     except (Exception, SystemExit):
         inbox = inbox_counts = None             # a Bootstrap without the inbox: no data, never an empty guess
+    asked = safe(lambda: handoff_needs(needs, to_approve, epics, stories, at, is_open), {}) or {}     # what the chat asked also waits here, with when
     for n in needs:                                    # what the person does with each one, in one fixed plain line (pending.json -> todo)
         key = "provide" if n.get("how") == "provide" else ("promote" if str(n.get("command") or "").find("gtt promote ") >= 0 else
-              {"ask": "ask", "review": "review", "ratify": "ratify", "adr-hand": "adopt", "blocked": "blocked"}.get(n["kind"]))
+              {"ask": "ask", "review": "review", "ratify": "ratify", "adr-hand": "adopt", "blocked": "blocked", "observation": "observation"}.get(n["kind"]))
+        key = "freeze" if n["ref"] == "FREEZE" else key
         n["todo"] = safe(lambda: gtt_pending.todo_text(key, ctx)) if key and ctx else None
     needs.sort(key=lambda n: (n["kind"] != "epic-batch", -(n["weight"]["stories"] or 0), -(n["weight"]["hours"] or 0), KIND_RANK.get(n["kind"], 0), n["ref"]))
     planned = [{"ref": e["id"], "title": e.get("title"), "lane": e["lane"] or "main"} for e in epics if e["status"] == "Planned"][:3]
@@ -1065,6 +1254,7 @@ def build(root, docs=False):
         x["active_h"] = hours_row["active_h"] if hours_row else None
         x["real_h"] = hours_row["real_h"] if hours_row else None
     activity = safe(lambda: activity_block(recent, root))
+    safe(lambda: speak(needs, by_ref, (findings_data or {}).get("findings")))     # every request, in the person's words
 
     return {
         "schema": SCHEMA, "generated_at": now_utc(),
@@ -1081,6 +1271,7 @@ def build(root, docs=False):
         "columns": COLUMNS, "lanes": lanes, "epics": sorted_epics, "stories": out_stories,
         "next": {"proposals": nxt_props, "epics_to_approve": to_approve, "planned_epics": planned},
         "needs_you": needs,
+        "asked": asked,
         "repo_state": repo_state(root),
         "working_now": working[:15], "throughput": throughput(out_stories, today),
         "degraded": safe(lambda: dict(degraded((release.get("bootstrap") or {}).get("version")), command=at("gtt update"))),
@@ -1110,12 +1301,12 @@ def build(root, docs=False):
 
 def waiting_now(snap):
     """How many things wait for the person today: the same rule as the page (`attention` in template.html), so the line and the page say one number.
-    What the engine declares, each open gap that holds an unfinished Story (or is BLOCKING), a decision to know and a plan ready to run."""
+    What the engine declares, each open gap that holds an unfinished Story (or is BLOCKING) and a plan ready to run."""
     found = snap.get("findings") or []
     refs = {n["ref"] for n in snap.get("needs_you") or []}
     held = {m.group(0) for f in found if f["code"] == "DEF-STORY-GAP" for m in [re.search(r"GAP-\d+", f.get("text") or "")] if m}
     refs |= {f["ref"] for f in found if f["code"] == "GOV-GAP" and (f["ref"] in held or f["level"] != "NOTICE")}
-    refs |= {f["ref"] for f in found if f["code"] in ("GOV-DEC", "GOV-RUN")}
+    refs |= {f["ref"] for f in found if f["code"] == "GOV-RUN"}          # a decision to know asks nothing: it is not counted
     return len(refs)
 
 
@@ -1280,7 +1471,7 @@ def fingerprint():
     HEAD and index. Names, sizes and mtimes only; nothing is read."""
     marks = []
     for path in ("gtt-domain/backlog.md", "gtt-domain/.frozen", "gtt-domain/delivery-log.jsonl", "gtt-domain/governance-backlog.json",
-                 ".gtt/local/last-validation.json", git_path("HEAD") or ".git/HEAD", git_path("index") or ".git/index"):
+                 ".gtt/local/last-validation.json", ".gtt/local/handoffs.json", git_path("HEAD") or ".git/HEAD", git_path("index") or ".git/index"):
         try:
             st = os.stat(path)
             marks.append((path, st.st_mtime_ns, st.st_size))

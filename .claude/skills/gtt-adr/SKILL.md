@@ -145,6 +145,11 @@ bash .gtt/scripts/gtt-stage.sh ADR-NNN-<slug> --origin PROP-n|IDEA-n --reason "<
   gtt-domain/proposals/context-stack.md=gtt-domain/context/stack.md
 ```
 
+The person who applies the set reads a topic and what it is about in their words, never your `--reason`. With
+`--origin PROP-n` both come from the proposal (its title and `In plain words`). With `--origin IDEA-n` or no origin add
+`--topic "<what it is about>"` and `--plain "<what changes and why, for someone who was not in the session>"`;
+without them nothing is staged.
+
 One `source=destination` pair per file. The command copies them into
 `gtt-domain/proposals/staged/ADR-NNN-<slug>/` and records what each destination
 looked like, so the promotion refuses to run if one changes in the meantime. You

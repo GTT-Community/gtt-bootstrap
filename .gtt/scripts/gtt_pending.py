@@ -568,6 +568,15 @@ def render_dec(number, d, c):
     return "\n".join(out) + "\n"
 
 
+def note_asked(ident):
+    """So Sonar shows it as just asked (gtt_handoff keeps the time). It never stands between the question and the person."""
+    try:
+        import gtt_handoff
+        gtt_handoff.remember("pending", [ident])
+    except (Exception, SystemExit):
+        pass
+
+
 def create(text, number, c, apply):
     """Check what would be written; write it only with apply. Returns (ok, path)."""
     kind = "ASK" if text.startswith("# ASK") else ("REV" if text.startswith("# REV") else "DEC")
@@ -582,6 +591,7 @@ def create(text, number, c, apply):
     if apply:
         write_atomic(path, text)
         write_atomic(c["locations"]["counter"], f"{number}\n")
+        note_asked(f"{kind}-{number:03d}")
     return True, path
 
 

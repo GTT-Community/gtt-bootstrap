@@ -433,7 +433,7 @@ def main():
               bool(ask.get("why")) and bool(ask.get("until")) and all(c.get("does") for c in ask["choices"]) and any(c["recommended"] for c in ask["choices"]), str(ask)[:400])
         rev = next((n for n in s0["needs_you"] if n["kind"] == "review"), None)
         check("a proposal's review carries what each option does too", rev is not None and all(c.get("does") for c in rev["choices"]) and any(c["recommended"] for c in rev["choices"]), str(rev)[:300])
-        check("the page draws it as a decision card (why, options with their effect, recommended, the way out)", all(x in html for x in ("decisionCard", "why it matters", "If you do not answer", "dopt")))
+        check("the page draws it as a decision card (why, options with their effect, recommended, the way out)", all(x in html for x in ("optionList", "why it matters", "If you do not answer", "dopt")))
         # a question that cites the document it comes from: the words travel to the page and to the thread, and a proposal's card leads with its plain words
         DOC = "gtt-domain/context/constraints.md"
         rc, o, e = bash(w, ".gtt/scripts/gtt-pending.sh", "ask", "--type", "product", "--header", "Hosting", "--question", "Do we host outside Chile?", "--context", PLAIN_CONTEXT,
