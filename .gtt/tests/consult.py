@@ -210,6 +210,29 @@ def main():
         gf = next((f for f in gtt_findings.report()["findings"] if f["code"] == "GOV-GAP" and f["ref"] == "GAP-004"), None)
         ask = ((gf or {}).get("fix") or {}).get("ask") or ""
         check("the finding of a gap says in plain words what is asked of the person", bool(gf) and ("one line" in ask or "una línea" in ask), str(gf))
+        # A project can have hundreds of gaps and of Stories: each Story and each design is read once per reading, and an id is matched whole.
+        many = [{"id": f"STORY-{n:03d}", "fields": {"Done when": "closes GAP-1500" if n == 1 else "closes GAP-150 and GAP-150"}} for n in (1, 2, 3)]
+        idx = gtt_consult.gap_story_index(many)
+        check("the Stories that cite a gap are found by its whole id, each once, in the backlog's order",
+              idx == {"GAP-150": ["STORY-002", "STORY-003"], "GAP-1500": ["STORY-001"]}, str(idx))
+        write(os.path.join(demo, "many.md"), "# D\n\n- cites GAP-150 first\n- other GAP-1500\n- [VAC\u00cdO: GAP-150] declared later GAP-150\n")
+        rows = gtt_consult.gap_line_index("many.md")
+        lines = gtt_consult.gap_design_lines("many.md", rows.get("GAP-150", []), "GAP-150", 9, 200)
+        check("a design line is found by the whole id, once, and the one that declares the gap comes first",
+              [x["where"] for x in lines] == ["many.md:5", "many.md:3"], str(lines))
+        reads, real = [], gtt_consult.read_text
+        gtt_consult.read_text = lambda path: (reads.append(str(path)), real(path))[1]
+        try:
+            designs = {}
+            stories_, epics_ = gtt_consult.backlog()
+            first = next(x for x in gtt_consult.open_gaps() if x["id"] == "GAP-004")
+            for _ in range(50):
+                gtt_consult.gap_context(first, gtt_consult.gap_story_index(stories_), epics_, designs)
+        finally:
+            gtt_consult.read_text = real
+        design_reads = [r for r in reads if r.replace("\\", "/").endswith("design/EPIC-001.md")]
+        check("fifty gaps of one Epic read its design once", len(design_reads) == 1, str(len(design_reads)))
+        os.remove("many.md")
         os.chdir(here)
         chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
         if chrome:
@@ -237,6 +260,10 @@ def main():
                       'class="how"' in body and "what it is for" in body and "how to use it" in body and "Hide the explanation" in body, frag)
             inbox = view("inbox")
             check("the Inbox says what each stage is and what is yours in it", "colhelp" in inbox and "ratifying is yours alone" in inbox, "")
+            shown = view("inbox&help=1")
+            check("the Inbox explains why ratifying exists, what happens if you do not, when a change is queued and the shortcuts",
+                  all(w in shown for w in ("why ratify", "if you do not", "the development queue", "shortcuts", "gtt inbox park REF", "gtt inbox reject REF", "Accepted is not the same as queued")), "")
+            check("and it waits behind the button like the rest of the explanation", "why ratify" not in inbox.split('id="app"', 1)[-1].split("<script", 1)[0], "")
             act = view("activity")
             check("the Activity references are links to where they live", 'class="refl"' in act and "view=plan&amp;q=STORY-" in act or "view=inbox&amp;card=" in act, str(act.count("refl")))
             plan = view("plan&help=1")

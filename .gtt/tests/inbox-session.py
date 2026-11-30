@@ -150,6 +150,39 @@ def session(project, tmp):
     check(not os.path.exists(os.path.join(q, "gtt-domain", "change-request.md")), "and no desk is written")
 
 
+def notice(project, tmp):
+    print("[notice] what the person leaves in the inbox reaches a session that is already open, once")
+    p = acc.fresh(project, tmp, "notice")
+
+    def hook(session_id="s1"):
+        done = subprocess.run([sys.executable, "-B", os.path.join(".claude", "hooks", "pending-watch.py")], cwd=p, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", input=json.dumps({"session_id": session_id, "prompt": "hi"}))
+        return done.returncode, json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"] if done.stdout.strip() else ""
+
+    rc, out = hook()
+    check(rc == 0 and "Inbox:" not in out, "an empty inbox says nothing", out)
+    rc, o, e = sh(p, INBOX, "add", "Export the report to PDF", "--apply")
+    check(rc == 0, "an idea is written", o + e)
+    rc, out = hook()
+    check("Inbox: triage IDEA-001" in out and "do not interrupt a Story" in out, "a new idea is told at the next message, without interrupting", out)
+    check("Inbox:" not in hook()[1], "and it is not said again in the same session")
+    check("IDEA-001" in hook("s2")[1], "another session is told once too")
+    sh(p, INBOX, "add", "This one cannot wait", "--now", "--apply")
+    out = hook()[1]
+    check("IDEA-002" in out and "is urgent: handle it in this answer" in out and "IDEA-001" not in out, "only the new one is told, and an urgent one says so", out)
+    ref = acc.accepted_prop(p)
+    out = hook()[1]
+    check(f"prepare the package of {ref}" in out, "an accepted proposal with no package is told", out)
+    check("Inbox:" not in hook()[1], "once")
+    write(os.path.join(p, "docs", "ideas", "IDEA-099.md"), "not an entry at all\n")
+    rc, out = hook("s3")
+    check(rc == 0, "a malformed entry never blocks the prompt", out)
+    for n in range(8):
+        hook(f"many-{n}")
+    state = json.loads(text(p, ".gtt", "local", "pending-state.json"))
+    check(len(state["inbox_told"]) <= 5, "what is remembered stays small", str(list(state["inbox_told"])))
+
+
 def migration(project, tmp):
     print("[migration] a 1.22 project: one request, two PROPOSAL-*.md, one staged set")
     p = acc.fresh(project, tmp, "migrate")
@@ -223,7 +256,7 @@ def main():
     proj = os.path.abspath(args.project)
     tmp = tempfile.mkdtemp(prefix="gtt-inbox-session-")
     try:
-        for scenario in (session, migration):
+        for scenario in (session, notice, migration):
             scenario(proj, tmp)
     finally:
         if args.keep:

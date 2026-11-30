@@ -641,15 +641,32 @@ def design_path(epic_ref, fields):
     return None
 
 
-def gap_design_lines(path, gid, limit, chars):
-    """The lines of a design document that cite the gap: the one that declares it open first, then the rest."""
+GAP_REF = re.compile(r"\bGAP-\d{3,}\b")
+
+
+def gap_story_index(stories):
+    """{gap id: the Stories that cite it}, reading each Story once: a project can have hundreds of gaps and of Stories."""
+    index = {}
+    for s in stories:
+        for gid in set(GAP_REF.findall(json.dumps(s.get("fields") or {}, ensure_ascii=False))):
+            index.setdefault(gid, []).append(s["id"])
+    return index
+
+
+def gap_line_index(path):
+    """{gap id: [(number, line)]} of a design document, read once."""
     text = read_text(path) if path else None
-    if not text:
-        return []
+    index = {}
+    for number, line in enumerate((text or "").splitlines(), 1):
+        for gid in set(GAP_REF.findall(line)):
+            index.setdefault(gid, []).append((number, line))
+    return index
+
+
+def gap_design_lines(path, rows, gid, limit, chars):
+    """The lines of a design document that cite the gap: the one that declares it open first, then the rest."""
     declared, cited = [], []
-    for number, line in enumerate(text.splitlines(), 1):
-        if not re.search(rf"\b{re.escape(gid)}\b", line):
-            continue
+    for number, line in rows:
         row = {"where": f"{os.path.basename(path)}:{number}", "path": path, "text": clean(line, chars)}
         if not row["text"]:
             continue
@@ -657,20 +674,24 @@ def gap_design_lines(path, gid, limit, chars):
     return (declared + cited)[:limit]
 
 
-def gap_context(gap, stories, epics):
+def gap_context(gap, cited_by, epics, designs):
     """What the person needs to decide a gap without opening the repository, kept small because a project can have hundreds: the scope the
     register gives it, the lines of the design that cite it and the Stories that cite it. The Epic and the Stories are named, not copied:
-    the page already holds them. Deterministic, read only, no tokens."""
+    the page already holds them. `cited_by` is gap_story_index(stories) and `designs` keeps the index of each design for this one reading.
+    Deterministic, read only, no tokens."""
     cfg = contract()["gap"]
     gid = gap["id"]
     by_id = {e["id"]: e for e in epics}
     design = []
     for ref in re.findall(r"EPIC-\d+", gap.get("affects") or ""):
         e = by_id.get(ref)
-        if e:
-            design += gap_design_lines(design_path(ref, e.get("fields")), gid, cfg["design_lines"], cfg["line_chars"])
-    cited = [s["id"] for s in stories if re.search(rf"\b{re.escape(gid)}\b", json.dumps(s.get("fields") or {}, ensure_ascii=False))]
-    return {"kind": gap["kind"], "topic": clean(gap.get("topic"), 140), "scope": clean(gap.get("scope"), 240) or None, "design": design[: cfg["design_lines"]], "stories": cited[: cfg["stories"]]}
+        path = design_path(ref, e.get("fields")) if e else None
+        if path:
+            if path not in designs:
+                designs[path] = gap_line_index(path)
+            design += gap_design_lines(path, designs[path].get(gid, []), gid, cfg["design_lines"], cfg["line_chars"])
+    return {"kind": gap["kind"], "topic": clean(gap.get("topic"), 140), "scope": clean(gap.get("scope"), 240) or None, "design": design[: cfg["design_lines"]],
+            "stories": cited_by.get(gid, [])[: cfg["stories"]]}
 
 
 def gap_texts():
@@ -807,8 +828,9 @@ def _data():
             items.setdefault(entry, text)            # the card of the proposal in the Inbox finds its review
     gaps = {}
     stories, epics = backlog()
+    cited_by, designs = gap_story_index(stories), {}
     for g in open_gaps():
-        gaps[g["id"]] = gap_context(g, stories, epics)
+        gaps[g["id"]] = gap_context(g, cited_by, epics, designs)
     text, refs = batch()
     sd = seed()
     return {"schema": 1, "thread": st.get("thread") or None, "seed": sd["text"], "seed_chars": sd["chars"], "seed_omitted": sd["omitted"], "desktop_ok": sd["desktop_ok"],
