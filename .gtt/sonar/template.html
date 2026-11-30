@@ -955,7 +955,7 @@ function inboxPanel(snap) {
     if (stage === "accepted" && !list.length) return;      // the column of what the agent is packaging shows only when it holds something
     var sh = stageHelp()[stage];
     board.appendChild(h("div", { class: "bcol", title: sh ? sh[0] : null }, h("h3", null, T.inboxCols[stage], h("span", { class: "n", text: list.length })),
-      sh && sh[1] && list.length ? h("p", { class: "colhelp me", text: sh[0] }) : null,
+      sh && (sh[1] || sh[2]) && list.length ? h("p", { class: sh[1] ? "colhelp me" : "colhelp", text: sh[0] }) : null,
       list.length ? list.map(function (r) { return inboxCard(snap, r, st.card === r.ref); }) : h("span", { class: "small", text: T.noneCol })));
   });
   if (!rows.length) board = h("div", { class: "panel empty", text: T.inboxNone });
@@ -1432,7 +1432,7 @@ function awaitingBar(snap) {
   if (!parts.length) return null;
   var bar = h("div", { class: "await", role: "status", "aria-label": L("esperando al agente", "waiting for the agent") });
   bar.appendChild(h("span", { class: "at", text: L("esperando al agente", "waiting for the agent") }));
-  bar.appendChild(h("span", { class: "small", title: L("Tu parte está hecha. GTT se lo dice al agente solo; sin una sesión abierta, queda guardado.", "Your part is done. GTT tells the agent by itself; with no open session it stays recorded."), text: parts.join(" · ") + ". " + L("El agente lo toma en tu próximo mensaje a Claude Code.", "The agent takes it at your next message to Claude Code.") }));
+  bar.appendChild(h("span", { class: "small", title: L("Tu parte está hecha. El agente aplica las respuestas; las ideas y propuestas aceptadas las trata en su próximo punto de corte, sin interrumpir una Story en curso, salvo las urgentes. Sin una sesión abierta, queda guardado.", "Your part is done. The agent applies the answers; ideas and accepted proposals it handles at its next cut point, without interrupting a Story in progress, except the urgent ones. With no open session it stays recorded."), text: parts.join(" · ") + ". " + L("GTT se lo avisa al agente en tu próximo mensaje a Claude Code.", "GTT tells the agent at your next message to Claude Code.") }));
   var line = L("Aplica lo que respondí en Sonar y trata mis ideas nuevas.", "Apply what I answered in Sonar and triage my new ideas.");
   var cp = h("button", { type: "button", class: "btn ghost", title: L("Copia una línea para pegarla en Claude Code si quieres que lo tome ya", "Copies a line to paste into Claude Code if you want it taken now"), text: L("Copiar aviso para Claude", "Copy a nudge for Claude") });
   cp.addEventListener("click", function () { copyToClipboard(line, function () { cp.textContent = L("copiado: pégalo en Claude Code", "copied: paste it in Claude Code"); setTimeout(function () { cp.textContent = L("Copiar aviso para Claude", "Copy a nudge for Claude"); }, 3500); }, function () { cp.textContent = L("no se pudo copiar", "could not copy"); }); });
@@ -1963,7 +1963,7 @@ function TERMS() {
     levels: [L("alerta: BLOCKING · WARNING", "alert: BLOCKING · WARNING"), L("Detiene lo afectado · atiéndelo pronto.", "Stops what it affects · attend to it soon.")]
   };
 }
-function howTo(view, what, forWhat, steps, termKeys) {
+function howTo(view, what, forWhat, steps, termKeys, asks) {
   var hidden = howHidden(view), wrap = h("div", { class: "howwrap" + (hidden ? " closed" : "") });
   var tog = h("button", { type: "button", class: "btn ghost", "aria-expanded": hidden ? "false" : "true", text: hidden ? L("¿Cómo se usa esta vista?", "How is this view used?") : L("Ocultar la explicación", "Hide the explanation") });
   tog.addEventListener("click", function () { howSet(view, !hidden); if (readHash().help) go({ help: "" }); else render(); });
@@ -1972,6 +1972,7 @@ function howTo(view, what, forWhat, steps, termKeys) {
     h("div", { class: "k", text: L("qué es", "what it is") }), h("div", { class: "v", text: what }),
     h("div", { class: "k", text: L("para qué sirve", "what it is for") }), h("div", { class: "v", text: forWhat }),
     h("div", { class: "k", text: L("cómo se usa", "how to use it") }), h("div", { class: "v" }, h("ol", null, steps.map(function (x) { return h("li", null, x); }))));
+  (asks || []).forEach(function (a) { box.appendChild(h("div", { class: "k", text: a[0] })); box.appendChild(h("div", { class: "v", text: a[1] })); });
   if (termKeys && termKeys.length) {
     box.appendChild(h("div", { class: "k", text: L("palabras", "words") }));
     box.appendChild(h("div", { class: "v" }, h("dl", { class: "terms" }, termKeys.map(function (k) { return [h("dt", { text: T0[k][0] }), h("dd", { text: T0[k][1] })]; }).reduce(function (a, b) { return a.concat(b); }, []))));
@@ -1994,11 +1995,11 @@ function linkRefs(text) {
 }
 function stageHelp() {
   return {
-    "new": [L("Ideas sin revisar. El agente las convierte en propuestas. Tú: nada, o escribe una idea abajo.", "Ideas not yet reviewed. The agent turns them into proposals. You: nothing, or write an idea below."), false],
-    "review": [L("Propuestas que esperan tu decisión: aceptar o rechazar. Tú: decidir; si dudas, «Consultar en Claude».", "Proposals waiting for your decision: accept or reject. You: decide; if unsure, “Consult in Claude”."), true],
-    "accepted": [L("Aceptadas: el agente prepara el paquete de cambios. Tú: nada, espera.", "Accepted: the agent prepares the package of changes. You: nothing, wait."), false],
-    "ratify": [L("Paquete listo. Tú: corre en tu terminal el comando de la tarjeta; eso pasa el cambio al diseño (ratificar es solo tuyo).", "Package ready. You: run the card's command in your terminal; that moves the change into the design (ratifying is yours alone)."), true],
-    "work": [L("Ya es parte del diseño; el agente lo aplica y lo cierra. Tú: nada.", "Already part of the design; the agent applies and closes it. You: nothing."), false],
+    "new": [L("Ideas sin tratar. El agente decide si es trabajo directo, una propuesta para ti, algo ya cubierto, o te pregunta. Tú: nada.", "Ideas not yet triaged. The agent decides whether it is direct work, a proposal for you, already covered, or asks you. You: nothing."), false],
+    "review": [L("Propuestas que esperan tu decisión: aceptar o rechazar. Tú: decidir; si dudas, «Consultar en Claude». Sin decisión, esperan; no frenan el trabajo.", "Proposals waiting for your decision: accept or reject. You: decide; if unsure, “Consult in Claude”. With no decision they wait; they do not hold the work."), true],
+    "accepted": [L("Todavía no están en la cola de desarrollo: falta que el agente prepare el paquete, en una sesión abierta, y que tú lo ratifiques. Ahora tú: nada.", "Not in the development queue yet: the agent still has to prepare the package, in an open session, and you to ratify it. You, now: nothing."), false, true],
+    "ratify": [L("Paquete listo. Tú: corre en tu terminal el comando de la tarjeta (ratificar es solo tuyo). Si no lo haces, no se aplica y este cambio no avanza.", "Package ready. You: run the card's command in your terminal (ratifying is yours alone). If you do not, nothing is applied and this change does not move."), true],
+    "work": [L("Ya es una Epic o una Story del backlog. El agente la desarrolla en una sesión abierta. Tú: nada, salvo lo que te pida.", "It is already an Epic or a Story of the backlog. The agent builds it in an open session. You: nothing, unless it asks."), false, true],
     "closed": [L("Terminadas en los últimos 7 días.", "Finished in the last 7 days."), false],
     "parked": [L("Pausadas a propósito: no avanzan hasta que las reabras.", "Paused on purpose: they do not move until you reopen them."), false],
     "rejected": [L("Descartadas por decisión tuya.", "Dropped by your decision."), false]
@@ -2329,10 +2330,20 @@ function viewInbox() {
   main.appendChild(howTo("inbox",
     L("El único camino por donde un cambio entra al diseño: tus ideas y las propuestas del agente, de izquierda a derecha, por etapas.", "The only path by which a change enters the design: your ideas and the agent's proposals, left to right, in stages."),
     L("Para que nada cambie el diseño sin pasar por ti, y para ver de un vistazo qué espera tu decisión y qué solo espera al agente.", "So nothing changes the design without passing through you, and to see at a glance what waits for your decision and what only waits for the agent."),
-    [L("Escribe una idea abajo (o `gtt idea add`): el agente la convierte en una propuesta.", "Write an idea below (or `gtt idea add`): the agent turns it into a proposal."),
+    [L("Escribe una idea abajo (o `gtt idea add`): el agente decide si es trabajo directo, que pasa a Story, o una propuesta para tu decisión.", "Write an idea below (or `gtt idea add`): the agent decides whether it is direct work, which becomes a Story, or a proposal for your decision."),
      L("En «En revisión» decide: acepta o rechaza (`gtt answer N k`). Si dudas, «Consultar en Claude» abre el hilo con la propuesta y su contexto.", "In “In review” decide: accept or reject (`gtt answer N k`). If unsure, “Consult in Claude” opens the thread with the proposal and its context."),
      L("En «Por ratificar» corre en tu terminal el comando de la tarjeta: es lo único que cambia el diseño, y solo tú lo ejecutas.", "In “To ratify” run the card's command in your terminal: it is the only thing that changes the design, and only you run it."),
-     L("Solo lo marcado «te toca» es tuyo; lo demás espera al agente. Haz clic en el título de una tarjeta para leer su texto completo.", "Only what says “your move” is yours; the rest waits for the agent. Click a card's title to read its full text.")]));
+     L("Solo lo marcado «te toca» es tuyo; lo demás espera al agente. Haz clic en el título de una tarjeta para leer su texto completo.", "Only what says “your move” is yours; the rest waits for the agent. Click a card's title to read its full text.")],
+    null, [
+      [L("por qué ratificar", "why ratify"),
+       L("Son dos «sí» distintos. Al aceptar apruebas la idea, cuando el cambio aún no está escrito. Al ratificar aplicas el paquete ya preparado: ahí entra al proyecto. El agente lo tiene prohibido y un «sí» en el chat no lo aplica.", "They are two different yeses. By accepting you approve the idea, when the change is not written yet. By ratifying you apply the prepared package: that is when it enters the project. The agent is forbidden to do it and a “yes” in the chat does not apply it.")],
+      [L("si no lo haces", "if you do not"),
+       L("Nada se decide ni se aplica solo. Una propuesta sin decisión espera y no frena el trabajo. Sin ratificar, ese cambio no avanza; lo demás puede seguir. Si cambia el borrador o un archivo de destino, el agente rehace el paquete. Para sacarla: `gtt inbox park REF` la pausa y `gtt inbox reject REF` descarta una propuesta.", "Nothing decides or applies itself. A proposal with no decision waits and does not hold the work. Without ratifying, that change does not move; the rest can go on. If the draft or a destination file changes, the agent rebuilds the package. To take it out: `gtt inbox park REF` pauses it and `gtt inbox reject REF` discards a proposal.")],
+      [L("la cola de desarrollo", "the development queue"),
+       L("Aceptada no es lo mismo que en cola: el agente prepara el paquete, tú ratificas y pasa a «En trabajo» como Epic o Story del backlog (si faltan las Stories, las crea el agente). Sin una Story en curso, GTT le señala la siguiente planificada y salta las que esperan algo tuyo. Nada se desarrolla solo: hace falta una sesión abierta.", "Accepted is not the same as queued: the agent prepares the package, you ratify, and it moves to “In work” as an Epic or a Story of the backlog (if the Stories are missing, the agent writes them). With no Story in progress, GTT points the agent to the next planned one and skips those waiting on you. Nothing builds itself: an open session is needed.")],
+      [L("atajos", "shortcuts"),
+       L("El trabajo que cabe en una Epic ya aprobada pasa directo a Story, sin revisión ni ratificación. Una Epic nueva necesita además tu aprobación. Un ADR que escribes tú, ya completo, queda aceptado sin revisión; en el perfil Team puede pedirla.", "Work that fits an approved Epic goes straight to a Story, with no review and no ratifying. A new Epic also needs your approval. An ADR you write, once complete, is accepted with no review; the Team profile may ask for one.")]
+    ]));
   var mc = mineChip(snap); if (mc) main.appendChild(mc);
   main.appendChild(inboxPanel(snap));
   var owed = (snap.findings || []).filter(function (f) { return f.code.indexOf("DEF-INBOX-") === 0; });

@@ -154,8 +154,10 @@ def main():
             done = subprocess.run([sys.executable, ".claude/hooks/pending-watch.py"], cwd=legacy, capture_output=True, text=True,
                                   input=json.dumps({"session_id": session, "prompt": "seguimos"}))
             return json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"] if done.stdout.strip() else ""
+        def no_migration(said):          # the project's untriaged idea may be told (the inbox notice); nothing about a migration
+            return said == "" or (said.startswith("GTT: Inbox: ") and "gtt-domain" not in said and "ASK the human" not in said)
         silent = hear("s0")
-        check("with no structural change declared since the project's version, the hook says nothing", silent == "", silent[:120])
+        check("with no structural change declared since the project's version, the hook says nothing of a migration", no_migration(silent), silent[:200])
         bash(legacy, ".gtt/scripts/gtt-domain-migrate.sh", "check", "--apply", "--from", "1.16.0")      # what `gtt update` does after the update
         first = hear("s1")
         check("the first message of an open session carries the evaluation, and it asks the human first", "gtt-domain" in first and "ASK the human" in first, first[:200])
@@ -164,7 +166,8 @@ def main():
         write(os.path.join(legacy, "gtt-domain/backlog.md"), dm.LEGACY + "\n")
         check("a changed backlog does not repeat it to a session that heard it", hear("s1") == "")
         write(os.path.join(legacy, ".gtt/domain-migration.json"), json.dumps({"schema": 1, "format": 1, "status": "done"}))
-        check("once the migration is done nobody hears it", hear("s3") == "")
+        done_said = hear("s3")
+        check("once the migration is done nobody hears it", no_migration(done_said), done_said[:200])
         print("U6  a governed citation of a file the inbox migration moved")
         cite = make_host(project, tmp, "cited")
         empty_registry(cite)

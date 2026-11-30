@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """GTT - pending events (UserPromptSubmit hook).
 
-On every message of the human it does three small things and nothing else:
+On every message of the human it does these small things and nothing else:
 
   1. keeps the human's last messages, locally (.gtt/local/prompts.jsonl), so that an answer the agent records
      from the chat can be checked against their exact words (gtt-pending.sh record --quote);
   2. opens a new turn, so that the notice (gtt-pending.sh notice --report) is shown once per turn at most;
   3. tells the agent, in a few lines, what waits in gtt-domain/pending/: an answer to apply and mark, the events it
-     may record an answer to, and - when something blocks and 24 h have passed - that the notice is overdue.
+     may record an answer to, and - when something blocks and 24 h have passed - that the notice is overdue;
+  4. tells the agent when something new in the inbox waits on it (an idea to triage, an accepted proposal with no
+     package), so that what the person left in Sonar reaches a session that is already open.
 
-It says nothing when the folder is empty, and it does not repeat itself inside a session unless what is pending
-changed or the 24 h reminder is due. The logic lives in .gtt/scripts/gtt_pending.py and the texts in
-.gtt/contract/pending.json; this file carries none of its own.
+It says nothing when there is nothing to say, and it does not repeat itself inside a session unless what is pending
+changed, a new entry reached the inbox (or one became urgent) or the 24 h reminder is due. The logic lives in
+.gtt/scripts/gtt_pending.py and gtt_project.py and the texts of the events in .gtt/contract/pending.json.
 
 Exit 0 always. A broken hook must never block a prompt from being submitted.
 """
@@ -22,6 +24,46 @@ import os
 import sys
 
 SCRIPTS = os.path.join(".gtt", "scripts")
+
+
+def inbox_notice(state, session) -> str:
+    """What reached the inbox since this session was last told: each entry once, and once more if it becomes urgent."""
+    try:
+        import gtt_project
+        inbox = gtt_project.inbox_state()
+        if not inbox:
+            return ""
+        urgent = set(inbox["now"]) | set(inbox["urgent"])
+        waiting = inbox["new"] + inbox["accepted"]
+        keys = {ref: ref + ("!" if ref in urgent else "") for ref in waiting}
+        told = state.setdefault("inbox_told", {})
+        before = told.pop(session, [])
+        told[session] = sorted(keys.values())
+        for old in list(told)[:-5]:
+            told.pop(old)
+        fresh = [ref for ref in waiting if keys[ref] not in before]
+        if not fresh:
+            return ""
+
+        def named(refs):
+            return ", ".join(refs[:6]) + (" and more" if len(refs) > 6 else "")
+
+        parts = []
+        for kind, verb in (("new", "triage"), ("accepted", "prepare the package of")):
+            refs = [ref for ref in fresh if ref in inbox[kind]]
+            if refs:
+                parts.append(f"{verb} {named(refs)}")
+        now = [ref for ref in fresh if ref in urgent]
+        when = (f"{named(now)} is urgent: handle it in this answer; any other one at your next cut point." if now else
+                "At your next cut point (no Story of yours In Progress): do not interrupt a Story for it.")
+        return (f"Inbox: {'; '.join(parts)} (skill gtt-propose-change; `bash .gtt/scripts/gtt-inbox.sh list`). {when} "
+                f"It decides nothing: the human does.")
+    except (Exception, SystemExit):
+        return ""
+
+
+def say(text) -> None:
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))
 
 
 def main() -> int:
@@ -51,11 +93,14 @@ def main() -> int:
             migrate = gtt_domain_migrate.prompt_notice(session)
         except Exception:
             migrate = ""
+        # What does not come from gtt-domain/pending/, said whether or not something waits there.
+        other = " ".join(t for t in (inbox_notice(state, session), migrate) if t)
+        engine.save_state(c, state)
         s = engine.summary(c)
         open_events = s["asks"] + s["decisions"]
         if not open_events and not s["to_apply"]:
-            if migrate:
-                print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "GTT: " + migrate}}))
+            if other:
+                say("GTT: " + other)
             return 0
         apply_lines = [f"{r['id']} is answered («{r['answer'][:60]}»): apply it where it belongs, cite it there, then "
                        f"`bash .gtt/scripts/gtt-pending.sh done {r['number']} --in <where> --apply`." for r in s["to_apply"]]
@@ -80,14 +125,11 @@ def main() -> int:
         if due:
             lines.append("The human has not seen the pending block for 24 h and something blocks: end your report with "
                          "`bash .gtt/scripts/gtt-pending.sh show`, shown in the chat.")
-        if not lines:
-            engine.save_state(c, state)
-            if migrate:
-                print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "GTT: " + migrate}}))
-            return 0
         engine.save_state(c, state)
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                 "additionalContext": "GTT pending: " + " ".join(lines) + ((" GTT: " + migrate) if migrate else "")}}))
+        if lines:
+            say("GTT pending: " + " ".join(lines) + ((" GTT: " + other) if other else ""))
+        elif other:
+            say("GTT: " + other)
     except Exception:
         return 0
     return 0
