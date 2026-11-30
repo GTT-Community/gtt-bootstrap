@@ -255,6 +255,45 @@ def refusals_change_nothing(project, tmp):
         check(rc != 0 and tree_hash(p) == before, f"A5 {label}: an unknown target is refused and nothing changes", (o + e)[-200:])
 
 
+def done_and_attached(project, tmp):
+    print("[done] an act already done is not asked again; only a declared act takes the terminal")
+    p = acc.fresh(project, tmp, "done")
+    ref = "> **Canonical reference:** https://github.com/GTT-Community/gtt-method/blob/main/GTT-CANONICAL-v3.0.md"
+    write(os.path.join(p, "staged-note.md"), f"# Note\n\n{ref}\n\nText.\n")
+    rc, o, e = bash(p, ".gtt/scripts/gtt-stage.sh", "note", "--reason", "r", "--topic", "A note", "--plain", "A note the test prepares so that it can be applied with one command.", "staged-note.md=docs/note.md")
+    check(rc == 0, "(a set is staged)", o + e)
+    rc, o, e = run_in(p, "apply\n", ".gtt/scripts/gtt-promote.sh", "note")
+    check(rc == 0 and os.path.isfile(os.path.join(p, "docs", "note.md")), "(and applied by the person)", o + e)
+    before = tree_hash(p)
+    rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", "note")
+    check(rc == 0 and "was already applied" in o and o.rstrip().endswith("(already done; nothing to write)") and "Type `apply`" not in o and tree_hash(p) == before,
+          "G-10 promoting an applied set again asks nothing, writes nothing and ends well", o + e)
+    for name in ("never", "../note", "..", "note/../note", ""):
+        rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", name) if name else (1, "", "")
+        check(rc != 0 and "already applied" not in o, f"a name that was never applied is still refused: {name!r}", o + e)
+    record = os.path.join(p, ".gtt", "local", "promote-backup", "note", "backup.json")
+    good = open(record, encoding="utf-8").read()
+    half = json.loads(good)
+    for row in half["files"]:
+        row.pop("sha_after", None)
+    write(record, json.dumps(half))
+    rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", "note")
+    check(rc != 0 and "already applied" not in o, "a promotion that did not finish is not taken for applied", o + e)
+    write(record, good)
+    rc, o, e = run_in(p, "undo\n", ".gtt/scripts/gtt-promote.sh", "--undo", "note")
+    check(rc == 0 and not os.path.exists(os.path.join(p, "docs", "note.md")), "(it is undone)", o + e)
+    rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", "note")
+    check(rc != 0 and "already applied" not in o, "G-10 an undone set is not taken for applied", o + e)
+    ops = json.load(open(os.path.join(p, ".gtt", "contract", "operations.json"), encoding="utf-8"))["operations"]
+    check([k for k, v in ops.items() if v.get("attach")] == ["run.execute"], "G-01 only running a run takes the person's terminal", str([k for k, v in ops.items() if v.get("attach")]))
+    before = tree_hash(p)
+    for label, argv in (("an operation that does not declare it", ["run", "inbox.add", "text=x", "apply=true", "confirmed_by_human=true", "--attach"]),
+                        ("an envelope with it", ["run", "run.execute", "run=1", "confirmed_by_human=true", "--attach", "--envelope"]),
+                        ("a run nobody confirmed", ["run", "run.execute", "run=1", "--attach"])):
+        rc, o, e = bash(p, ".gtt/scripts/gtt-contract.sh", *argv)
+        check(rc in (4, 5) and tree_hash(p) == before, f"G-01 attaching is refused for {label}", o + e)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", default=os.path.join(HERE, "..", ".."))
@@ -263,7 +302,7 @@ def main():
     project = os.path.abspath(args.project)
     tmp = tempfile.mkdtemp(prefix="gtt-human-acts-")
     try:
-        for scenario in (declared_acts, freeze_rule, approve_rule, promote_and_undo, ideas_rule, inbox_rule, backlog_set_rule, refusals_change_nothing):
+        for scenario in (declared_acts, freeze_rule, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, refusals_change_nothing):
             scenario(project, tmp)
     finally:
         if args.keep:

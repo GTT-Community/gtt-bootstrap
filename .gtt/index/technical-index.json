@@ -3435,7 +3435,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "0720cf86d287d3f294e88b1dfe491aad5cc0240d6cdd6354d5103197db3b38b6",
+      "sha256": "0301b15763a980efe5ebe30300b15596f5c5aa46067486656aebe2774f62aa6e",
       "aliases": [],
       "sections": [
         {
@@ -3444,7 +3444,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 555
+          "line_end": 558
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3540,63 +3540,63 @@
           "anchor": "simple-execution",
           "path": "Working inside a governed project > Simple execution",
           "line_start": 415,
-          "line_end": 424
+          "line_end": 427
         },
         {
           "heading": "Why a freeze or a promotion is refused, and what keeps it from failing late",
           "level": 2,
           "anchor": "why-a-freeze-or-a-promotion-is-refused-and-what-keeps-it-from-failing-late",
           "path": "Working inside a governed project > Why a freeze or a promotion is refused, and what keeps it from failing late",
-          "line_start": 425,
-          "line_end": 439
+          "line_start": 428,
+          "line_end": 442
         },
         {
           "heading": "Pending events",
           "level": 2,
           "anchor": "pending-events",
           "path": "Working inside a governed project > Pending events",
-          "line_start": 440,
-          "line_end": 454
+          "line_start": 443,
+          "line_end": 457
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "Working inside a governed project > Domain migration",
-          "line_start": 455,
-          "line_end": 486
+          "line_start": 458,
+          "line_end": 489
         },
         {
           "heading": "Consultation thread",
           "level": 2,
           "anchor": "consultation-thread",
           "path": "Working inside a governed project > Consultation thread",
-          "line_start": 487,
-          "line_end": 504
+          "line_start": 490,
+          "line_end": 507
         },
         {
           "heading": "Sonar links",
           "level": 2,
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
-          "line_start": 505,
-          "line_end": 525
+          "line_start": 508,
+          "line_end": 528
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 526,
-          "line_end": 536
+          "line_start": 529,
+          "line_end": 539
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 537,
-          "line_end": 555
+          "line_start": 540,
+          "line_end": 558
         }
       ],
       "references": [],

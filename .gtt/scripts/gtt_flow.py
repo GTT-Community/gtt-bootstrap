@@ -620,6 +620,21 @@ def load_set(name):
     return folder, spec, None
 
 
+ALREADY_DONE = "(already done; nothing to write)"      # the CLI reads this line: an act already done asks nothing
+
+
+def applied_at(name):
+    """When the set `name` was applied, if it was and was not undone: it is no longer staged and the record of what it
+    replaced is complete (the shas of what it wrote are noted only when everything held). None when it cannot be told."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", name or "") or name in (".", "..") or os.path.exists(os.path.join(STAGED, name)):
+        return None
+    record = read_json(os.path.join(BACKUPS, name, "backup.json"))
+    files = record.get("files") if isinstance(record, dict) else None
+    if not isinstance(files, list) or not files or not all(isinstance(f, dict) and "sha_after" in f for f in files):
+        return None
+    return str(record.get("at") or "") or None
+
+
 def diff_of(source, dest):
     old = (read(dest) or "").splitlines(True) if os.path.isfile(dest) else []
     new = (read(source) or "").splitlines(True)
@@ -738,6 +753,12 @@ def _cmd_promote(args):
         return restore(args.name)
     folder, spec, problem = load_set(args.name)
     if problem:
+        when = applied_at(args.name)
+        if when:
+            # Running an applied set again (a run that stopped later, an act done by hand) is not a failure.
+            print(f"gtt-promote: `{args.name}` was already applied ({when}); there is nothing to do. Undo it: bash .gtt/scripts/gtt-promote.sh --undo {args.name}")
+            print(ALREADY_DONE)
+            return 0
         print(f"gtt-promote: {problem}.", file=sys.stderr)
         return 2
     print("@gtt · Promotion")

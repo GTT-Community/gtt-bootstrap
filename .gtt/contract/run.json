@@ -52,7 +52,7 @@
       "step": "`step: <title> | <command>`; one command per step, announced and stopped on its first failure",
       "next": "`next: <text>`; said when the last step ends"
     },
-    "governed_acts": "A step may call a governed act (`gtt promote <set>`, `gtt freeze`); it keeps its own diff and confirmation."
+    "governed_acts": "A step may call a governed act (`gtt promote <set>`, `gtt freeze`); it keeps its own diff and confirmation, asked on the person's terminal. An act already done asks nothing, so a run that stopped is simply run again."
   },
   "rules": [
     {

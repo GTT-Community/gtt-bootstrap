@@ -821,6 +821,7 @@ def _cmd_approve(args):
     already = bool(epic["fields"].get("Approved")) and re.search(r"\*\*Status:\*\*\s*Approved", design["text"]) is not None
     if already:
         print(f"{args.epic} is already approved ({epic['fields'].get('Approved')}). Nothing to do.")
+        print("(already done; nothing to write)")
         return 0
     fails = [m for level, where, m in check_all(args.epic, approval=True) if level == "FAIL"]
     if fails:
