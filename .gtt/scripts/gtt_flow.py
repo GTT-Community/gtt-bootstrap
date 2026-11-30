@@ -56,6 +56,7 @@ BACKUPS = ".gtt/local/promote-backup"
 CONTRACT = "AGENTS" + ".md"
 PROFILES = ".gtt/contract/profiles.json"
 DERIVED = (".gtt/index/technical-index.json", ".gtt/index/artifacts.json", "gtt-domain/session.md")
+NOT_WORK = DERIVED + ("gtt-domain/notes",)      # the person's own notebook starts nothing: no review, no new validation, no checkpoint
 GOVERNED_DIRS = ("gtt-domain/context/", "gtt-domain/adr/")
 DEFAULTS = {"commits": "on-request", "convention": "none", "branches-tags": "on-request", "review-files": 10, "review-lines": 500}
 COMMITS = ("on-request", "allowed", "never")
@@ -216,7 +217,7 @@ def changes():
     if git("rev-parse", "--git-dir") is None:
         return out
     out.update(git=True, base=base)
-    exclude = ["--", "."] + [":(exclude)" + path for path in DERIVED]
+    exclude = ["--", "."] + [":(exclude)" + path for path in NOT_WORK]
     if base:
         for line in (git("diff", "--name-status", "--no-renames", base, *exclude) or "").splitlines():
             status, _, path = line.partition("\t")
@@ -244,7 +245,7 @@ def state_hash():
     """One hash of the working state (derived files left out): HEAD, what is modified and its content."""
     if git("rev-parse", "--git-dir") is None:
         return "no-git"
-    exclude = ["--", "."] + [":(exclude)" + path for path in DERIVED]
+    exclude = ["--", "."] + [":(exclude)" + path for path in NOT_WORK]
     status = [l for l in (git("status", "--porcelain", "--untracked-files=all", *exclude) or "").splitlines() if not noise(l[3:])]
     parts = [git("rev-parse", "--verify", "--quiet", "HEAD") or "no-head", "\n".join(status), git("diff", "HEAD", *exclude) or ""]
     for path in (git("ls-files", "--others", "--exclude-standard", *exclude) or "").splitlines():

@@ -285,6 +285,22 @@ con un REV, aceptada, ratificada, en trabajo, cerrada. Aparcarla (`gtt inbox par
 y descartarla (`gtt idea drop`) es tuyo. Sonar muestra el panel Bandeja; `session.md` le dice al agente cuántas entradas esperan (`Bandeja: n nuevas · n en revisión · n por ratificar`).
 
 
+### Notas
+
+La pestaña **Notas** es tu cuaderno del desarrollo: lo que quieres dejar escrito antes de que sea una idea que lanzas. Con `gtt sonar` escribes el tema, la nota y,
+si quieres, un documento del proyecto o una Epic. Queda **un Markdown por tema** en `gtt-domain/notes/`, y `INDEX.md` se genera al guardar: tema, fecha de la última
+nota, *en qué va* (su primera línea) y los documentos que nombras. Puedes editar los archivos con tu editor; el índice se pone al día al guardar la siguiente nota
+(o con `bash .gtt/scripts/gtt-notes.sh index --apply`). **Pasar a la Bandeja** convierte una nota en una idea y deja el enlace en la nota.
+
+**El camino de una nota.** Cada nota muestra dónde está: **Nota → Idea → Análisis → Historia → Terminado**, y a quién le toca (*te toca* o *le toca al agente*). Arriba se ve
+cuántas hay en cada paso, y la tarjeta de la Bandeja dice de qué nota nació. La nota solo guarda `En la Bandeja: IDEA-n`; el resto GTT lo sigue y no lo escribe: la
+idea, la propuesta que la cita, las Epics e historias con `Origin:` y su estado. *Terminado* significa que sus historias están en `Done`. Si el camino se detiene
+(en pausa, descartada, ya cubierta, bloqueada), lo dice en ese paso. `INDEX.md` no lleva el estado: quedaría atrasado.
+
+Una nota **no** es diseño, backlog ni una decisión: no se trata, no se avisa al agente, no se indexa, no se valida ni se congela, y el agente no la lee salvo que se lo
+pidas. Esto último es una instrucción para el agente, no un bloqueo. Las notas quedan en el repositorio: quien lo vea, las ve. La página de solo lectura las muestra;
+para escribir hace falta la editable (`gtt sonar`).
+
 ### Pensar las preguntas en Claude web
 
 Una pregunta de negocio necesita más pensamiento del que un agente de código debe gastar de su contexto. La **barra de arriba** de Sonar (en todas las vistas) es la puerta a

@@ -242,7 +242,9 @@ def occupied_ids(prefix):
     manifest = read_json(".gtt/index/artifacts.json") or {}
     for entry in manifest.get("artifacts", []):
         note(str(entry.get("id", "")), f"identity ({entry.get('status', 'active')})")
-    for root, _dirs, files in os.walk("gtt-domain"):
+    for root, dirs, files in os.walk("gtt-domain"):
+        if root == "gtt-domain":
+            dirs[:] = [d for d in dirs if d != "notes"]          # a code written in a personal note takes no number
         for name in files:
             note(name, os.path.join(root, name).replace(os.sep, "/"))
     try:

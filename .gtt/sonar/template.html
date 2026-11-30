@@ -443,6 +443,38 @@ details.idle[open] summary{border-bottom:1px solid var(--line)}
 .bcol{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid var(--line-soft);border-radius:var(--r);background:var(--rail);align-self:stretch}
 .bcol h3{margin:0;font-size:13px;font-weight:700;letter-spacing:-.005em;display:flex;gap:8px;align-items:center}
 .bcol h3 .n{font-size:11px;font-weight:700;line-height:18px;min-width:20px;text-align:center;padding:0 6px;border-radius:999px;background:var(--line);color:var(--text)}
+.noteform{display:flex;flex-direction:column;gap:10px;padding:14px 18px}
+.noterow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.noterow input[type=text]{flex:1 1 260px;min-width:0}
+.notetopic{display:flex;flex-direction:column}
+.notehead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;text-align:left;width:100%;padding:14px 20px;background:transparent;border:0;color:var(--text);font:inherit;cursor:pointer}
+.notehead .notesum{flex:1 1 100%;color:var(--body);overflow-wrap:anywhere}
+.notepath{padding:0 20px 10px}
+.noteentry{display:flex;flex-direction:column;gap:6px;padding:14px 20px;border-top:1px solid var(--line-soft)}
+.notetext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.notelinks{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;overflow-wrap:anywhere}
+.flowbox{display:flex;flex-direction:column;gap:6px}
+.nflow{list-style:none;margin:0;padding:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;font-size:12px}
+.nflow li{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.nflow li+li::before{content:"";width:22px;height:2px;margin:0 6px;background:var(--line);flex:0 0 auto}
+.nflow li.past+li.past::before,.nflow li.past+li.now::before,.nflow li.past+li.stop::before{background:var(--ok)}
+.nflow i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:999px;border:1px solid var(--line);font-size:10.5px;font-weight:700}
+.nflow li.past{color:var(--body)}
+.nflow li.past i{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+.nflow li.now{color:var(--text);font-weight:700}
+.nflow li.now i{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
+.nflow li.now.you i{border-color:var(--needs);background:var(--needs-bg);color:var(--needs)}
+.nflow li.stop{color:var(--text);font-weight:700}
+.nflow li.stop i{border:1px dashed var(--muted);color:var(--muted)}
+.flowsaid{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.flowrefs{font-family:var(--mono);font-size:12px}
+.flowmap{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.flowstop{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;flex:1 1 96px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--body);font:inherit;cursor:pointer}
+.flowstop b{font-size:20px;line-height:1.1;color:var(--text)}
+.flowstop[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.flowarrow{align-self:center;color:var(--dim)}
+@media (max-width:640px){.flowarrow{display:none}.nflow li+li::before{width:8px;margin:0 3px}}
+.fromnote{font-size:12px}
 .colhelp{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
 .colhelp.me{color:var(--needs)}
 .icard{background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0;overflow-wrap:anywhere;box-shadow:var(--shadow)}
@@ -798,6 +830,7 @@ var ICONS = {
   portfolio: "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
   plan: "M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6",
   inbox: "M4 13l2.6-8h10.8L20 13v6H4zM4 13h4.5a3.5 3.5 0 0 0 7 0H20",
+  notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   activity: "M3 12h4l3-8 4 16 3-8h4",
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
   health: "M12 3l8 3v5c0 5-3.4 8.6-8 10-4.600-1.400-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5",
@@ -913,6 +946,10 @@ function draftSet(v) { try { if (v) sessionStorage.setItem(DRAFT_KEY, v); else s
 
 /* ---------- the inbox: the Bandeja ---------- */
 var BOARD = ["new", "review", "accepted", "ratify", "work", "closed"];
+function fromNote(snap, r) {
+  var t = noteOfIdea(snap, r.ref) || (r.from ? noteOfIdea(snap, r.from) : null);
+  return t ? h("a", { class: "fromnote", href: "#/view=notes&note=" + encodeURIComponent(t.slug), text: L("nació de tu nota: ", "born from your note: ") + t.title }) : null;
+}
 function inboxCard(snap, r, open, mineCheck) {
   var agent = r.origin === "agent";
   var mine = snap.me && r["for"] && String(r["for"]).toLowerCase() === String(snap.me).toLowerCase();
@@ -925,6 +962,7 @@ function inboxCard(snap, r, open, mineCheck) {
   var card = h("div", { class: "icard" + (agent ? " agent" : "") + (mine ? " mine" : ""), id: "card-" + r.ref },
     h("div", { class: "top" }, h("span", { class: "ref", text: r.ref }), r.from ? h("span", { class: "small mono", text: T.fromW + " " + r.from }) : null),
     h("button", { type: "button", class: "tt", "aria-expanded": open ? "true" : "false", "aria-label": (open ? T.closeCard : T.openCard) + " " + r.ref, on: { click: function () { go({ card: open ? "" : r.ref }); } }, text: r.title || r.ref }),
+    fromNote(snap, r),
     r.plain ? h("div", { class: "iplain" }, h("span", { class: "k2", text: L("en simple", "in plain words") }), document.createTextNode(" " + r.plain)) : null,
     h("span", { class: "small", text: meta.join(" · ") }),
     last.length ? h("div", { class: "trail" }, last.map(function (l) { return h("div", { text: (l.label || l.key) + ": " + (l.value || "") + " · " + (l.at || "") + (l.actor ? " · " + l.actor : "") }); })) : null,
@@ -1241,6 +1279,7 @@ function topBar2(view, snap) {
     var href = "#/" + Object.keys(x).filter(function (k) { return x[k]; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&");
     var tabHelp = { portfolio: L("Todos tus proyectos de un vistazo", "All your projects at a glance"), plan: L("Épicas e historias: cuánto falta y qué te espera", "Epics and Stories: how much is left and what waits for you"),
       inbox: L("Por donde entran los cambios al diseño", "Where changes to the design come in"), activity: L("Quién hizo qué y en qué trabaja el agente ahora", "Who did what and what the agent works on now"),
+      notes: L("Tu cuaderno: lo que anotas antes de lanzarlo como idea", "Your notebook: what you write down before launching it as an idea"),
       code: L("Lo construido frente al diseño", "What was built against the design"), health: L("Lo que GTT detectó solo, y de quién es", "What GTT detected by itself, and whose it is"),
       design: L("Los documentos que mandan, y las decisiones", "The documents that rule, and the decisions"), help: L("Qué es cada vista y las palabras que verás", "What each view is and the words you will meet") };
     var a = h("a", { href: href, title: tabHelp[id] || "" }, icon(id), h("span", { class: "tl-t", text: label }), count ? h("b", { class: amber ? "amber" : "", text: count }) : null);
@@ -1251,7 +1290,7 @@ function topBar2(view, snap) {
   var tabs = [];
   if (OK.length > 1) tabs.push(tab("portfolio", L("portafolio", "portfolio")));
   var nf = snap ? freshItems(snap).length : 0;
-  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
+  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), snap && snap.notes ? tab("notes", L("notas", "notes")) : null, tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
     tab("health", L("salud", "health"), hn.n, hn.amber), tab("design", L("diseño", "design")), tab("help", L("guía", "guide")));
   var paused = st.pause === "1";
   var mode = snap && editable(snap) ? h("span", { class: "edit", text: L("editable", "editable") }) : h("span", { class: "edit ro", text: L("solo lectura", "read only") });
@@ -2375,6 +2414,203 @@ function ideasForm(snap) {
     h("div", { class: "panel", style: "padding:14px 18px;display:flex;flex-direction:column;gap:10px" }, area, h("span", { class: "small", text: editable(snap) ? L("Se envía como una IDEA a la Bandeja (inbox.add): la ratificación sigue siendo tuya.", "It is sent as an IDEA to the Inbox (inbox.add): ratifying stays yours.") : T.ideaHint }), out));
 }
 
+/* ---------- Notes: the person's own notebook, before anything is an idea they launch. It enters no figure: nothing in it waits for anyone. ---------- */
+var NOTE_ARMED = {};                  /* "slug|key" waiting for the second click that creates the idea */
+function noteDraft(name) { return DRAFTS["note|" + name] || ""; }
+function noteField(name, tag, attrs) {
+  var el = h(tag, attrs);
+  el.value = noteDraft(name);
+  el.addEventListener("input", function () { DRAFTS["note|" + name] = el.value; });
+  return el;
+}
+function noteRefusal(r) {
+  var why = (r.body && r.body.error) || "";
+  if (/not available from the page/.test(why)) return L("tu gtt todavía no guarda notas: corre `gtt upgrade` y después `gtt sonar stop`", "your gtt does not save notes yet: run `gtt upgrade`, then `gtt sonar stop`");
+  if (r.status === 409) return L("esa nota cambió desde que la leíste: recarga y repite", "that note changed since you read it: reload and try again");
+  return why || L("no se pudo", "could not");
+}
+function noteForm(snap) {
+  var notes = snap.notes, max = notes.limits || {};
+  var topic = noteField("topic", "input", { id: "note-topic", type: "text", list: "note-topics", maxlength: max.topic || 80, "aria-label": L("tema", "topic"), placeholder: L("Tema: uno que ya tienes o uno nuevo", "Topic: one you have or a new one") });
+  var list = h("datalist", { id: "note-topics" }, notes.topics.map(function (t) { return h("option", { value: t.title }); }));
+  var text = noteField("text", "textarea", { id: "note-text", rows: "4", maxlength: max.text || 8000, "aria-label": L("nota", "note"), placeholder: L("Tu nota. La primera línea es lo que se ve en el índice.", "Your note. The first line is what the index shows.") });
+  var doc = noteField("doc", "input", { id: "note-doc", type: "text", "aria-label": L("documento", "document"), placeholder: L("Documento del proyecto (opcional): docs/…/archivo.md", "A document of the project (optional): docs/…/file.md") });
+  var ref = noteField("ref", "input", { id: "note-ref", type: "text", "aria-label": L("referencia", "reference"), placeholder: L("Epic o Story (opcional): EPIC-004", "Epic or Story (optional): EPIC-004") });
+  var said = h("span", { class: "small", role: "status", text: FORM_MSG.note || "" });
+  var save = h("button", { type: "button", class: "btn go", id: "note-save", text: L("guardar nota", "save note") });
+  save.addEventListener("click", function () {
+    if (BUSY.note) return;
+    if (!noteDraft("topic").trim() || !noteDraft("text").trim()) { FORM_MSG.note = said.textContent = L("faltan el tema y la nota", "the topic and the note are needed"); return; }
+    BUSY.note = true;
+    ACT("notes.add", { topic: noteDraft("topic").trim(), text: noteDraft("text"), doc: noteDraft("doc").trim(), ref: noteDraft("ref").trim() }).then(function (r) {
+      BUSY.note = false;
+      if (r.ok) { ["text", "doc", "ref"].forEach(function (k) { DRAFTS["note|" + k] = ""; }); text.value = doc.value = ref.value = ""; FORM_MSG.note = L("guardada en el tema «" + noteDraft("topic").trim() + "»", "saved in the topic “" + noteDraft("topic").trim() + "”"); }
+      else FORM_MSG.note = noteRefusal(r);
+      said.textContent = FORM_MSG.note;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      poll2();
+    });
+  });
+  return h("section", { style: "display:flex;flex-direction:column;gap:12px" }, sec(L("nueva nota", "new note")),
+    h("div", { class: "panel noteform" }, topic, list, text, h("div", { class: "noterow" }, doc, ref), h("div", { class: "noterow" }, save, said)));
+}
+function launchNote(snap, t, e) {
+  var key = t.slug + "|" + e.key;
+  var idea = t.title + ": " + e.text + (e.docs.length ? "\n\n" + L("Documentos: ", "Documents: ") + e.docs.map(function (d) { return d.path; }).join(", ") : "");
+  var b = h("button", { type: "button", class: "btn ghost", text: NOTE_ARMED[key] ? L("confirmar: crear la idea", "confirm: create the idea") : L("Pasar a la Bandeja", "Send to the Inbox"),
+    title: L("Crea una idea en la Bandeja con esta nota; el agente la tratará. La nota se conserva.", "Creates an idea in the Inbox with this note; the agent will triage it. The note stays.") });
+  b.addEventListener("click", function () {
+    if (e.cut || idea.length > 4000) { FORM_MSG[key] = L("es más larga que una idea (4000 caracteres): resúmela en la caja de ideas de la Bandeja", "it is longer than an idea (4000 characters): summarise it in the Inbox's idea box"); render(); return; }
+    if (!NOTE_ARMED[key]) { NOTE_ARMED[key] = true; b.textContent = L("confirmar: crear la idea", "confirm: create the idea"); return; }
+    if (BUSY[key]) return;
+    BUSY[key] = true;
+    ACT("inbox.add", { text: idea }).then(function (r) {
+      var made = r.ok && String((r.body && r.body.output) || "").match(/IDEA-\d+/);
+      if (!made) { BUSY[key] = false; NOTE_ARMED[key] = false; FORM_MSG[key] = r.ok ? L("enviada a la Bandeja", "sent to the Inbox") : noteRefusal(r); render(); poll2(); return; }
+      ACT("notes.link", { topic: t.slug, entry: e.key, idea: made[0] }).then(function (l) {
+        BUSY[key] = false; NOTE_ARMED[key] = false;
+        FORM_MSG[key] = l.ok ? L("creada " + made[0], made[0] + " created") : L("creada " + made[0] + ", pero la nota no quedó enlazada: " + noteRefusal(l), made[0] + " created, but the note was not linked: " + noteRefusal(l));
+        render(); poll2();
+      });
+    });
+  });
+  return b;
+}
+/* ---------- the way of a note: note, idea, analysis, story, done. Said in words and drawn; computed by GTT from the Inbox and the backlog. ---------- */
+var FLOW_STEPS = ["note", "idea", "analysis", "story", "done"];
+function flowStepName(k) {
+  return { note: L("Nota", "Note"), idea: L("Idea", "Idea"), analysis: L("Análisis", "Analysis"), story: L("Historia", "Story"), done: L("Terminado", "Finished") }[k];
+}
+function flowWords(f) {
+  var w = {
+    note: L("solo una nota: nada la trabaja", "just a note: nothing works on it"),
+    waiting_triage: L("enviada a la Bandeja; el agente todavía no la trata", "sent to the Inbox; the agent has not triaged it yet"),
+    question: L("el agente te hizo una pregunta sobre ella", "the agent asked you a question about it"),
+    review: L("la propuesta espera tu decisión", "the proposal waits for your decision"),
+    preparing: L("aceptada; el agente prepara el paquete", "accepted; the agent is preparing the package"),
+    ratify: L("paquete listo; falta que lo ratifiques", "package ready; it waits for you to ratify it"),
+    approve: L("la Epic espera tu aprobación", "the Epic waits for your approval"),
+    to_write: L("el agente tiene que escribir sus historias", "the agent has to write its Stories"),
+    planned: L("en la cola de desarrollo", "in the development queue"),
+    in_progress: L("el agente la está desarrollando", "the agent is building it"),
+    blocked: L("bloqueada", "blocked"),
+    done: L("trabajo terminado", "work finished"),
+    covered: L("ya estaba cubierta; no abre trabajo nuevo", "already covered; it opens no new work"),
+    incorporated: L("incorporada al diseño", "incorporated into the design"),
+    cancelled: L("sus historias se cancelaron", "its Stories were cancelled"),
+    closed: L("cerrada sin trabajo", "closed with no work"),
+    parked: L("en pausa", "parked"),
+    rejected: L("descartada", "discarded"),
+    missing: L("la idea ya no está en la Bandeja", "the idea is no longer in the Inbox")
+  }[f.state] || f.state;
+  if (f.stories) w += " · " + f.stories.done + L(" de ", " of ") + f.stories.total + L(f.stories.total === 1 ? " historia terminada" : " historias terminadas", f.stories.total === 1 ? " Story finished" : " Stories finished");
+  return w;
+}
+var FLOW_STOPPED = ["blocked", "covered", "cancelled", "closed", "parked", "rejected", "missing"];
+var NOTE_ONLY = { step: "note", state: "note", turn: "none", refs: [], stories: null };
+function flowBar(f) {
+  var at = FLOW_STEPS.indexOf(f.step), stopped = FLOW_STOPPED.indexOf(f.state) >= 0, finished = f.state === "done";
+  var turn = f.turn === "you" ? L("te toca", "your move") : f.turn === "agent" ? L("le toca al agente", "the agent's move") : "";
+  var list = h("ol", { class: "nflow", "aria-label": L("recorrido: ", "way: ") + flowStepName(f.step) + ", " + flowWords(f) }, FLOW_STEPS.map(function (k, i) {
+    var cls = i < at || (finished && i === at) ? "past" : i === at ? (stopped ? "stop" : f.turn === "you" ? "now you" : "now") : "next";
+    return h("li", { class: cls, "aria-current": i === at ? "step" : null }, h("i", { "aria-hidden": "true", text: cls === "past" ? "✓" : cls === "stop" ? "■" : String(i + 1) }), h("span", { text: flowStepName(k) }));
+  }));
+  var said = h("div", { class: "flowsaid" }, f.idea ? h("span", null, linkRefs(f.idea)) : null, h("span", { text: flowWords(f) }), turn ? h("span", { class: "tag" + (f.turn === "you" ? " amber" : ""), text: turn }) : null,
+    f.refs && f.refs.length ? h("span", { class: "flowrefs" }, linkRefs(f.refs.join(" · "))) : null);
+  return h("div", { class: "flowbox" }, list, said);
+}
+/* What a note is today: itself, or the way each idea it became has gone. */
+function entryFlows(e) { return e.flows && e.flows.length ? e.flows : [NOTE_ONLY]; }
+/* The one that speaks for a topic: what waits for you, then what is furthest along. */
+function topicFlow(t) {
+  var all = [].concat.apply([], t.entries.map(entryFlows));
+  if (!all.length) return NOTE_ONLY;
+  return all.slice().sort(function (a, b) { return (b.turn === "you") - (a.turn === "you") || FLOW_STEPS.indexOf(b.step) - FLOW_STEPS.indexOf(a.step); })[0];
+}
+function flowMap(snap) {
+  var st = readHash(), count = {}; FLOW_STEPS.forEach(function (k) { count[k] = 0; });
+  snap.notes.topics.forEach(function (t) { t.entries.forEach(function (e) { count[entryFlows(e)[entryFlows(e).length - 1].step]++; }); });
+  return h("div", { class: "flowmap", role: "group", "aria-label": L("el camino de tus notas", "the way of your notes") }, FLOW_STEPS.map(function (k, i) {
+    return [i ? h("span", { class: "flowarrow", "aria-hidden": "true", text: "→" }) : null,
+      h("button", { type: "button", class: "flowstop", "aria-pressed": st.ns === k ? "true" : "false", title: L("Ver solo las notas que están aquí", "Show only the notes that are here"), on: { click: function () { go({ ns: st.ns === k ? "" : k }); } } },
+        h("b", { text: String(count[k]) }), h("span", { text: flowStepName(k) }))];
+  }));
+}
+/* Which note an idea came from, so that the Inbox shows where it was born. */
+function noteOfIdea(snap, ref) {
+  var topics = (snap.notes && snap.notes.topics) || [];
+  for (var i = 0; i < topics.length; i++) if (topics[i].entries.some(function (e) { return e.ideas.indexOf(ref) >= 0; })) return topics[i];
+  return null;
+}
+function noteEntry(snap, t, e) {
+  var key = t.slug + "|" + e.key;
+  var box = h("div", { class: "noteentry" }, h("div", { class: "small", text: [e.at, e.by, e.heading].filter(Boolean).join(" · ") || L("escrita a mano", "written by hand") }),
+    entryFlows(e).map(flowBar), h("div", { class: "notetext" }, linkRefs(e.text)), e.cut ? h("div", { class: "small", text: L("sigue en " + t.path, "continues in " + t.path) }) : null);
+  if (e.docs.length) box.appendChild(h("div", { class: "notelinks" }, h("span", { class: "small", text: L("documentos:", "documents:") }),
+    e.docs.map(function (d) { return d.exists ? docLink(snap, d.path, d.path) : h("span", { class: "where", text: d.path + L(" (no existe)", " (missing)") }); })));
+  if (e.refs.length) box.appendChild(h("div", { class: "notelinks" }, h("span", { class: "small", text: L("sobre:", "about:") }), h("span", null, linkRefs(e.refs.join(", ")))));
+  var acts = h("div", { class: "noterow" });
+  if (editable(snap) && !e.ideas.length) acts.appendChild(launchNote(snap, t, e));
+  if (FORM_MSG[key]) acts.appendChild(h("span", { class: "small", role: "status", text: FORM_MSG[key] }));
+  if (acts.firstChild) box.appendChild(acts);
+  return box;
+}
+function noteTopics(snap) {
+  var notes = snap.notes, st = readHash();
+  var box = h("section", { style: "display:flex;flex-direction:column;gap:12px" }, sec(L("tus temas", "your topics")));
+  if (!notes.topics.length) { box.appendChild(h("div", { class: "panel empty", text: L("Todavía no hay notas.", "No notes yet.") })); return box; }
+  var cards = [];
+  var find = h("input", { id: "note-q", type: "text", "aria-label": L("buscar en las notas", "search the notes"), placeholder: L("buscar en las notas", "search the notes") });
+  find.value = DRAFTS["note|q"] || "";
+  function filter() {
+    var q = (DRAFTS["note|q"] || "").toLowerCase();
+    cards.forEach(function (c) { c.node.style.display = !q || c.words.indexOf(q) >= 0 ? "" : "none"; });
+  }
+  find.addEventListener("input", function () { DRAFTS["note|q"] = find.value; filter(); });
+  box.appendChild(h("div", { class: "noterow" }, find, h("span", { class: "small" }, L("índice: ", "index: "), h("code", { text: notes.index }))));
+  var shown = 0;
+  notes.topics.forEach(function (t) {
+    var here = st.ns ? t.entries.filter(function (e) { return entryFlows(e)[entryFlows(e).length - 1].step === st.ns; }) : t.entries;
+    if (st.ns && !here.length) return;
+    shown++;
+    var open = st.note === t.slug, lead = topicFlow(t);
+    var head = h("button", { type: "button", class: "notehead", "aria-expanded": open ? "true" : "false", on: { click: function () { go({ note: open ? "" : t.slug }); } } },
+      h("b", { text: t.title }), h("span", { class: "small", text: [(t.latest || "").slice(0, 10), t.count + L(t.count === 1 ? " nota" : " notas", t.count === 1 ? " note" : " notes")].filter(Boolean).join(" · ") }),
+      h("span", { class: "tag flowtag " + (lead.turn === "you" ? "amber" : lead.state === "done" ? "ok" : ""), text: flowStepName(lead.step) + (lead.turn === "you" ? " · " + L("te toca", "your move") : "") }),
+      h("span", { class: "notesum", text: t.summary }));
+    var card = h("div", { class: "panel notetopic", id: "note-" + t.slug }, head);
+    if (open) {
+      card.appendChild(h("div", { class: "small notepath" }, h("code", { text: t.path })));
+      here.forEach(function (e) { card.appendChild(noteEntry(snap, t, e)); });
+      if (t.count > t.entries.length) card.appendChild(h("div", { class: "small notepath", text: L("las anteriores están en el archivo", "the earlier ones are in the file") }));
+    }
+    cards.push({ node: card, words: [t.title].concat(t.entries.map(function (e) { return e.text + " " + e.docs.map(function (d) { return d.path; }).join(" ") + " " + e.refs.join(" "); })).join(" ").toLowerCase() });
+    box.appendChild(card);
+  });
+  if (st.ns && !shown) box.appendChild(h("div", { class: "panel empty", text: L("Ninguna nota está en «" + flowStepName(st.ns) + "».", "No note is in “" + flowStepName(st.ns) + "”.") }));
+  if (notes.omitted) box.appendChild(h("div", { class: "small", text: L("y " + notes.omitted + " temas más en el índice", "and " + notes.omitted + " more topics in the index") }));
+  filter();
+  return box;
+}
+function viewNotes() {
+  var snap = currentSnap(); if (!snap) return h("main", null, h("div", { class: "empty", text: T.noRepos }));
+  var main = h("main", null, h("div", { class: "headblock" }, h("div", { class: "headrow" }, h("h1", { text: L("Notas", "Notes") }), h("span", { class: "small", text: snap.repo.name }))));
+  main.appendChild(howTo("notes",
+    L("Tu cuaderno de este desarrollo: lo que piensas y quieres dejar escrito antes de que sea una idea que lanzas.", "Your notebook for this development: what you think and want written down before it is an idea you launch."),
+    L("Para tener tus notas ordenadas por tema, con un índice, sin que nadie las convierta en trabajo.", "To keep your notes in order by topic, with an index, without anyone turning them into work."),
+    [L("Escribe el tema, tu nota y, si quieres, un documento del proyecto o una Epic.", "Write the topic, your note and, if you like, a document of the project or an Epic."),
+     L("Cada nota muestra su camino: Nota, Idea, Análisis, Historia y Terminado, con a quién le toca. GTT lo sigue solo desde la Bandeja y el backlog. Arriba, cuántas hay en cada paso; toca uno para ver solo esas.", "Each note shows its way: Note, Idea, Analysis, Story and Finished, and whose move it is. GTT follows it by itself from the Inbox and the backlog. On top, how many are at each step; click one to see only those."),
+     L("Cada tema es un archivo en gtt-domain/notes/ y el índice INDEX.md se genera al guardar. Puedes editarlos con tu editor.", "Each topic is a file in gtt-domain/notes/ and the INDEX.md index is generated on save. You can edit them with your editor."),
+     L("Cuando una nota madure, «Pasar a la Bandeja» crea una idea. La nota se conserva.", "When a note is ready, “Send to the Inbox” creates an idea. The note stays.")],
+    null, [[L("qué no es", "what it is not"), L("No es diseño, backlog ni una decisión: decir «está listo» aquí no cierra ninguna Story. GTT no avisa de las notas al agente, no entran en ninguna cifra y no se validan ni se congelan. Quedan en el repositorio: quien lo vea, las ve.", "It is not design, backlog or a decision: saying “it is done” here closes no Story. GTT does not tell the agent about notes, they enter no figure and are neither validated nor frozen. They live in the repository: whoever sees it, sees them.")]]));
+  if (!snap.notes) { main.appendChild(h("div", { class: "panel empty", text: L("Este proyecto todavía no tiene Notas: actualízalo con `gtt update`.", "This project has no Notes yet: update it with `gtt update`.") })); return main; }
+  if (editable(snap)) main.appendChild(noteForm(snap));
+  else main.appendChild(h("div", { class: "panel", style: "padding:14px 18px;display:flex;flex-direction:column;gap:8px" }, h("span", { class: "small" }, L("Esta página es de solo lectura. Para escribir notas aquí, abre la editable desde tu terminal: ", "This page is read only. To write notes here, open the editable one from your terminal: "), h("code", { text: "gtt sonar" }))));
+  if (snap.notes.topics.length) main.appendChild(flowMap(snap));
+  main.appendChild(noteTopics(snap));
+  return main;
+}
+
 /* ---------- Activity: one block per day, everything together, filtered by who did it ---------- */
 function actorKey(e) { return e.actor === "agent" ? "claude" : e.actor === "human" ? "human" : e.actor === "gtt" ? "gtt" : "none"; }
 function viewActivity() {
@@ -2753,6 +2989,7 @@ function viewHelp2() {
   main.appendChild(panel(L("Las vistas", "The views"), [
     L("Plan: las épicas en el orden en que se construyen, con sus historias, lo que le falta a cada una y a quién le toca. Aquí lo llenas.", "Plan: the Epics in the order they are built, with their Stories, what each still lacks and whom it is up to. You fill it in here."),
     L("Bandeja: ideas sin triage, propuestas sin confirmar y borradores de ADR a medias.", "Inbox: ideas not triaged, proposals not confirmed and ADR drafts half written."),
+    L("Notas: tu cuaderno, un tema por archivo con su índice. No es trabajo ni diseño y no entra en ninguna cifra; se escribe en la página editable.", "Notes: your notebook, one file per topic with its index. It is neither work nor design and enters no figure; it is written on the editable page."),
     L("Actividad: qué hace claude ahora, con o sin hooks; lo que pasó, día por día; y lo que vio en su última sesión.", "Activity: what claude is doing now, with or without hooks; what happened, day by day; and what it saw in its last session."),
     L("Salud: primero las alertas, por plano; después «sin urgencia», agrupado y cerrado, donde cada grupo dice si se va solo, cuándo se va y por qué puede esperar; y abajo el estado de cada chequeo. Cada elemento enlaza a su contenido.", "Health: the alerts first, by plane; then “no urgency”, grouped and folded, where each group says whether it leaves by itself, when it leaves and why it can wait; and below, the state of each check. Each item links to its content."),
     L("Diseño: el contexto gobernado, los ADR adoptados y el diseño de cada épica.", "Design: the governed context, the adopted ADRs and the design of each Epic."),
@@ -2801,7 +3038,7 @@ function render() {
   applyTheme();
   var st = readHash(); var snap = currentSnap();
   var view = st.view || (OK.length > 1 && !st.repo ? "portfolio" : "plan");
-  if (["plan", "inbox", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
+  if (["plan", "inbox", "notes", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
   if (view === "portfolio" && OK.length < 2) view = "plan";
   var app = document.getElementById("app");
   var focus = document.activeElement && document.activeElement.id;
@@ -2815,7 +3052,7 @@ function render() {
   var wbar = snap ? awaitingBar(snap) : null; if (wbar) app.appendChild(wbar);
   var mbar = view === "plan" || view === "inbox" ? modeBar(snap) : null; if (mbar) app.appendChild(mbar);
   var banner = staleBanner();
-  var page = view === "plan" ? viewPlan() : view === "inbox" ? viewInbox() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
+  var page = view === "plan" ? viewPlan() : view === "inbox" ? viewInbox() : view === "notes" ? viewNotes() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
   if (banner && !SERVED) page.insertBefore(banner, page.firstChild);
   app.appendChild(page);
   if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); if (sel && el.setSelectionRange && (el.tagName === "TEXTAREA" || el.type === "text")) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }

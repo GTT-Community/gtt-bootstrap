@@ -282,6 +282,22 @@ GTT keeps the text exactly as written. Each entry has a stage and a trail of dat
 with a REV, accepted, ratified, in work, closed. Parking (`gtt inbox park`), reopening, rejecting, setting the priority (`gtt inbox priority REF urgent|normal|low`)
 and dropping (`gtt idea drop`) are yours. Sonar shows the Inbox panel; `session.md` tells the agent how many entries wait (`Bandeja: n new · n in review · n to ratify`).
 
+### Notes
+
+The **Notes** tab is your notebook for the development: what you want written down before it is an idea you launch. With `gtt sonar` you write the topic, the note and,
+if you like, a document of the project or an Epic. There is **one markdown file per topic** in `gtt-domain/notes/`, and `INDEX.md` is generated on save: topic, date of
+the last note, *where it stands* (its first line) and the documents you name. You may edit the files with your editor; the index catches up when the next note is saved
+(or with `bash .gtt/scripts/gtt-notes.sh index --apply`). **Send to the Inbox** turns a note into an idea and leaves the link in the note.
+
+**The way of a note.** Each note shows where it stands: **Note → Idea → Analysis → Story → Finished**, and whose move it is (*yours* or *the agent's*). On top you
+see how many are at each step, and the Inbox card says which note it was born from. The note keeps only `In the Inbox: IDEA-n`; GTT follows the rest and never writes
+it: the idea, the proposal that cites it, the Epics and Stories with `Origin:` and their status. *Finished* means its Stories are `Done`. When the way stops (parked,
+discarded, already covered, blocked), it says so at that step. `INDEX.md` carries no status: it would go stale.
+
+A note is **not** design, backlog or a decision: it is not triaged or announced to the agent, indexed, validated or frozen, and the agent does not read it unless you
+ask. That last part is an instruction to the agent, not a lock. Notes live in the repository: whoever sees it, sees them. The read-only page shows them; writing needs
+the editable one (`gtt sonar`).
+
 ### Thinking the questions through in Claude web
 
 A business question needs more thinking than a coding agent should spend its context on. Sonar's **top bar** (on every view) is the door to **one conversation

@@ -301,6 +301,18 @@ that touches `gtt-domain/context/` or `gtt-domain/adr/` without `--origin REF` o
 predate the update, `"origin": "legacy"`, are exempt). You never accept, reject, park, reopen, change a priority or ratify, and the hook denies those acts to you.
 Commands: `gtt inbox [--all] [--origin human|agent]`, `gtt inbox show REF`, `gtt proposals` (alias of `gtt inbox --origin agent`), `gtt promote`, `gtt undo`.
 
+## Notes
+
+`gtt-domain/notes/` is the human's own notebook about the development: what they think and want written down before it is an
+idea they launch. One markdown file per topic and a generated `INDEX.md`, written from Sonar (`notes.add`) or by hand.
+**It is not part of the project's truth:** not design, backlog, a decision or work. A note that says something is done closes
+no Story. You do not read it on your own, never write or edit it, never triage it, propose from it or cite it as a source.
+When the human asks you about their notes, read `INDEX.md` first and then only the topic they mean. What they want done
+reaches you as always: they say it, or they send the note to the Inbox and it becomes an `IDEA-NNN`. GTT keeps the folder out
+of the technical index, the validators, the freeze, the work state and every notice. Sonar draws the way of a note that was
+sent to the Inbox (idea, analysis, Story, finished) from what you already write: keep `Origin: IDEA-n` or `Origin: PROP-n`
+on the Stories and Epics that come out of an entry, and their `Status` true.
+
 ## Observation
 
 During work GTT observes; it does not approve. `.gtt/scripts/gtt-observe.sh`

@@ -38,7 +38,7 @@ for f in AGENTS.md readme-gtt.md readme-gtt.es.md; do
 done
 while IFS= read -r f; do
   files+=("$f")
-done < <(find .gtt gtt-domain -path .gtt/local -prune -o -name "*.md" ! -name session.md ! \( -path 'gtt-domain/pending/*' ! -name README.md \) ! -path 'gtt-domain/proposals/staged/*' ! -path 'gtt-domain/proposals/withdrawn/*' -print 2>/dev/null | sort)   # .gtt/local is per-user state, never kit
+done < <(find .gtt gtt-domain -path .gtt/local -prune -o -name "*.md" ! -name session.md ! \( -path 'gtt-domain/pending/*' ! -name README.md \) ! -path 'gtt-domain/notes/*' ! -path 'gtt-domain/proposals/staged/*' ! -path 'gtt-domain/proposals/withdrawn/*' -print 2>/dev/null | sort)   # .gtt/local is per-user state, never kit
 while IFS= read -r f; do
   files+=("$f")
 done < <({ find .claude .kiro -path .claude/worktrees -prune -o -name "*.md" -print 2>/dev/null; find .github/instructions -name "gtt*.md" 2>/dev/null; } | sort)

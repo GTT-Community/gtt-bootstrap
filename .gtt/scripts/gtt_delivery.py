@@ -975,6 +975,8 @@ def active(epics=None):
 def source_findings(limit_days):
     found, today = [], moment().date()
     for path in sorted(glob.glob("gtt-domain/**/*.md", recursive=True)):
+        if path.replace(os.sep, "/").startswith("gtt-domain/notes/"):      # an address the person noted is not a source of the design
+            continue
         for number, line in enumerate((read(path) or "").splitlines(), 1):
             for url, when in SOURCE.findall(line):
                 try:

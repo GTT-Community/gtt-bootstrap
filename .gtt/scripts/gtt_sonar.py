@@ -358,8 +358,14 @@ def collect_docs():
     context = sorted(glob.glob("gtt-domain/context/*.md"), key=lambda p: (order.index(os.path.basename(p)[:-3]) if os.path.basename(p)[:-3] in order else 99, p))
     adrs = [p for p in sorted(glob.glob("gtt-domain/adr/ADR-*.md")) if "TEMPLATE" not in p]
     designs = sorted(glob.glob("gtt-domain/context/design/EPIC-*.md"))
+    try:                                   # what the person's notes name, last: it never takes the room of a governed document
+        import gtt_notes
+        seen = set(p.replace("\\", "/") for p in context + adrs + designs)
+        noted = [p for p in gtt_notes.linked_documents() if p not in seen]
+    except (Exception, SystemExit):
+        noted = []
     items, used = [], 0
-    for group, paths in (("context", context), ("adr", adrs), ("design", designs)):
+    for group, paths in (("context", context), ("adr", adrs), ("design", designs), ("note", noted)):
         for path in paths:
             path = path.replace("\\", "/")
             try:
@@ -874,6 +880,16 @@ def shadow_signals():
         return []
 
 
+def notes_snapshot():
+    """The person's own notebook (gtt_notes.py), topic by topic. It enters no figure: nothing in it waits for anyone. None when this
+    Bootstrap carries no notes."""
+    try:
+        import gtt_notes
+        return gtt_notes.snapshot()
+    except (Exception, SystemExit):
+        return None
+
+
 def consult_snapshot():
     """The consultation thread (gtt_consult.py): the thread the person registered, the first message for a new one, the open questions as text
     for the thread and what changed in the design. Read only; None when this Bootstrap has no consultation contract."""
@@ -1295,6 +1311,7 @@ def build(root, docs=False):
         "forecast_range": (delivery_data or {}).get("forecast", {}).get("eta_range") if delivery_data else None,
         "code": safe(code_snapshot),
         "consult": safe(consult_snapshot),
+        "notes": safe(notes_snapshot),
         "prefs": {k: v for k, v in prefs().items() if k in PREF_KEYS or k == "open_epics"} or None,
     }
 
@@ -1484,7 +1501,7 @@ def fingerprint():
                 marks.append((entry.path, st.st_mtime_ns, st.st_size))
         except OSError:
             pass
-    for tree in ("gtt-domain/context", "gtt-domain/adr"):                      # the whole tree: designs live two levels down
+    for tree in ("gtt-domain/context", "gtt-domain/adr", "gtt-domain/notes"):   # the whole tree: designs live two levels down
         for here, _dirs, files in os.walk(tree):
             for name in files:
                 try:

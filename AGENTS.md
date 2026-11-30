@@ -226,6 +226,8 @@ A proposal should identify:
 - alternatives
 - affected map rows
 
+`gtt-domain/notes/` is the human's own notebook (`.gtt/docs/agents/operations.md` → *Notes*): no authority and never work. Do not read it unless they ask, and never write it.
+
 ## Backlog
 
 `gtt-domain/backlog.md` is the development line. It is a planning artifact -

@@ -134,6 +134,8 @@ def tracked_files():
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = sorted(d for d in dirnames if d not in (".git", "__pycache__")
                                  and not nested_checkout(os.path.join(dirpath, d)))
+            if norm(dirpath) == "gtt-domain":
+                dirnames[:] = [d for d in dirnames if d != "notes"]   # the person's own notebook: never an artifact
             if norm(dirpath) == ".gtt":
                 dirnames[:] = [d for d in dirnames if d != "local"]   # per-user state (backups, checkpoints): never kit
             for name in sorted(filenames):
