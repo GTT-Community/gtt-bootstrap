@@ -230,7 +230,10 @@ source repository is the catalog, not an installed project.
 | `.gtt/scripts/gtt-checkpoint.sh` | Refreshes `gtt-domain/session.md` when the work changed (operation `checkpoint`); never a commit; called by each ADE's end-of-turn hook |
 | `.gtt/scripts/gtt-workflow.sh` | Reads and checks `gtt-domain/workflow.md` (operation `workflow.get`); `detect` reports the conventions the project's documents mention and adopts none |
 | `.gtt/scripts/gtt-stage.sh` | Prepares a promotion set under `gtt-domain/proposals/staged/<name>/`; applies nothing |
-| `.gtt/scripts/gtt-promote.sh` | Applies a staged promotion set: shows the diff, asks for `apply`, all or nothing, prints its undo. Run by the human, never by an agent |
+| `.gtt/scripts/gtt-promote.sh` | Applies a staged promotion set: shows the diff, asks `[y/N]`, all or nothing, prints its undo. Run by the human, never by an agent |
+| `.gtt/scripts/gtt-preflight.sh` | Rehearses a promotion set and the approvals that go with it in a throwaway copy, and prints what the person's act would be refused for. Writes nothing; the agent runs it |
+| `.gtt/scripts/gtt-human.sh` | The proof of a person: `setup` and `disable` are the person's own, on their terminal; after setup no human act writes without their passphrase or a proof signed by `gtt` or Sonar |
+| `.gtt/scripts/gtt-conformance.sh` | What a door into GTT must refuse, tried on a disposable project: `terminal`, `sonar`, `mcp` |
 | `.gtt/scripts/gtt-run.sh` / `.gtt/scripts/gtt_run.py` | Simple execution (operations `run.*`): `new` a plan, `generate` the sealed script, `check` the review (RUN-01 to RUN-09), `list` what is pending, `execute` (the human's act, `gtt run <n>`: asks once, logs, archives) |
 | `.gtt/contract/run.json` | The simple-execution contract: plan grammar, rules RUN-01 to RUN-09, hand-over message (es/en), locations, retention and threshold. Data only |
 | `gtt-domain/run/` | Plans (`RUN-NNN-<slug>.md`), the sealed scripts generated from them, `log.jsonl` and `done/` (the last 20). The agent writes plans; only GTT writes the rest |

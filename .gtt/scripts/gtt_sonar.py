@@ -1374,6 +1374,15 @@ def page(repos, fonts_rel, root_template=None, served=False):
         template = handle.read()
     if not served:
         template = SERVED_BLOCK.sub("", template)
+    else:                       # the prompt of the page: its own two files next to the template, joined here (still one script, one hash)
+        here = os.path.dirname(os.path.abspath(root_template or TEMPLATE))
+        for token, name in (("/*__AGENT_CSS__*/", "agent.css"), ("/*__ACTS_JS__*/", "acts.js"), ("/*__AGENT_JS__*/", "agent.js")):
+            try:
+                with open(os.path.join(here, name), encoding="utf-8") as handle:
+                    part = handle.read()
+            except OSError:
+                part = ""
+            template = template.replace(token, part.replace("</script", "<\\/script"))
     payload = {"schema": "sonar.page.v1", "generated_at": now_utc(), "repos": repos, "mode": "served" if served else "static"}
     # CSP first: it carries a hash of the script, which does not contain the placeholders below.
     csp = csp_for(template, served)

@@ -629,10 +629,14 @@ main.help{max-width:900px;gap:14px}
   .md{padding:18px 18px 24px}
 }
 
+/*SERVED*/
+/*__AGENT_CSS__*/
+/*END-SERVED*/
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="agent"></div>
 <noscript>GTT Sonar needs JavaScript to draw the page. The data is in sonar.json.</noscript>
 <script type="application/json" id="sonar-data">__SONAR_DATA__</script>
 <script>
@@ -862,6 +866,7 @@ function copyButton(text) {
   return b;
 }
 function cmdBlock(text) {
+  var rat = typeof ratifyNode === "function" ? ratifyNode(text) : null; if (rat) return rat;     /* a ratification, in a page that can show what it ratifies */
   return h("div", { class: "cmd" }, h("code", null, h("span", { "aria-hidden": "true", text: "$ " }), text), copyButton(text));
 }
 
@@ -967,6 +972,7 @@ function inboxCard(snap, r, open, mineCheck) {
     h("span", { class: "small", text: meta.join(" · ") }),
     last.length ? h("div", { class: "trail" }, last.map(function (l) { return h("div", { text: (l.label || l.key) + ": " + (l.value || "") + " · " + (l.at || "") + (l.actor ? " · " + l.actor : "") }); })) : null,
     r.command ? youDoNode(r) : null);
+  var pa = typeof inboxActs === "function" ? inboxActs(snap, r) : null; if (pa) card.appendChild(pa);
   var cq = consultButton(snap, r.ref);
   if (cq) card.appendChild(h("div", { class: "consult-row" }, cq));
   if (open) {
@@ -987,6 +993,7 @@ function inboxPanel(snap) {
     h("button", { type: "button", class: "chip", "aria-pressed": everything ? "false" : "true", on: { click: function () { go({ ia: "" }); } }, text: T.inboxActive }),
     h("button", { type: "button", class: "chip", "aria-pressed": everything ? "true" : "false", on: { click: function () { go({ ia: "1" }); } }, text: T.inboxEvery }));
   wrap.appendChild(chips);
+  var adr = typeof adrForm === "function" ? adrForm(snap) : null; if (adr) wrap.appendChild(adr);
   var board = h("div", { class: "panel board" });
   cols.forEach(function (stage) {
     var list = rows.filter(function (r) { return r.stage === stage && ok(r); });
@@ -1204,6 +1211,7 @@ function poll() {
     OK = REPOS.filter(function (r) { return r && r.snapshot && r.snapshot.schema === "sonar.v1"; }).map(function (r) { return r.snapshot; });
     setLang();
     render();
+    if (typeof agentAfterRender === "function") agentAfterRender();
   }).catch(function () { /* the next tick tries again */ });
 }
 setInterval(poll, 2000);
@@ -1242,7 +1250,10 @@ function copyText(label, text) {
   });
   return b;
 }
+/* A text for the agent: the prompt of the page takes it when there is one (acts.js), and it is copied for the chat when there is not. */
+function claudeAsk(label, text) { return (typeof servedAsk === "function" ? servedAsk(text) : null) || copyText(label, text); }
 function cmdLine(full) {
+  var rat = typeof ratifyNode === "function" ? ratifyNode(full) : null; if (rat) return rat;
   /* shown short (`gtt answer 1 1`), copied whole (with the `cd`) */
   var short = shortCmd(full);
   var b = h("button", { type: "button", text: T.copy, "aria-label": T.copy + ": " + short });
@@ -1352,6 +1363,7 @@ function consultBar(snap) {
     var pasteBtn = h("button", { type: "button", class: "btn", title: L("Trae a Sonar la respuesta que te dio el hilo", "Brings the thread's reply into Sonar"), text: L("Traer la respuesta del hilo", "Bring the thread's reply") });
     pasteBtn.addEventListener("click", function () { CONSULT_UI.paste = !CONSULT_UI.paste; render(); });
     bar.appendChild(pasteBtn);
+    var cb = typeof consultButtons === "function" ? consultButtons(snap) : null; if (cb) bar.appendChild(cb);
     if (editable(snap)) {
       var chg = h("button", { type: "button", class: "btn ghost", text: L("Cambiar hilo", "Change thread") });
       chg.addEventListener("click", function () { CONSULT_UI.form = !CONSULT_UI.form; render(); });
@@ -1587,6 +1599,9 @@ var QUIET = {
   "GOV-OBSERVATION": { a: 0, t: ["Observaciones sobre el código, registradas", "Recorded observations about the code"],
     w: ["Son desviaciones anotadas que no detienen el trabajo. Las de nivel alto aparecen arriba, como alertas.", "They are recorded deviations that stop no work. The high-level ones appear above, as alerts."],
     g: ["Se va sola si el código deja de mostrarla, o cuando la aceptas (es intencional). Diferirla la deja en esta lista; rechazarla frena lo afectado hasta deshacerlo.", "It leaves by itself if the code stops showing it, or when you accept it (it is intended). Deferring keeps it listed; rejecting stops the affected work until it is undone."] },
+  "DEF-EPIC-METHOD": { a: 1, t: ["Épicas a las que les falta algo que pide el método", "Epics lacking something the method asks"],
+    w: ["La épica sigue propuesta. El método de desarrollo pide un dato que no está: aprobarla hoy se rechazaría, así que no se te ofrece.", "The Epic is still a proposal. The development method asks for something that is not there: approving it today would be refused, so you are not offered it."],
+    g: ["Se va sola cuando el agente escribe en la épica lo que pide el método, o cuando deja de estar propuesta.", "It leaves by itself when the agent writes on the Epic what the method asks, or when it is no longer proposed."] },
   "DEF-EPIC-INTENT": { a: 0, t: ["Propuestas de épica incompletas", "Incomplete Epic proposals"],
     w: ["La épica sigue propuesta y no hay trabajo sobre ella.", "The Epic is still a proposal and no work stands on it."],
     g: ["No se va sola. Se va cuando tiene objetivo, alcance y fuera de alcance, o deja de estar propuesta.", "It does not leave by itself. It leaves when it has a goal, a scope and an out of scope, or it is no longer proposed."] },
@@ -1635,6 +1650,7 @@ function two(pair) { return L(pair[0], pair[1]); }
 /* The three acts on an observation are the person's: the engine sends them ready to run; an older one sends no id, and the page says how to find it. */
 function observationActs(f) {
   var acts = f.fix && f.fix.acts; if (!acts || !acts.length) return null;
+  if (typeof observationButtons === "function") { var served = observationButtons(f, acts); if (served) return served; }
   var word = { accept: L("Aceptar (es intencional): se va", "Accept (it is intended): it leaves"), reject: L("Rechazar (hay que deshacerlo): frena lo afectado", "Reject (it must be undone): stops the affected work"), defer: L("Diferir: sigue en la lista", "Defer: stays listed") };
   var box = h("details", { class: "obsacts" }, h("summary", { text: L("Atender ", "Attend ") + (f.observation || "") }));
   acts.forEach(function (a) { box.appendChild(h("div", { class: "obsact" }, h("span", { class: "small", text: word[a.act] || a.act }), cmdLine(a.command))); });
@@ -1866,7 +1882,7 @@ function shadowStrip(snap) {
   var paths = sh.map(function (x) { return x.path; });
   var chat = L("Migra a gtt-domain/ el estado que vive fuera de él (" + paths.join(", ") + ") y archiva esos archivos en docs/archivo/ con «Reemplazado por gtt-domain/».", "Migrate the state that lives outside gtt-domain/ (" + paths.join(", ") + ") into it and archive those files in docs/archivo/ with “Replaced by gtt-domain/”.");
   return h("div", { class: "shadow", title: paths.join("\n") }, L(paths.length + (paths.length > 1 ? " archivos guardan" : " archivo guarda") + " estado fuera de gtt-domain/; Sonar no los lee.", paths.length + (paths.length > 1 ? " files keep" : " file keeps") + " state outside gtt-domain/; Sonar does not read " + (paths.length > 1 ? "them." : "it.")),
-    copyText(L("copiar pedido de migración", "copy the migration request"), chat));
+    claudeAsk(L("copiar pedido de migración", "copy the migration request"), chat));
 }
 
 /* ---------- the Plan ---------- */
@@ -2222,7 +2238,7 @@ function itemForm(snap, item, isEpic) {
   }
   var chat = isEpic ? ((fs.filter(function (f) { return f.fix && f.fix.chat; }).map(function (f) { return f.fix.chat; }).join(" ")) || null) : storyChat(snap, item);
   if (isEpic && (item.raw_status === "Proposed" || item.state === "proposed")) acts.appendChild(consultAction(snap, L("Consultar en Claude", "Consult in Claude"), function () { return epicMessage(item); }, L("Copia la épica con su objetivo y alcance y abre tu hilo de Claude para que la pienses ahí", "Copies the Epic with its goal and scope and opens your Claude thread so you can think it through")));
-  if (chat) acts.appendChild(copyText(edit ? L("o pedírselo a claude: copiar para el chat", "or ask claude: copy for the chat") : L("copiar para el chat", "copy for the chat"), chat));
+  if (chat) acts.appendChild(claudeAsk(edit ? L("o pedírselo a claude: copiar para el chat", "or ask claude: copy for the chat") : L("copiar para el chat", "copy for the chat"), chat));
   fs.forEach(function (f) { if (f.fix && f.fix.command) acts.appendChild(cmdLine(f.fix.command)); });
   if (FORM_MSG[ref]) acts.appendChild(h("span", { class: "small", text: FORM_MSG[ref] }));
   form.appendChild(h("div", { class: "acts-row" }, acts));
@@ -2388,7 +2404,7 @@ function viewInbox() {
   var owed = (snap.findings || []).filter(function (f) { return f.code.indexOf("DEF-INBOX-") === 0; });
   if (owed.length) {
     var box = h("div", { class: "panel" });
-    owed.forEach(function (f) { box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=inbox&card=" + encodeURIComponent(f.ref), text: f.ref }), h("div", { class: "grow2" }, h("span", { text: f.text })), h("span", { class: whoClass(snap, f), text: whoWord(snap, f) }), f.fix && f.fix.chat && f.owner === "agent" ? copyText(L("copiar para el chat", "copy for the chat"), f.fix.chat) : null)); });
+    owed.forEach(function (f) { box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=inbox&card=" + encodeURIComponent(f.ref), text: f.ref }), h("div", { class: "grow2" }, h("span", { text: f.text })), h("span", { class: whoClass(snap, f), text: whoWord(snap, f) }), f.fix && f.fix.chat && f.owner === "agent" ? claudeAsk(L("copiar para el chat", "copy for the chat"), f.fix.chat) : null)); });
     main.appendChild(h("section", { style: "display:flex;flex-direction:column;gap:12px" }, sec(L("por definir en la Bandeja", "to define in the Inbox")), box));
   }
   main.appendChild(ideasForm(snap));
@@ -2972,7 +2988,7 @@ function viewCode() {
       h("div", { class: "sumline" }, h("span", null, h("b", { text: rowsD.length }), L(" criterios", " criteria")), h("span", null, h("b", { text: nNo }), L(" sin código", " with no code")), h("span", null, h("b", { text: nBuilding }), L(" en construcción", " being built")), h("span", null, h("b", { text: nClosed }), L(" cerrados", " closed"))));
     var missing = rowsD.filter(function (r) { return !r.stories.length && !r.closed; }).map(function (r) { return r.item; });
     if (missing.length) {
-      panel.appendChild(h("div", { class: "acts" }, copyText(L("Copiar para el chat: crear historias para los " + missing.length + " criterios sin historia", "Copy for the chat: create Stories for the " + missing.length + " criteria with no Story"),
+      panel.appendChild(h("div", { class: "acts" }, claudeAsk(L("Copiar para el chat: crear historias para los " + missing.length + " criterios sin historia", "Copy for the chat: create Stories for the " + missing.length + " criteria with no Story"),
         L("Agrega historias para " + epicSel + " que construyan estos criterios del diseño: " + missing.join(", ") + ". Cada una con `Implements` y `Done when`.", "Add Stories for " + epicSel + " that build these design criteria: " + missing.join(", ") + ". Each with `Implements` and `Done when`.")),
         h("span", { class: "small", text: L("Crear historias es trabajo del agente; no necesitas consultar el hilo.", "Creating Stories is the agent's work; you do not need to consult the thread.") })));
     }
@@ -3023,7 +3039,7 @@ function modeBar(snap) {
     : L("Solo lectura: esta página no cambia nada en GTT.", "Read only: this page changes nothing in GTT.") }));
   if (on) {
     bar.appendChild(h("span", { class: "mline", title: L("Se guarda: respuestas y decisiones, datos de historias y épicas propuestas, ideas y aportes, y la URL del hilo. El agente aplica tus respuestas en tu próximo mensaje.", "Saved: answers and decisions, the fields of Stories and proposed Epics, ideas and inputs, and the thread's URL. The agent applies your answers at your next message."),
-      text: L("Aprobar, promover, ejecutar, congelar, deshacer y decidir observaciones: solo en tu terminal.", "Approving, promoting, running, freezing, undoing and deciding observations: only in your terminal.") }));
+      text: L("Aprobar, promover y ejecutar se confirman aquí, viendo lo que se aplica; congelar y deshacer: solo en tu terminal.", "Approving, promoting and running are confirmed here, seeing what is applied; freezing and undoing: only in your terminal.") }));
   } else if (SERVED) {
     bar.appendChild(h("span", { class: "mline", text: L("Este proyecto necesita actualizar GTT para poder editar desde aquí.", "This project needs a GTT update before it can be edited from here.") }));
   } else {
@@ -3082,6 +3098,11 @@ function schedule() {
 }
 render();
 schedule();
+/*SERVED*/
+/*__ACTS_JS__*/
+/*__AGENT_JS__*/
+agentStart();
+/*END-SERVED*/
 })();
 </script>
 </body>

@@ -272,6 +272,25 @@ DISK_SET = ("GTT governance (human-decision-authority): the limits of the disk r
             "line what a full disk costs, and keep to the limits in force.")
 SONAR_SECRET = ("GTT governance (human-decision-authority): ~/.gtt/sonar/ holds the secret of the human's local Sonar server, which is what lets "
                 "them write through the page. An agent never reads it, and never opens the server (`gtt sonar`); `gtt sonar --static` is the read-only page.")
+HUMAN_PROOF = ("GTT governance (human-decision-authority): this is the proof that a person is acting - their key (~/.gtt/human/), the record "
+               "of this working copy (.gtt/local/human-proof.json), `gtt-human.sh setup|disable` and the GTT_HUMAN_ variables. An agent never "
+               "reads, writes, sets or runs any of it: hand the act to the person and continue with the work.")
+HUMAN_VARIABLE = re.compile(r"(?<![A-Za-z0-9_])GTT_HUMAN_(?:PASS|PROOF)\s*=")
+HUMAN_FILES = re.compile(r"(?:^|[/=\s])\.gtt/local/human-(?:proof\.json|nonces)(?![\w.-])")
+
+
+def human_proof_unit(words, redirects):
+    """The command touches the proof of the person: their key, the record of the working copy, or the person's commands."""
+    said = " ".join(list(words) + list(redirects)).replace("\\", "/")
+    home = r"(?:~|\$HOME|\$\{HOME\}|" + re.escape(os.path.expanduser("~").replace("\\", "/")) + r")/\.gtt/human(?:/|(?![\w.-]))"
+    if re.search(home, said) or HUMAN_FILES.search(said):
+        return True
+    for index, word in enumerate(words):
+        if base(word) in ("gtt-human.sh", "gtt_human.py") and any(w in ("setup", "disable", "require") for w in words[index + 1:index + 2]):
+            return True
+    return False
+
+
 SHADOW_NAMES = ('preguntas.md', 'questions.md', 'tablero.md', 'board.md', 'kanban.md', 'decisiones.md', 'decisions.md', 'todo.md', 'tasks.md', 'status.md', 'estado.md')
 SHADOW_OWNED = ("GTT governance (deterministic-first): questions, board, decisions and tasks live in gtt-domain/ (pending events, the backlog, the inbox), "
                 "never in a parallel file such as PREGUNTAS.md or TABLERO.md. Register the question with `bash .gtt/scripts/gtt-pending.sh ask ... --apply`, "
@@ -623,8 +642,12 @@ def decide_units(root, command):
     """Why the shell command is an act an agent does not perform, or None. Reading is never one."""
     chain_reads_apply = False
     hook = policy = None
-    for words, piped, _ in shell_units(command):
+    if HUMAN_VARIABLE.search(command):          # the wrappers are dropped from the units: an assignment is looked for in the line
+        return HUMAN_PROOF
+    for words, piped, redirects in shell_units(command):
         head, rest = base(words[0]), words[1:]
+        if human_proof_unit(words, redirects) and not (head in SHELLS and "-n" in rest and "-c" not in rest):
+            return HUMAN_PROOF
         if not piped:
             chain_reads_apply = False
         # --- promotion scripts, in any spelling

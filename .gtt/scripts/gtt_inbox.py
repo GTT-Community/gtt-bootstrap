@@ -33,6 +33,8 @@ import shutil
 import subprocess
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -571,6 +573,7 @@ def cmd_add(args, c):
     if not args.apply:
         print(f"{PREFIX}: dry run - would create {path}\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("inbox.add", "idea.add", "change.request", bind={"file": getattr(args, "file", None)})
     write(path, render_entry(c, ref, title, text, header))
     log_event(ref, None, "new", "human", "created")
     try:
@@ -611,6 +614,7 @@ def cmd_adr_new(args, c):
     if not args.apply:
         print(f"{PREFIX}: dry run - would create {path}\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("adr.new")
     write(path, render_entry(c, ref, title, body, header))
     log_event(ref, None, "new", "human", "created")
     print(f"{PREFIX}: created {path}")
@@ -665,8 +669,10 @@ def cmd_adr_adopt(args, c):
     header = header_line(c, author=author_value(c, "human", human_name(args.by)), created=pend.today(), type=L["type"]["adr"],
                          level=L["levelword"]["arch"], adopted=os.path.basename(rel))
     if not args.apply:
-        print(f"{PREFIX}: dry run - would move {rel} -> {dest}; gtt-domain/adr/ stays as it was at the freeze\n(nothing written; re-run with --apply)")
+        import hashlib
+        print(f"{PREFIX}: dry run - would move {rel} -> {dest} (its text: {hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]}); gtt-domain/adr/ stays as it was at the freeze\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("adr.adopt")
     write(dest, render_entry(c, ref, title, text, header))
     os.remove(rel)
     log_event(ref, None, "new", "human", "created")
@@ -977,6 +983,7 @@ def cmd_park(args, c, op="inbox.park", key="parked"):
     if not args.apply:
         print(f"{PREFIX}: dry run - would add to {e['name']}: {line_text(c, key, value, 'human')}\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require(op, op.replace("inbox.", "idea."), bind={("ref", "idea"): args.ref})
     if e["stage"] == "review" and e["kind"] == "PROP":
         pend.close_rev(pend.contract(), e["ref"], e["ref"], note=key)
     if e["stage"] in ("ratify", "accepted"):
@@ -1015,6 +1022,7 @@ def cmd_reopen(args, c):
         print(f"{PREFIX}: dry run - would add to {e['name']}: {line_text(c, 'reopened', value, 'human')}"
               + (" and open a new REV" if e["kind"] == "PROP" else "") + "\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("inbox.reopen", bind={"ref": args.ref})
     if e["kind"] == "PROP":
         title, level = e["title"], e["route"]
         rev = pend.open_rev(pend.contract(), {"ref": e["ref"], "title": title, "level": level, "sha": sha_of(e["body"]),
@@ -1051,6 +1059,7 @@ def cmd_priority(args, c):
     if not args.apply:
         print(f"{PREFIX}: dry run - would add to {e['name']}: {line_text(c, 'priority', value, 'human')}\n(nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("inbox.priority", bind={"ref": args.ref, "priority": args.priority})
     add_line(e, c, "priority", value, "human")
     __import__("gtt_inbox_reconcile").reconcile()           # the backlog takes the new priority and the order follows (5.7)
     print(f"{PREFIX}: {e['ref']} priority {value}")
@@ -1241,16 +1250,19 @@ def build_parser():
         x.add_argument("--origin")
         x.add_argument("--title")
         x.add_argument("--slug")
+        x.add_argument("--via")
+        x.add_argument("--ade")
 
     act("add", cmd_add, text)
     x = act("adr-new", cmd_adr_new, lambda x: x.add_argument("title"))
     x.add_argument("--file"); x.add_argument("--by")
     x = act("adr-adopt", cmd_adr_adopt, lambda x: x.add_argument("file"))
-    x.add_argument("--by")
+    x.add_argument("--by"); x.add_argument("--dry-sha")
     act("propose", cmd_propose, proposal)
     act("supersede", cmd_supersede, ref, proposal)
     x = act("triage", cmd_triage, ref)
     x.add_argument("--result", required=True); x.add_argument("--to", required=True)
+    x.add_argument("--via"); x.add_argument("--ade")
     for name, func in (("park", cmd_park), ("reopen", cmd_reopen), ("reject", cmd_reject), ("drop", cmd_drop)):
         x = act(name, func, ref)
         x.add_argument("--reason")
@@ -1315,7 +1327,18 @@ def main(argv):
         return cmd_legacy_list(args, c)
     if args.cmd in ("add",) and not hasattr(args, "request"):
         args.request = None
-    return args.func(args, c)
+    if args.cmd == "adr-adopt" and getattr(args, "dry_sha", None):
+        import copy
+        import gtt_act
+        saw = copy.copy(args)
+        saw.apply, saw.dry_sha = False, None
+        if not gtt_act.seen(args.dry_sha, lambda: saw.func(saw, c)):
+            return 3
+    code = args.func(args, c)
+    if code == 0 and getattr(args, "apply", False) and getattr(args, "via", None) and args.cmd in ("propose", "supersede", "triage"):
+        import gtt_agent                       # the agent's act, with the door it came by and its ADE (never its content)
+        gtt_agent.log("inbox." + args.cmd, getattr(args, "ref", None), args.via, getattr(args, "ade", None))
+    return code
 
 
 if __name__ == "__main__":

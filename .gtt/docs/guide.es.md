@@ -756,7 +756,7 @@ Tres cosas, todas calculadas desde el repositorio y ninguna desde una conversaci
   hace commit solo cuando se lo pides, y GTT nunca hace commits, tags, ramas ni push.
 
 Un cambio que necesita tu autorización llega como un único set de promoción; lo aplicas con
-`bash .gtt/scripts/gtt-promote.sh <name>`, que muestra el diff, pide `apply` e imprime cómo deshacerlo.
+`bash .gtt/scripts/gtt-promote.sh <name>`, que muestra el diff, pregunta `[s/N]` e imprime cómo deshacerlo.
 
 ## Artefactos protegidos (GTTGuard)
 

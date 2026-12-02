@@ -19,6 +19,7 @@ required, 5 refused: invalid arguments or undeclared operation.
 """
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -37,6 +38,46 @@ ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 CONTROL = re.compile(r"[\x00-\x1f]")
 SHELL_META = re.compile(r"[;&|`$<>\n]")
 EXIT_REFUSED, EXIT_HUMAN, EXIT_ARGS = 3, 4, 5
+WHO, EFFECTS, DOORS = ("human", "agent", "any"), ("read", "write", "ratify"), ("sonar", "mcp")
+# The acts that ratify. Declared in the catalog; named here so that a catalog cannot quietly turn one into a plain write.
+RATIFICATIONS = ("epic.approve", "promotion.apply", "promotion.undo", "run.execute", "adr.adopt", "freeze")
+
+
+def input_schema(op):
+    """The JSON Schema of what an operation takes, derived from its declared arguments: one source, never two."""
+    props, required = {}, []
+    for spec in op["args"]:
+        kind = spec["type"]
+        prop = {"type": "boolean"} if kind == "bool" else {"type": "string"}
+        if kind == "enum":
+            prop["enum"] = list(spec["values"])
+        elif kind == "id":
+            prop["pattern"] = ID_RE.pattern
+        elif kind in ("list", "path-list"):
+            prop["description"] = "comma-separated"
+        props[spec["name"]] = prop
+        if spec.get("required"):
+            required.append(spec["name"])
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "properties": props,
+            "required": required, "additionalProperties": False}
+
+
+def output_schema(op):
+    fmt = op["outputs"].get("format")
+    schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object" if fmt == "json" else "string"}
+    if op["outputs"].get("schema"):
+        schema = {"$ref": op["outputs"]["schema"]}
+    return schema
+
+
+def proof_says(token):
+    """What a proof says it is for, unverified: the script that writes verifies the signature. None when it cannot be read."""
+    try:
+        part = token.split(".")[1]
+        payload = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return payload if isinstance(payload, dict) else None
+    except (IndexError, ValueError):
+        return None
 
 
 def die(message, code=2):
@@ -134,6 +175,11 @@ def cmd_capabilities(args):
 
 def cmd_operations(args):
     data = load("operations")
+    if args.door:
+        data = dict(data, operations={k: v for k, v in data["operations"].items() if args.door in v.get("doors", [])})
+    if args.schema:
+        data = dict(data, operations={k: dict(v, input_schema=input_schema(v), output_schema=output_schema(v))
+                                      for k, v in data["operations"].items()})
     if args.json:
         emit(data)
     else:
@@ -296,6 +342,15 @@ def cmd_run(args):
     except ValueError as exc:
         print(f"gtt-contract: invalid arguments for `{args.operation}`: {exc}. Nothing was run.", file=sys.stderr)
         return EXIT_ARGS
+    token = os.environ.get("GTT_HUMAN_PROOF")
+    if op["human_authority"] and token:
+        # A proof is for one act with its arguments: what runs is what was signed, every argument of it.
+        said = proof_says(token) or {}
+        wanted = {k: v for k, v in supplied.items() if k != "confirmed_by_human"}
+        if said.get("op") != args.operation or {k: str(v) for k, v in (said.get("args") or {}).items()} != wanted:
+            print(f"gtt-contract: requires a person: the proof was not made for `{args.operation}` with these arguments. Nothing was run.",
+                  file=sys.stderr)
+            return EXIT_HUMAN
     impl = implementation_path(op["implementation"])
     if impl is None:
         print(f"gtt-contract: `{op['implementation']}` is not a trusted implementation (must exist under .gtt/scripts/). "
@@ -394,6 +449,24 @@ def check_contracts():
         if op.get("mutates") and op_id not in ("freeze", "guard.sync", "index", "maintain") \
                 and not any(s.get("name") == "apply" for s in op.get("args", [])) and op_id != "ade.remove":
             add(f"operation `{op_id}`: a mutating operation must offer `apply` (dry run by default)")
+    # who may call each operation, what it does and which doors offer it: the doors read this, and nothing else
+    for op_id, op in operations.items():
+        who, effect, doors = op.get("who"), op.get("effect"), op.get("doors")
+        if who not in WHO or effect not in EFFECTS or not isinstance(doors, list) or any(d not in DOORS for d in doors):
+            add(f"operation `{op_id}`: it needs who ({'|'.join(WHO)}), effect ({'|'.join(EFFECTS)}) and doors (a list of {'|'.join(DOORS)})")
+            continue
+        if (effect == "read") != (not op.get("mutates") and not op.get("human_authority")) and effect != "ratify":
+            add(f"operation `{op_id}`: effect `{effect}` does not agree with mutates and human_authority")
+        if op.get("human_authority") and who != "human":
+            add(f"operation `{op_id}`: an act with human authority is only the human's (who: human)")
+        if effect == "ratify" and not op.get("human_authority"):
+            add(f"operation `{op_id}`: what ratifies has human authority")
+        if (op_id in RATIFICATIONS) != (effect == "ratify"):
+            add(f"operation `{op_id}`: the ratifications are exactly {', '.join(RATIFICATIONS)}")
+        if "mcp" in doors and (who == "human" or op.get("human_authority") or effect == "ratify"):
+            add(f"operation `{op_id}`: the MCP is the agent's door - never an operation of the person")
+        if "sonar" in doors and effect == "ratify" and not any(a.get("name") == "dry_sha" for a in op.get("args", [])):
+            add(f"operation `{op_id}`: the page ratifies only what the person saw, so the operation takes `dry_sha` (the sha256 of the dry run shown)")
     if not operations.get("freeze", {}).get("human_authority"):
         add("operation `freeze` must declare human_authority")
     # A8: every human act is covered by the human-acts bench (the bench itself checks the hook denies it)
@@ -614,6 +687,9 @@ def build_parser():
     p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_negotiate)
     for name, func in (("capabilities", cmd_capabilities), ("operations", cmd_operations)):
         p = sub.add_parser(name); p.add_argument("--json", action="store_true"); p.set_defaults(func=func)
+        if name == "operations":
+            p.add_argument("--schema", action="store_true", help="add the input and output JSON Schema of each")
+            p.add_argument("--door", choices=DOORS, help="only what a door offers")
     p = sub.add_parser("show"); p.add_argument("kind"); p.set_defaults(func=cmd_show)
     p = sub.add_parser("run"); p.add_argument("operation"); p.add_argument("arguments", nargs="*")
     p.add_argument("--envelope", action="store_true"); p.add_argument("--attach", action="store_true"); p.set_defaults(func=cmd_run)

@@ -17,12 +17,59 @@ import sys
 import tempfile
 import time
 
+import gtt_human
 from gtt_bash import bash_executable
 
 FREEZE = os.path.join(".gtt", "scripts", "gtt-freeze.sh")
 FROZEN = os.path.join("gtt-domain", ".frozen")
 
 DONE, ALREADY, REFUSED = 0, 2, 1
+
+
+# --- the one confirmation -------------------------------------------------------------------------------------------------------------
+# Every act of the person is confirmed the same way, by the scripts and by the `gtt` command: a yes or no, no by default. What a
+# handoff announces (.gtt/contract/handoff.json) names this same hint.
+YES = ("y", "yes", "s", "si", "sí")
+HINT = {"en": "[y/N]", "es": "[s/N]"}
+
+
+def language():
+    try:
+        with open(os.path.join(".gtt", "methodology.json"), encoding="utf-8") as handle:
+            return "es" if str(json.load(handle).get("language", "")).startswith("es") else "en"
+    except (OSError, ValueError, AttributeError):
+        return "en"
+
+
+def ask(en, es, also=None):
+    """Ask on the person's terminal and return what they typed, lower case. `also` is (en, es) for another choice shown with it."""
+    lang = language()
+    hint = HINT[lang] if not also else HINT[lang][:-1] + ", " + also[lang == "es"] + "]"
+    print(f"{es if lang == 'es' else en} {hint} ", end="", flush=True)
+    return sys.stdin.readline().strip().lower()
+
+
+def said_yes(answer):
+    return answer in YES
+
+
+def seen(dry_sha, dry):
+    """A ratification that comes from a page: the person confirms what they SAW, so what they confirm must still be it. `dry` runs this act's own dry
+    run, in this process, and what it prints is hashed: the same text the page showed (the contract returns the dry run's stdout), so the hashes
+    agree only if nothing it says has changed. True when it is still what was shown; otherwise it says so and the caller writes nothing."""
+    import contextlib
+    import hashlib
+    import io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            dry()
+        except SystemExit:
+            pass
+    if hashlib.sha256(buf.getvalue().encode("utf-8")).hexdigest() == str(dry_sha or "").strip().lower():
+        return True
+    print("gtt: STALE - what this act would do is not what you were shown (something changed meanwhile). Nothing was written; look at it again.", file=sys.stderr)
+    return False
 
 
 def ok(code):
@@ -32,7 +79,8 @@ def ok(code):
 
 def _run(check):
     cmd = [bash_executable(), FREEZE] + (["--check"] if check else [])
-    done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          env=None if check else gtt_human.child_env())     # the freeze of an act carries the act's proof
     return done.returncode, (done.stdout + done.stderr).rstrip()
 
 

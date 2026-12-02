@@ -42,6 +42,8 @@ import os
 import re
 import sys
 
+import gtt_human
+
 DEFAULT = "gtt-domain/backlog.md"
 APPROVED_STATES = ("Planned", "In Progress", "Completed")
 ACTIVE = ("In Progress", "Done")
@@ -553,6 +555,7 @@ def cmd_set(path, ref, sha, fields_json, via, apply):
     if not apply:
         print(json.dumps({"ok": True, "ref": ref, "changed": sorted(clean), "dry_run": True}, ensure_ascii=False))
         return 0
+    gtt_human.require("backlog.set", bind={"ref": ref, "sha": sha, "fields": fields_json})
     changed = [name for name, value in clean.items() if set_field(path, ref, name, value)]
     try:
         import gtt_activity

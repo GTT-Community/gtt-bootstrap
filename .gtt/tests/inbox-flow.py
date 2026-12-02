@@ -292,6 +292,12 @@ def entries_and_reviews(proj, tmp):
     h = tree_hash(p)
     rc, o, e = sh(p, PENDING, "record", "1", "1", "--quote", "1: 1", "--apply")
     check(rc == 1 and tree_hash(p) == h, "without the human's words in the prompts, `record` refuses", o + e)
+    # what the ADE puts in the conversation reaches the prompt hook too, and the agent writes part of it: never the person's words
+    notice = '<task-notification>\n<summary>Background command "1: 1" completed (exit code 0)</summary>\n</task-notification>'
+    subprocess.run([sys.executable, os.path.join(".claude", "hooks", "pending-watch.py")], cwd=p, capture_output=True, text=True, input=json.dumps({"session_id": "s1", "prompt": notice}))
+    h = tree_hash(p)                                              # the hook keeps its own local state: judge only what `record` does
+    rc, o, e = sh(p, PENDING, "record", "1", "1", "--quote", "1: 1", "--apply")
+    check(rc == 1 and tree_hash(p) == h, "a notice of a background command, with words the agent chose, answers nothing", o + e)
     py(p, "import sys; sys.path.insert(0, '.gtt/scripts'); import gtt_pending as g; g.store_prompt('1: 1, vale')")
     rc, o, e = sh(p, PENDING, "record", "1", "2", "--quote", "1: 1", "--apply")
     check(rc == 1, "a quote that does not say that answer is refused", o + e)

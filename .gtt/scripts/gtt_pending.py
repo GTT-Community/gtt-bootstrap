@@ -33,6 +33,8 @@ import os
 import re
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 
@@ -932,6 +934,7 @@ def cmd_answer(args):
         if not ev:
             return 1
         targets, reply = [ev], args.reply
+    gtt_human.require("pending.answer", bind={"ref": args.ref, "reply": args.reply})
     for ev in targets:
         if ev["kind"] == "REV":
             if ev["attended"]:
@@ -1193,8 +1196,15 @@ def cmd_notice(args):
 
 # ----------------------------------------------------------------------------- what the hook calls
 
+# What the ADE itself puts in the conversation reaches the prompt hook too, and the agent writes part of it (the description of a
+# background command, for one). It is never the person's words, so it is never kept as something a quote can be found in.
+NOT_THE_PERSON = re.compile(r"^\s*<(?:task-notification|system-reminder|agent-message)[\s>]")
+
+
 def store_prompt(text, c=None):
     """Keep the human's last messages, locally, so a recorded quote can be checked against them."""
+    if NOT_THE_PERSON.match(str(text)):
+        return
     c = c or contract()
     keep = recent_prompts(c)[-(c["retention"]["quote_window"] - 1):]
     keep.append({"at": stamp(), "text": str(text)[: c["retention"]["prompt_chars"]]})
@@ -1223,31 +1233,66 @@ def findings():
     return out
 
 
+SPEC_FLAGS = {"ask": {"type": "--type", "question": "--question", "why": "--why", "context": "--context", "header": "--header",
+                      "recommended": "--recommended", "blocks": "--blocks"},
+              "decide": {"affects": "--affects", "title": "--title", "what": "--what", "why": "--why", "where": "--where"}}
+SPEC_LISTS = {"ask": {"options": "--option", "terms": "--term", "cites": "--cite"}}
+
+
+def spec_to_flags(argv):
+    """`ask --spec '{...}'` / `decide --spec '{...}'`: the same question or decision as one JSON object, which is how an operation of the
+    contract carries a list of options (its arguments are single values). It becomes the flags the command always took."""
+    if len(argv) < 2 or argv[0] not in SPEC_FLAGS or "--spec" not in argv:
+        return argv
+    at = argv.index("--spec")
+    try:
+        spec = json.loads(argv[at + 1])
+    except (IndexError, ValueError):
+        return argv
+    if not isinstance(spec, dict):
+        return argv
+    out = argv[:at] + argv[at + 2:]
+    for key, flag in SPEC_FLAGS[argv[0]].items():
+        if spec.get(key) not in (None, ""):
+            out += [flag, str(spec[key])]
+    for key, flag in SPEC_LISTS.get(argv[0], {}).items():
+        for item in spec.get(key) or []:
+            out += [flag, str(item)]
+    return out
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description="GTT pending events")
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("ask"); p.add_argument("--type", required=True); p.add_argument("--question", required=True)
     p.add_argument("--why", required=True); p.add_argument("--context"); p.add_argument("--term", action="append"); p.add_argument("--cite", action="append"); p.add_argument("--option", action="append"); p.add_argument("--header"); p.add_argument("--recommended", type=int)
     p.add_argument("--blocks"); p.add_argument("--apply", action="store_true")
+    p.add_argument("--via"); p.add_argument("--ade"); p.add_argument("--spec")
     p = sub.add_parser("decide"); p.add_argument("--affects", required=True); p.add_argument("--title", required=True)
     p.add_argument("--what", required=True); p.add_argument("--why", required=True); p.add_argument("--where", required=True)
-    p.add_argument("--apply", action="store_true")
+    p.add_argument("--apply", action="store_true"); p.add_argument("--via"); p.add_argument("--ade"); p.add_argument("--spec")
     p = sub.add_parser("list"); p.add_argument("--json", action="store_true"); p.add_argument("--all", action="store_true")
     p = sub.add_parser("record"); p.add_argument("ref"); p.add_argument("answer"); p.add_argument("--quote", required=True)
     p.add_argument("--apply", action="store_true"); p.add_argument("--by")
     p = sub.add_parser("answer"); p.add_argument("ref"); p.add_argument("reply", nargs="?"); p.add_argument("--confirmed-by-human", action="store_true")
     p.add_argument("--confirmed", action="store_true"); p.add_argument("--by"); p.add_argument("--via")
     p = sub.add_parser("done"); p.add_argument("ref"); p.add_argument("--in", dest="where", required=True); p.add_argument("--apply", action="store_true")
+    p.add_argument("--via"); p.add_argument("--ade")
     p = sub.add_parser("clean"); p.add_argument("--apply", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("check"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("show"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("notice"); p.add_argument("--report", action="store_true"); p.add_argument("--due", action="store_true")
     p.add_argument("--session", action="store_true"); p.add_argument("--json", action="store_true")
+    argv = spec_to_flags(list(argv))
     args = parser.parse_args(argv)
     global BY
     BY = getattr(args, "by", None)
-    return {"ask": cmd_ask, "decide": cmd_decide, "list": cmd_list, "record": cmd_record, "answer": cmd_answer, "done": cmd_done,
+    code = {"ask": cmd_ask, "decide": cmd_decide, "list": cmd_list, "record": cmd_record, "answer": cmd_answer, "done": cmd_done,
             "clean": cmd_clean, "check": cmd_check, "notice": cmd_notice, "show": cmd_show}[args.cmd](args)
+    if code == 0 and getattr(args, "apply", False) and args.cmd in ("ask", "decide", "done") and getattr(args, "via", None):
+        import gtt_agent
+        gtt_agent.log("pending." + {"ask": "ask", "decide": "decide", "done": "done"}[args.cmd], getattr(args, "ref", None), args.via, getattr(args, "ade", None))
+    return code
 
 
 if __name__ == "__main__":

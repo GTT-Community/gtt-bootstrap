@@ -149,6 +149,7 @@
         }
       }
     },
+    "DEF-EPIC-METHOD": {"plane": "definition", "owner": "agent", "level": "NOTICE", "text": {"en": "its approval would be refused: the method asks {what}", "es": "no se podría aprobar: el método pide {what}"}, "fix": {"fields": [], "about": false, "command": null, "chat": {"en": "Write {what} on {ref} in the backlog, from the sources; ask me if they do not say it.", "es": "Escribe {what} en {ref} del backlog, desde las fuentes; pregúntame si no lo dicen."}}},
     "DEF-EPIC-PROPOSED": {
       "plane": "definition",
       "owner": "human",

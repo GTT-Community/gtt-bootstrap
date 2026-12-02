@@ -732,7 +732,7 @@ Three things, all computed from the repository and none from a conversation:
   when you ask, and GTT itself never commits, tags, branches or pushes.
 
 A change that needs your authorization arrives as one promotion set; you apply it with
-`bash .gtt/scripts/gtt-promote.sh <name>`, which shows the diff, asks for `apply`, and prints its undo.
+`bash .gtt/scripts/gtt-promote.sh <name>`, which shows the diff, asks `[y/N]`, and prints its undo.
 
 ## Protected artifacts (GTTGuard)
 

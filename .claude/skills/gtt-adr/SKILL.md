@@ -159,7 +159,7 @@ may delete the drafts once they are staged. You never run the promotion.
 
 Run `bash .gtt/scripts/gtt-handoff.sh promote ADR-NNN-<slug>` and show its output, nothing more.
 
-The promotion shows the reason, the files and the diff before it asks for `apply`,
+The promotion shows the reason, the files and the diff before it asks `[y/N]`,
 applies everything or nothing, prints its undo and validates the result. A governed
 change is then completed by a new freeze, which is also the human's. Packaging adds a `Paquete:` line to the
 entry; the promotion adds `Ratificada:` by itself. If the decision brings derived work, write it as Stories (or

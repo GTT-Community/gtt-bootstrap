@@ -3,7 +3,8 @@
 
   gtt_findings.py list [--json] [--plane P] [--owner O] [--level L] [--ref REF]
   gtt_findings.py ready [REF] [--json]      what an Epic or Story still lacks, and whom it is up to
-  gtt_findings.py line                      one line for session.md: what waits to be defined (empty when nothing does)
+  gtt_findings.py line                      for session.md: what waits to be defined, and what waits for the agent
+  gtt_findings.py queue [--json]            what waits for the agent: its findings and the answers to apply
 
 This module has no rules of its own. Each script that owns a fact emits its findings through `make()`
 (`gtt_backlog.findings`, `gtt_design.findings`, `gtt_provenance.findings`, `gtt_pending.findings`,
@@ -22,7 +23,7 @@ import sys
 import time
 
 CONTRACT = ".gtt/contract/findings.json"
-OWNERS = ("gtt_backlog", "gtt_design", "gtt_provenance", "gtt_pending", "gtt_delivery", "gtt_observe", "gtt_run", "gtt_inbox", "gtt_health", "gtt_activity", "gtt_code")
+OWNERS = ("gtt_backlog", "gtt_design", "gtt_provenance", "gtt_pending", "gtt_delivery", "gtt_observe", "gtt_run", "gtt_inbox", "gtt_health", "gtt_activity", "gtt_code", "gtt_method")
 ROLE_OF = {"GOV-GAP": "architecture", "DEF-INBOX-ADR-DRAFT": "architecture", "DEF-EPIC-DESIGN": "specification", "GOV-COVERAGE": "specification",
            "DEF-EPIC-INTENT": "scope", "DEF-EPIC-ESTIMATE": "scope", "DEF-EPIC-PROPOSED": "scope"}
 _cache = {}
@@ -113,6 +114,8 @@ def finish(found):
         f["next"] = f["ref"] in coming
         if team and f["owner"] == "human":
             f["for"] = team.get({"architecture": "architecture", "specification": "specification", "scope": "scope"}.get(ROLE_OF.get(f["code"], "default"), "default")) or team.get("default")
+    refused = {f["ref"] for f in found if f["code"] == "DEF-EPIC-METHOD"}
+    found[:] = [f for f in found if not (f["code"] == "DEF-EPIC-PROPOSED" and f["ref"] in refused)]   # never offered to approve what would be refused
     rank = {"BLOCKING": 0, "WARNING": 1, "NOTICE": 2}
     found.sort(key=lambda f: (rank.get(f["level"], 3), f["plane"], f["ref"] or "", f["code"]))
 
@@ -208,10 +211,53 @@ def line(data=None):
     return f"To define: {len(epics)} Epic{'' if len(epics) == 1 else 's'} · {len(stories)} Stor{'y' if len(stories) == 1 else 'ies'} ({len(coming)} next) · {mine} yours"
 
 
+def queue(data=None):
+    """What waits for the agent, for any ADE: the findings that are its own, and the answers of the person to apply."""
+    data = data or report()
+    mine = [f for f in data["findings"] if f["owner"] == "agent"]
+    to_apply = []
+    try:
+        import gtt_pending
+        to_apply = [{"ref": r["id"], "title": r["title"], "answer": r.get("answer")} for r in gtt_pending.summary()["to_apply"]]
+    except (Exception, SystemExit):
+        pass
+    return {"schema": 1, "kind": "gtt-agent-queue", "findings": mine, "to_apply": to_apply,
+            "counts": {"findings": len(mine), "to_apply": len(to_apply)}}
+
+
+def queue_line(data=None):
+    """One line for session.md; empty when nothing waits for the agent."""
+    counts = queue(data)["counts"]
+    if not any(counts.values()):
+        return ""
+    es = language() == "es"
+    said = []
+    if counts["findings"]:
+        said.append(f"{counts['findings']} {'por resolver' if es else 'to resolve'}")
+    if counts["to_apply"]:
+        said.append(f"{counts['to_apply']} {'respuesta(s) por aplicar' if es else 'answer(s) to apply'}")
+    return (("Para el agente: " if es else "Waiting for the agent: ") + " · ".join(said) + " (bash .gtt/scripts/gtt-findings.sh queue)")
+
+
+def cmd_queue(args):
+    data = queue()
+    if args.json:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+        return 0
+    for row in data["to_apply"]:
+        print(f"apply  {row['ref']}: {row['answer']}")
+    for f in data["findings"]:
+        print(f"{f['code']:26} {f['ref'] or '-':14} {f['text']}  ({f['where'] or '-'})")
+    if not any(data["counts"].values()):
+        print("nothing waits for the agent")
+    return 0
+
+
 def cmd_line(_args):
-    text = line()
-    if text:
-        print(text)
+    data = report()
+    for text in (line(data), queue_line(data)):
+        if text:
+            print(text)
     return 0
 
 
@@ -226,8 +272,10 @@ def main(argv):
     two.add_argument("ref", nargs="?")
     two.add_argument("--json", action="store_true")
     sub.add_parser("line")
+    three = sub.add_parser("queue")
+    three.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    return {"list": cmd_list, "ready": cmd_ready, "line": cmd_line}[args.cmd](args)
+    return {"list": cmd_list, "ready": cmd_ready, "line": cmd_line, "queue": cmd_queue}[args.cmd](args)
 
 
 if __name__ == "__main__":

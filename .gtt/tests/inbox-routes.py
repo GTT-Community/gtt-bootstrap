@@ -222,7 +222,7 @@ def stage(p, name, origin, *pairs, reason="a change"):
 
 
 def promote(p, name):
-    proc = subprocess.run(["bash", PROMOTE, name], cwd=p, input="apply\n", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(["bash", PROMOTE, name], cwd=p, input="y\n", capture_output=True, text=True, encoding="utf-8", errors="replace")
     return proc.returncode, proc.stdout, proc.stderr
 
 

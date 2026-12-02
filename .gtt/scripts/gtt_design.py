@@ -35,6 +35,8 @@ import shutil
 import subprocess
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -678,6 +680,12 @@ def check_all(only=None, prefreeze=False, approval=False):
             continue
         if entry["missing"] and entry["closed"]:
             findings.append(("FAIL", BACKLOG, f"{entry['epic']}: every Story is Done and {brief(entry['missing'])} of its design was never implemented"))
+    if approval and only:                             # the method has its own demands on an approved Epic: one answer, not two
+        try:
+            import gtt_method
+            findings.extend(gtt_method.approval_findings(only))
+        except (Exception, SystemExit) as error:      # said, never silently skipped: the freeze still checks it
+            findings.append(("WARN", BACKLOG, f"the development method could not be checked for {only}: {error}"))
     return findings
 
 
@@ -750,6 +758,14 @@ def cmd_design_scaffold(args):
               " (.gtt/methods/) - fill it from the sources too.")
     if method_note:
         print(f"Development method: {method_note}")
+    try:
+        import gtt_method
+        for field, name in gtt_method.required_epic_fields():
+            if not epic["fields"].get(field, "").strip():
+                print(f"Development method: {name} asks `**{field}:**` of {args.epic} in {BACKLOG} - write it there with the Epic; "
+                      "its approval is refused without it.")
+    except (Exception, SystemExit):
+        pass
     return 0
 
 
@@ -793,7 +809,13 @@ def write_approval(epic, design, path, stamp):
 
 
 def cmd_approve(args):
+    import copy
     import gtt_act
+    if getattr(args, "dry_sha", None):
+        saw = copy.copy(args)
+        saw.confirmed, saw.non_interactive, saw.dry_sha = False, True, None
+        if not gtt_act.seen(args.dry_sha, lambda: _cmd_approve(saw)):
+            return 3
     with gtt_act.human_act("approve"):
         return _cmd_approve(args)
 
@@ -818,6 +840,9 @@ def _cmd_approve(args):
     print(f"Design    {path}: {sum(1 for k in design['items'] if k.startswith('AC-'))} acceptance criteria, {count('R')} rules, {count('F')} flows, {count('I')} interfaces, {count('E')} examples")
     print(f"          source sections covered: {cited}/{len(design['listed'])} · rules or flows without an example: {', '.join(lonely) or 'none'}"
           f" · open points: {len(design['open'])}")
+    import hashlib
+    print("Fingerprint  Epic " + hashlib.sha256(json.dumps(epic["fields"], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+          + " · design " + hashlib.sha256(design["text"].encode("utf-8")).hexdigest()[:12] + "  (it changes if anything you are approving changes)")
     already = bool(epic["fields"].get("Approved")) and re.search(r"\*\*Status:\*\*\s*Approved", design["text"]) is not None
     if already:
         print(f"{args.epic} is already approved ({epic['fields'].get('Approved')}). Nothing to do.")
@@ -835,11 +860,10 @@ def _cmd_approve(args):
     if args.non_interactive and not args.confirmed:
         print("(dry run - nothing written; the human confirms to approve)")
         return 0
-    if not args.confirmed:
-        print("Type `approve` to approve this Epic and its design together, anything else to cancel: ", end="", flush=True)
-    if not args.confirmed and sys.stdin.readline().strip() != "approve":
+    if not args.confirmed and not gtt_act.said_yes(gtt_act.ask("Approve this Epic and its design together?", "¿Aprobar esta Épica y su diseño juntos?")):
         print("gtt-approve: not confirmed; nothing was written.", file=sys.stderr)
         return 1
+    gtt_human.require("epic.approve", bind={"epic": args.epic})
     who = args.by or (subprocess.run(["git", "config", "user.name"], capture_output=True, text=True).stdout.strip() or os.environ.get("USER") or "unknown")
     stamp = f"{who} — {today()}"
     originals = {BACKLOG: read(BACKLOG), path: design["text"]}
@@ -884,7 +908,7 @@ def main(argv):
     p = design.add_parser("check"); p.add_argument("epic", nargs="?"); p.add_argument("--pre-freeze", action="store_true")
     p.add_argument("--approval", action="store_true"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_design_check)
     p = design.add_parser("coverage"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_design_coverage)
-    p = sub.add_parser("approve"); p.add_argument("epic"); p.add_argument("--by"); p.add_argument("--confirmed", action="store_true", help="the human already confirmed through the CLI; no prompt"); p.add_argument("--non-interactive", action="store_true", help="show and verify without asking; with --confirmed, approve"); p.set_defaults(func=cmd_approve)
+    p = sub.add_parser("approve"); p.add_argument("epic"); p.add_argument("--by"); p.add_argument("--confirmed", action="store_true", help="the human already confirmed through the CLI; no prompt"); p.add_argument("--non-interactive", action="store_true", help="show and verify without asking; with --confirmed, approve"); p.add_argument("--dry-sha", help="the sha256 of the dry run the person was shown: refused if it is no longer the same"); p.set_defaults(func=cmd_approve)
     args = parser.parse_args(argv[1:])
     return args.func(args)
 

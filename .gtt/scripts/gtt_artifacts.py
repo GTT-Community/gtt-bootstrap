@@ -143,7 +143,7 @@ def tracked_files():
                     continue
                 if base == ".github/instructions" and not name.startswith("gtt"):
                     continue
-                if name == "session.md" and norm(dirpath) == "gtt-domain":
+                if name in ("session.md", "state.md") and norm(dirpath) == "gtt-domain":
                     continue                # derived, never an artifact
                 if EPHEMERAL_RE.match(norm(os.path.join(dirpath, name))):
                     continue                # a pending event: it is deleted once attended, so it is never an artifact

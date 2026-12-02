@@ -36,6 +36,8 @@ import shutil
 import subprocess
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -55,7 +57,7 @@ VALIDATION = ".gtt/local/last-validation.json"
 BACKUPS = ".gtt/local/promote-backup"
 CONTRACT = "AGENTS" + ".md"
 PROFILES = ".gtt/contract/profiles.json"
-DERIVED = (".gtt/index/technical-index.json", ".gtt/index/artifacts.json", "gtt-domain/session.md")
+DERIVED = (".gtt/index/technical-index.json", ".gtt/index/artifacts.json", "gtt-domain/session.md", "gtt-domain/state.md")
 NOT_WORK = DERIVED + ("gtt-domain/notes",)      # the person's own notebook starts nothing: no review, no new validation, no checkpoint
 GOVERNED_DIRS = ("gtt-domain/context/", "gtt-domain/adr/")
 DEFAULTS = {"commits": "on-request", "convention": "none", "branches-tags": "on-request", "review-files": 10, "review-lines": 500}
@@ -604,8 +606,34 @@ def cmd_stage(args):
         else:
             gtt_inbox.add_line(entry_, ic, "package", f"{args.name} ({L['phrase']['package_redone']})", "agent")
     print(f"gtt-stage: {len(files)} file(s) staged in {folder}/. Nothing was applied.")
+    for name, shared in overlapping(args.name, [f["to"] for f in files]):
+        print(f"gtt-stage: WARNING - the waiting set `{name}` writes the same file(s) ({', '.join(shared[:4])}): promoting either one leaves "
+              "the other stale, and it must be staged again over the result. Hand over one at a time, or join them in one set.")
+    if os.path.isfile(FROZEN) and governed:
+        # What the person's promotion would be refused for is seen now, by whoever prepared it - never first in their terminal.
+        try:
+            import gtt_preflight
+            rehearsed = gtt_preflight.run(args.name, [])
+            gtt_preflight.report(rehearsed)
+            if rehearsed["fails"]:
+                print("Do not hand this set over: fix it and stage it again.")
+                return 0
+        except (Exception, SystemExit) as error:      # the rehearsal never takes a staged set away; the promotion checks it all again
+            print(f"gtt-stage: the set could not be rehearsed ({error}); the promotion checks it as it is applied.")
     print(f"Hand it over with: bash .gtt/scripts/gtt-handoff.sh promote {args.name}   (show its output, nothing more)")
     return 0
+
+
+def overlapping(name, destinations):
+    """[(other waiting set, [files both write])]: promoting one changes what the other was prepared over."""
+    mine, out = set(destinations), []
+    for other in sorted(os.listdir(STAGED)) if os.path.isdir(STAGED) else []:
+        record = read_json(os.path.join(STAGED, other, "promote.json")) if other != name else None
+        files = record.get("files") if isinstance(record, dict) else None
+        shared = sorted(mine & {str(f.get("to")) for f in files if isinstance(f, dict)}) if isinstance(files, list) else []
+        if shared:
+            out.append((other, shared))
+    return out
 
 
 def load_set(name):
@@ -743,13 +771,20 @@ def log_change(change_id, reason):
 
 
 def cmd_promote(args):
+    import copy
     import gtt_act
+    if getattr(args, "dry_sha", None):
+        saw = copy.copy(args)
+        saw.confirmed, saw.non_interactive, saw.undo, saw.dry_sha = False, True, False, None
+        if not gtt_act.seen(args.dry_sha, lambda: _cmd_promote(saw)):
+            return 3
     with gtt_act.human_act("promote"):
         return _cmd_promote(args)
 
 
 def _cmd_promote(args):
     if args.undo:
+        gtt_human.require("promotion.undo")
         return restore(args.name)
     folder, spec, problem = load_set(args.name)
     if problem:
@@ -783,17 +818,18 @@ def _cmd_promote(args):
             sys.stdout.writelines(lines)
         print("(dry run - nothing written; the human confirms to apply it)")
         return 0
-    answer = "apply" if args.confirmed else ""
+    import gtt_act
+    answer = ""
     while not args.confirmed:
-        print("Type `apply` to apply, `d` to see the full diff, anything else to cancel: ", end="", flush=True)
-        answer = sys.stdin.readline().strip()
+        answer = gtt_act.ask("Apply it?", "¿Aplicarlo?", also=("d = full diff", "d = diff completo"))
         if answer != "d":
             break
         for lines in diffs.values():
             sys.stdout.writelines(lines)
-    if answer != "apply":
+    if not args.confirmed and not gtt_act.said_yes(answer):
         print("gtt-promote: not confirmed; nothing was written.", file=sys.stderr)
         return 1
+    gtt_human.require("promotion.apply", bind={"set": args.name})
     for entry in spec["files"]:
         if sha256(entry["to"]) != entry.get("sha_before"):
             print(f"gtt-promote: {entry['to']} changed since this set was prepared; nothing was written. Restage the set.", file=sys.stderr)
@@ -848,7 +884,8 @@ def _cmd_promote(args):
         # outside the change flow (BLOCKING). When the freeze fails, that record goes back with the files.
         ledger = "gtt-domain/governance-backlog.json"
         ledger_before = open(ledger, "rb").read() if os.path.isfile(ledger) else None
-        freeze = subprocess.run([bash_executable(), os.path.join(".gtt", "scripts", "gtt-freeze.sh")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        freeze = subprocess.run([bash_executable(), os.path.join(".gtt", "scripts", "gtt-freeze.sh")], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                env=gtt_human.child_env())
         import gtt_act
         if not gtt_act.ok(freeze.returncode):
             back = restore(args.name, quiet=True) == 0
@@ -1002,6 +1039,7 @@ def main(argv):
     p = sub.add_parser("promote"); p.add_argument("--undo", action="store_true"); p.add_argument("name")
     p.add_argument("--confirmed", action="store_true", help="the human already confirmed through the CLI; no prompt")
     p.add_argument("--non-interactive", action="store_true", help="show the set and its diff without asking; with --confirmed, apply it")
+    p.add_argument("--dry-sha", help="the sha256 of the dry run the person was shown: refused if it is no longer the same")
     p.set_defaults(func=cmd_promote)
     p = sub.add_parser("check"); p.add_argument("which", choices=sorted(CHECKS)); p.set_defaults(func=cmd_check)
     p = sub.add_parser("record-validation"); p.add_argument("--exit", type=int, required=True); p.add_argument("--passed", type=int, default=0)

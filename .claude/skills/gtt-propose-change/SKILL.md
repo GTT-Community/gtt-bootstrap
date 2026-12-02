@@ -221,7 +221,10 @@ Write the Epic into `gtt-domain/backlog.md` as `Proposed`, with
 Epic, carried over from the sources and cited. After the freeze the draft lands under
 `gtt-domain/proposals/` and reaches its place through a promotion set - a specification change, no ADR.
 The human approves the Epic and its design together with `bash .gtt/scripts/gtt-approve.sh EPIC-NNN`;
-you never write `Approved`. The Stories under it are yours and need no approval, in this format:
+you never write `Approved`. Before you hand it over, rehearse it:
+`bash .gtt/scripts/gtt-preflight.sh [<set>] --approve EPIC-NNN` says what the promotion and the approval would be refused
+for, the development method's demands included (a pack may ask the Epic for a field, such as `**Bounded context:**` in
+Domain-Driven Design). Hand it over only when it says nothing would be refused. The Stories under it are yours and need no approval, in this format:
 
 ```markdown
 ##### STORY-NNN — <title>

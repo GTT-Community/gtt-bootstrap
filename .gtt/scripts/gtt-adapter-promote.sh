@@ -43,9 +43,13 @@ for ade in "$@"; do
   done
 done
 echo
-printf "Type 'apply' to install these adapters (anything else aborts): "
+printf "Install these adapters? [y/N] "
 read -r ANSWER
-[ "$ANSWER" = "apply" ] || { echo "aborted - nothing was written."; exit 1; }
+case "$ANSWER" in y|Y|yes|s|S|si|sí) ;; *) echo "aborted - nothing was written."; exit 1 ;; esac
+if [ -e ".gtt/local/human-proof.json" ]; then
+  bash "$(cd "$(dirname "$0")" && pwd)/gtt-run-python.sh" "$(cd "$(dirname "$0")" && pwd)/gtt_human.py" require promotion.apply || exit $?
+fi
+unset GTT_HUMAN_PASS GTT_HUMAN_PROOF
 
 rollback() {
   echo "failed - rolling back" >&2

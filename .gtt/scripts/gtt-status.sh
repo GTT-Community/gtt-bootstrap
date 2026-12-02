@@ -5,6 +5,7 @@
 # way whichever ADE picks it up. It describes GTT's operational state only and
 # names no ADE: anything specific to an ADE lives in its adapter.
 #
+# Also regenerates gtt-domain/state.md (the one-page state, gtt_state.py), which unlike session.md IS versioned.
 # Also regenerates gtt-domain/session.md with the same content. That file is a
 # DERIVED artifact, like .gtt/protection/registry.yaml: never hand-edited,
 # safe to regenerate at any time, and never loaded automatically by any
@@ -269,5 +270,11 @@ if [ ! -f "$OUT" ] || [ "$(grep -v '^# Generated: ' "$OUT" 2>/dev/null)" != "$(p
   printf '%s\n' "$CONTENT" > "$OUT"
 fi
 printf '%s\n' "$CONTENT"
+
+# The one-page state (gtt-domain/state.md): derived from the backlog, the ADRs and the delivery log, versioned with the work, so whoever
+# reads the repository (a person, a chat with no access to this machine) starts from it. Rewritten only when its content changed.
+if [ -f .gtt/scripts/gtt_state.py ] && [ -f .gtt/scripts/gtt-run-python.sh ]; then
+  bash .gtt/scripts/gtt-run-python.sh .gtt/scripts/gtt_state.py write >/dev/null 2>&1 || true
+fi
 
 exit 0

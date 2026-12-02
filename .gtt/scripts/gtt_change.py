@@ -35,6 +35,8 @@ import shutil
 import subprocess
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -271,6 +273,7 @@ def cmd_withdraw(args):
     if not args.apply:
         print("(dry run - nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("proposal.withdraw", bind={"proposal": args.name})
     os.makedirs(WITHDRAWN, exist_ok=True)
     if os.path.exists(target):
         print(f"gtt-change: REFUSED - {target} already exists. Nothing was changed.", file=sys.stderr)
@@ -344,7 +347,13 @@ def cmd_last(args):
 
 
 def cmd_undo(args):
+    import copy
     import gtt_act
+    if getattr(args, "dry_sha", None):
+        saw = copy.copy(args)
+        saw.apply, saw.dry_sha = False, None
+        if not gtt_act.seen(args.dry_sha, lambda: _cmd_undo(saw)):
+            return 3
     with gtt_act.human_act("undo"):
         return _cmd_undo(args)
 
@@ -398,6 +407,7 @@ def _cmd_undo(args):
     if not args.apply:
         print("(dry run - nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("promotion.undo")
     keep = {e["to"]: read(e["to"]) for e in last["files"] if os.path.isfile(e["to"])}
     import gtt_flow
     from gtt_bash import bash_executable
@@ -464,7 +474,7 @@ def main(argv):
     p = sub.add_parser("withdraw"); p.add_argument("name"); p.add_argument("--by"); p.add_argument("--apply", action="store_true")
     p.set_defaults(func=cmd_withdraw)
     p = sub.add_parser("last"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_last)
-    p = sub.add_parser("undo"); p.add_argument("name", nargs="?"); p.add_argument("--apply", action="store_true"); p.set_defaults(func=cmd_undo)
+    p = sub.add_parser("undo"); p.add_argument("name", nargs="?"); p.add_argument("--apply", action="store_true"); p.add_argument("--dry-sha"); p.set_defaults(func=cmd_undo)
     args = parser.parse_args(argv[1:])
     return args.func(args)
 

@@ -633,8 +633,9 @@ def starts_with_term(title, terms):
     return None
 
 
-def method_findings(chosen, all_packs, prefreeze, is_frozen):
-    """Backlog and design findings of the chosen packs."""
+def method_findings(chosen, all_packs, prefreeze, is_frozen, approving=None):
+    """Backlog and design findings of the chosen packs. `approving` names an Epic to judge as the approval would leave it: it
+    and its design count as approved, what the freeze would then refuse is a FAIL, and nothing about other Epics is said."""
     found = []
     all_epics = epics()
     first = first_epic(all_epics)
@@ -643,10 +644,10 @@ def method_findings(chosen, all_packs, prefreeze, is_frozen):
         checks = pack["checks"]
         name = pack["meta"].get("name", pid)
         for epic in all_epics:
-            if epic["status"] == "Cancelled":
+            if epic["status"] == "Cancelled" or (approving and epic["id"] != approving):
                 continue
-            approved = epic["status"] in APPROVED
-            level = "FAIL" if prefreeze or (is_frozen and approved) else "WARN"
+            approved = bool(approving) or epic["status"] in APPROVED
+            level = "FAIL" if prefreeze or approving or (is_frozen and approved) else "WARN"
             kind = epic["fields"].get("Kind", "").strip().lower()
             for forbidden in checks.get("epic-forbidden-kind", []):
                 if kind == forbidden.lower():
@@ -659,24 +660,24 @@ def method_findings(chosen, all_packs, prefreeze, is_frozen):
             if approved:
                 for field in checks.get("epic-required-fields", []):
                     if not epic["fields"].get(field, "").strip():
-                        found.append(("FAIL" if prefreeze or is_frozen else "WARN", BACKLOG,
+                        found.append(("FAIL" if prefreeze or is_frozen or approving else "WARN", BACKLOG,
                                       f"{epic['id']} is approved and has no `**{field}:**` ({name})"))
         wanted = checks.get("first-epic-kind", [])
-        if wanted:
+        if wanted and (not approving or (first is not None and first["id"] == approving)):
             if first is None:
                 found.append(("NOTE", BACKLOG, f"no Epic yet: {name} makes the first Epic `Kind: {wanted[0]}`"))
             elif first["fields"].get("Kind", "").strip().lower() != wanted[0].lower():
-                found.append(("FAIL" if prefreeze or is_frozen else "WARN", BACKLOG,
+                found.append(("FAIL" if prefreeze or is_frozen or approving else "WARN", BACKLOG,
                               f"the first Epic, {first['id']}, is not marked `**Kind:** {wanted[0]}`: with {name} the first Epic is the "
                               "skeleton that crosses the whole stack"))
         for epic in all_epics:
-            if epic["status"] == "Cancelled":
+            if epic["status"] == "Cancelled" or (approving and epic["id"] != approving):
                 continue
             design = design_of(epic)
             if design is None:
                 continue
-            approved = design["status"] == "Approved"
-            level = "FAIL" if approved and (prefreeze or is_frozen) else "WARN"
+            approved = bool(approving) or design["status"] == "Approved"
+            level = "FAIL" if approving or (approved and (prefreeze or is_frozen)) else "WARN"
             suffix = "" if approved else " (draft)"
             section = design["sections"].get(1, "")
             fields = list(checks.get("design-fields", []))
@@ -836,8 +837,47 @@ def check_all(prefreeze=False):
     return found, summary
 
 
+def approval_findings(epic_id):
+    """[(level, where, message)] the method would refuse once this Epic and its design are approved. Said before anyone is asked
+    to approve: the same rules the freeze applies afterwards."""
+    force, all_packs = in_force(), packs()
+    known = [pid for pid in force["packs"] if pid in all_packs]
+    return [row for row in method_findings(known, all_packs, False, frozen(), approving=epic_id) if row[0] == "FAIL"]
+
+
+def required_epic_fields():
+    """[(field, method name)] the method in force asks of an approved Epic in the backlog."""
+    force, all_packs = in_force(), packs()
+    return [(field, all_packs[pid]["meta"].get("name", pid)) for pid in force["packs"] if pid in all_packs
+            for field in all_packs[pid]["checks"].get("epic-required-fields", [])]
+
+
+def findings():
+    """DEF-EPIC-METHOD: a Proposed Epic whose approval the method would refuse for something its backlog block lacks."""
+    import gtt_findings as gf
+    required = required_epic_fields()
+    out = []
+    for epic in epics():
+        if epic["status"] != "Proposed":
+            continue
+        lacks = [field for field, _ in required if not epic["fields"].get(field, "").strip()]
+        if lacks:
+            out.append(gf.make("DEF-EPIC-METHOD", epic["id"], f"{BACKLOG}:{epic['line']}", "gtt_method", epic=epic["id"],
+                               what=", ".join(f"**{field}:**" for field in lacks)))
+    return out
+
+
 def cmd_check(args):
-    found, summary = check_all(args.pre_freeze)
+    if args.as_approved and not args.epic:
+        die("gtt-method: --as-approved needs --epic EPIC-n")
+    if args.as_approved:
+        if not any(e["id"] == args.epic for e in epics()):
+            die(f"gtt-method: {args.epic} is not in {BACKLOG}.")
+        found, summary = approval_findings(args.epic), {}
+    else:
+        found, summary = check_all(args.pre_freeze)
+        if args.epic:
+            found = [row for row in found if re.search(r"(?<![\w-])%s(?!\d)" % re.escape(args.epic), f"{row[1]} {row[2]}")]
     failed = any(level == "FAIL" for level, _, _ in found)
     if args.json:
         emit({"schema": 1, "kind": "gtt-method-check", "result": "fail" if failed else "pass", "pre_freeze": args.pre_freeze,
@@ -845,7 +885,9 @@ def cmd_check(args):
         return 1 if failed else 0
     for level, where, message in found:
         print(f"{level}  {where}: {message}", file=sys.stderr if level == "FAIL" else sys.stdout)
-    if not failed:
+    if not failed and args.as_approved:
+        print(f"gtt-method: OK - the method would not refuse the approval of {args.epic}.")
+    elif not failed:
         packs_checked = summary.get("checked_packs")
         if packs_checked:
             what = f"method {', '.join(packs_checked)} checked" + (" (setup answer; no Method Lock yet)" if summary.get("source") == "setup" else "")
@@ -967,6 +1009,7 @@ def main(argv):
     p = sub.add_parser("get"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_get)
     p = sub.add_parser("lock"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_lock)
     p = sub.add_parser("check"); p.add_argument("--pre-freeze", action="store_true"); p.add_argument("--json", action="store_true")
+    p.add_argument("--epic"); p.add_argument("--as-approved", action="store_true")
     p.set_defaults(func=cmd_check)
     p = sub.add_parser("rules"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_rules)
     args = parser.parse_args(argv[1:])

@@ -306,6 +306,12 @@ Una nota **no** es diseño, backlog ni una decisión: no se trata, no se avisa a
 pidas. Esto último es una instrucción para el agente, no un bloqueo. Las notas quedan en el repositorio: quien lo vea, las ve. La página de solo lectura las muestra;
 para escribir hace falta la editable (`gtt sonar`).
 
+### Hablar con el agente en Sonar
+
+Cuando el Bootstrap de tu proyecto y tu `gtt` lo ofrecen, la página tiene un prompt abajo en todas las vistas. Le escribes al agente de tu propio ADE (por ahora Claude Code) y ves en vivo lo que dice y hace: las herramientas que usa, los archivos que toca y, cuando nombra una pregunta, una historia o una Épica, una tarjeta con su estado real, donde respondes. Si necesita un permiso, lo pide en la página. «Detener» corta el turno; las conversaciones se listan y se retoman; una línea te dice qué hiciste desde tu último mensaje, con un botón para avisarle ya. Es el mismo agente de tu terminal, con tu cuenta y tu plan: carga tu `CLAUDE.md`, tu configuración y los hooks de GTT, y no se lanza si esos hooks no correrían. Nunca recibe la cookie de tu página, tu llave ni tu clave. Dos agentes en el mismo repositorio se pisan: Sonar avisa cuando ve a otro trabajando. La terminal y el prompt de tu ADE quedan como están.
+
+**Ratificar en la página.** Aprobar una Épica, promover un set, ejecutar un plan y adoptar un ADR son tuyos, y en la página se hacen solo después de ver lo que aplican: el botón abre el ensayo completo (el mismo texto de la terminal); escribes la referencia (`EPIC-004`, `RUN-007`...) y, donde ejecutaste `gtt-human.sh setup`, tu clave. Lo que confirmas lleva la huella del texto que viste: si lo que haría el acto cambió entre tanto, no se aplica nada y la página te pide mirarlo de nuevo. Un clic nunca basta, y el agente no tiene puerta a nada de esto. Congelar y deshacer siguen en la terminal.
+
 ### Pensar las preguntas en Claude web
 
 Una pregunta de negocio necesita más pensamiento del que un agente de código debe gastar de su contexto. La **barra de arriba** de Sonar (en todas las vistas) es la puerta a
@@ -575,6 +581,7 @@ Cuando un agente despliega GTT dentro de un proyecto anfitrión, DEBE reorganiza
 │   ├── proposals/                #   borradores gobernados pendientes de decisión humana
 │   ├── backlog.md
 │   ├── session.md                #   estado operativo derivado (nunca autoridad)
+│   ├── state.md                  #   estado derivado en una página; versionado, léelo primero
 │   └── .frozen                   #   marcador de freeze, escrito por gtt-freeze.sh
 │
 └── .claude/ | .kiro/ | .github/instructions/ # OVERLAYS DE ADE - uno por ADE participante; exactamente un ADE es Primario

@@ -62,6 +62,8 @@ import tempfile
 import time
 import time
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
@@ -815,6 +817,7 @@ def cmd_decide(args):
     if not args.apply:
         print("(dry run - nothing written; re-run with --apply)")
         return 0
+    gtt_human.require(f"governance.{args.command}", bind={"id": args.id})
     item.update(status=status, decision={"by": args.by, "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
                                          "note": args.note or "", "state": item["state"]})
     save_ledger(ledger, before)

@@ -22,8 +22,8 @@ cd "$(dirname "$0")/../.." || exit 0
 NOTE=".gtt/local/checkpoint.json"
 
 HEAD_AT="$(git rev-parse --verify --quiet HEAD 2>/dev/null || echo none)"
-# session.md is what a checkpoint rewrites: it is left out, or every checkpoint would call for another.
-STATE="$HEAD_AT:$(git status --porcelain -- . ':(exclude)gtt-domain/session.md' 2>/dev/null | cksum | tr -d ' ')"
+# session.md and state.md are what a checkpoint rewrites: it is left out, or every checkpoint would call for another.
+STATE="$HEAD_AT:$(git status --porcelain -- . ':(exclude)gtt-domain/session.md' ':(exclude)gtt-domain/state.md' 2>/dev/null | cksum | tr -d ' ')"
 
 if [ -f "$NOTE" ] && grep -qF "\"state\": \"$STATE\"" "$NOTE" 2>/dev/null; then
   exit 0
@@ -36,5 +36,5 @@ mkdir -p .gtt/local 2>/dev/null || exit 0
 printf '{\n  "schema": 1,\n  "head": "%s",\n  "state": "%s",\n  "at": "%s"\n}\n' \
   "$HEAD_AT" "$STATE" "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" > "$NOTE" 2>/dev/null
 
-[ "$QUIET" -eq 1 ] || echo "gtt-checkpoint: session state refreshed (gtt-domain/session.md). Nothing was committed."
+[ "$QUIET" -eq 1 ] || echo "gtt-checkpoint: session state refreshed (gtt-domain/session.md, gtt-domain/state.md). Nothing was committed."
 exit 0

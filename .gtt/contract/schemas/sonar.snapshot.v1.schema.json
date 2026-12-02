@@ -1,0 +1,556 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "gtt:sonar.snapshot.v1",
+ "title": "sonar.snapshot (schema sonar.v1)",
+ "description": "What a door reads of a project. Versioned: fields are only added within a version; removing or retyping one makes a new version. `traits` is reserved for the Ficha.",
+ "type": "object",
+ "required": [
+  "schema",
+  "generated_at",
+  "repo",
+  "project",
+  "summary",
+  "epics",
+  "stories",
+  "findings",
+  "readiness",
+  "needs_you",
+  "inbox",
+  "lang"
+ ],
+ "properties": {
+  "schema": {
+   "const": "sonar.v1"
+  },
+  "generated_at": {
+   "type": "string"
+  },
+  "suite_version": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "lang": {
+   "type": "string"
+  },
+  "mode": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "me": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "refresh": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "repo": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "key": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "path"
+   ]
+  },
+  "project": {
+   "type": "object",
+   "properties": {
+    "phase": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "profile": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "frozen_at": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "phase"
+   ]
+  },
+  "summary": {
+   "type": "object"
+  },
+  "epics": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "raw_status": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ready": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sha": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "goal": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "scope": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "out_of_scope": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "approved": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "pct": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "estimate_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "active_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "real_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "ref",
+     "title",
+     "raw_status",
+     "ready",
+     "sha"
+    ]
+   }
+  },
+  "stories": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ref": {
+      "type": "string"
+     },
+     "epic": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "status": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "ready": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sha": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "implements": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "done_when": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "estimate_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "active_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "real_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "ref",
+     "epic",
+     "title",
+     "status",
+     "ready",
+     "sha"
+    ]
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "plane": {
+      "type": "string",
+      "enum": [
+       "definition",
+       "governance",
+       "delivery",
+       "code"
+      ]
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "NOTICE",
+       "WARNING",
+       "BLOCKING"
+      ]
+     },
+     "ref": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "epic": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "where": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "owner": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "human",
+       "agent",
+       null
+      ]
+     },
+     "for": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "fix": {
+      "type": "object",
+      "properties": {
+       "fields": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "about": {
+        "type": "boolean"
+       },
+       "command": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "chat": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "ask": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "fields",
+       "about",
+       "command",
+       "chat"
+      ]
+     },
+     "next": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "code",
+     "plane",
+     "level",
+     "ref",
+     "owner",
+     "text",
+     "fix"
+    ]
+   }
+  },
+  "readiness": {
+   "type": "object",
+   "properties": {
+    "counts": {
+     "type": "object"
+    }
+   }
+  },
+  "needs_you": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "type": "string"
+     },
+     "ref": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "title": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "how": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "command": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "choices": {
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "unblocks": {
+      "type": [
+       "array",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "kind",
+     "ref",
+     "title"
+    ]
+   }
+  },
+  "asked": {
+   "type": "object"
+  },
+  "activity": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "adrs": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "inbox": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "inbox_counts": {
+   "type": "object"
+  },
+  "ideas": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "decisions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "consult": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "notes": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "signals": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "recent": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "working_now": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "sources": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "code": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "docs": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "health": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "degraded": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "traits": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ }
+}

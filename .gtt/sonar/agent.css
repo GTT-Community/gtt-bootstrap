@@ -1,0 +1,69 @@
+/* ===== the prompt of Sonar: always at the bottom, on every view. Part of the served page only (agent.js). ===== */
+#agent{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;padding:0 12px}
+@media (min-width:1100px){#agent{left:var(--side)}}
+body.hasagent #app{padding-bottom:116px}
+.agbox{pointer-events:auto;max-width:880px;margin:0 auto 12px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;max-height:72vh;min-height:0}
+.aghead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+.aghead b{font-size:13px;color:var(--agent)}
+.agst{font-size:12px;color:var(--muted)}
+.agst.busy{color:var(--agent)}
+.agst.busy::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--agent);margin-right:7px;vertical-align:1px}
+.agst.warn{color:var(--needs)}
+.aghead .grow{flex:1}
+.aglog{overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:9px;min-height:0;flex:1}
+.agbox:not(.open) .aglog{display:none}
+.agmsg{font-size:13.5px;line-height:1.55;color:var(--body);max-width:100%}
+.agmsg .who{display:block;font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.agmsg.you .who{color:var(--text)}
+.agmsg.claude .who{color:var(--agent)}
+.agmsg p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.agmsg.machine .who::after{content:" · " attr(data-note);text-transform:none;letter-spacing:0;font-weight:500}
+.agdo{font-family:var(--mono);font-size:11.5px;color:var(--dim);overflow-wrap:anywhere}
+.agdo.err{color:var(--danger)}
+.agdo.den{color:var(--needs)}
+.agref{font-family:var(--mono);font-size:.92em;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:var(--raised);color:var(--text);text-decoration:none}
+.agref.gone{text-decoration:line-through;color:var(--dim)}
+.agcard{border:1px solid var(--line);border-left:3px solid var(--needs);border-radius:var(--r-s);background:var(--raised);padding:9px 12px;margin:4px 0 8px;display:flex;flex-direction:column;gap:6px}
+.agcard.done{border-left-color:var(--ok)}
+.agcard.gone{border-left-color:var(--line-strong);color:var(--dim)}
+.agcard .ct{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.agcard .ct b{font-family:var(--mono);font-size:12px}
+.agcard .cs{margin-left:auto;font-size:11.5px;color:var(--needs);font-weight:600}
+.agcard.done .cs{color:var(--ok)}
+.agperm{border:1px solid var(--needs-line);background:var(--needs-bg);border-radius:var(--r-s);padding:9px 12px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.agperm .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.agperm code{overflow-wrap:anywhere}
+.agacts{display:flex;gap:10px;align-items:center;padding:6px 14px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.agacts span{flex:1;min-width:0;overflow-wrap:anywhere}
+.agcomp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line-soft);align-items:flex-end}
+.agcomp textarea{flex:1;min-height:40px;max-height:140px;resize:none;background:var(--cmd);padding:9px 12px}
+.agcomp .btn{min-height:40px}
+.agconv{position:relative}
+.agconv .menu{position:absolute;bottom:34px;left:0;min-width:260px;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-s);box-shadow:var(--shadow-lg);padding:4px;z-index:5}
+.agconv .menu button{display:flex;width:100%;gap:10px;justify-content:space-between;background:transparent;border:0;color:var(--body);padding:7px 9px;border-radius:6px;font-size:12.5px;cursor:pointer;text-align:left}
+.agconv .menu button:hover{background:var(--raised)}
+.agconv .menu small{color:var(--dim);flex-shrink:0}
+@media (max-width:640px){#agent{padding:0 6px}.agbox{margin-bottom:6px}.aghead{padding:6px 10px}}
+
+/* ===== the person's acts in the page (acts.js) ===== */
+.pacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pacts input[type=text]{flex:1;min-width:150px;max-width:260px;padding:5px 9px;font-size:12.5px}
+.pacts select{padding:4px 8px;font-size:12.5px}
+.pact{display:inline-flex;gap:6px;align-items:center}
+.pact .btn{min-height:28px;padding:3px 11px}
+.pact .bad{color:var(--danger)}
+.adrform{margin:6px 0}
+.adrform summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
+.adrform .row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.adrform input[type=text]{flex:1;min-width:200px;max-width:420px}
+
+/* ===== ratifying (acts.js) ===== */
+#ratify{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center}
+.ratback{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.ratbox{position:relative;width:min(760px,94vw);max-height:90vh;overflow:auto;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.ratbox h2{margin:0;font-size:17px}
+.ratpre{margin:0;max-height:44vh;overflow:auto;background:var(--cmd);border:1px solid var(--line);border-radius:var(--r-s);padding:11px 13px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.ratrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ratrow input{flex:1;min-width:220px}
+.ratmsg.bad{color:var(--danger)}
+.rat{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}

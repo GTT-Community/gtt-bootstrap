@@ -165,7 +165,7 @@
       "title": "AGENTS.md — GTT Bootstrap Agent Contract",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "09b0d2a6b2406b7709ece0261a989916edf2dac451c606cb000496d6d73062a8",
+      "sha256": "60b9de93cf881526fcc87e38fd39e307be01a7f36da02d0371d6c51839bab758",
       "aliases": [],
       "sections": [
         {
@@ -174,7 +174,7 @@
           "anchor": "agentsmd--gtt-bootstrap-agent-contract",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract",
           "line_start": 1,
-          "line_end": 384
+          "line_end": 390
         },
         {
           "heading": "Mission",
@@ -401,76 +401,84 @@
           "line_end": 344
         },
         {
+          "heading": "The gtt tools",
+          "level": 2,
+          "anchor": "the-gtt-tools",
+          "path": "AGENTS.md — GTT Bootstrap Agent Contract > The gtt tools",
+          "line_start": 345,
+          "line_end": 350
+        },
+        {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Disk and work copies",
-          "line_start": 345,
-          "line_end": 350
+          "line_start": 351,
+          "line_end": 356
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Domain migration",
-          "line_start": 351,
-          "line_end": 356
+          "line_start": 357,
+          "line_end": 362
         },
         {
           "heading": "Working without unnecessary interruption",
           "level": 2,
           "anchor": "working-without-unnecessary-interruption",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Working without unnecessary interruption",
-          "line_start": 357,
-          "line_end": 360
+          "line_start": 363,
+          "line_end": 366
         },
         {
           "heading": "Design assessment",
           "level": 2,
           "anchor": "design-assessment",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Design assessment",
-          "line_start": 361,
-          "line_end": 364
+          "line_start": 367,
+          "line_end": 370
         },
         {
           "heading": "Initial Design Questionnaire",
           "level": 2,
           "anchor": "initial-design-questionnaire",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Initial Design Questionnaire",
-          "line_start": 365,
-          "line_end": 368
+          "line_start": 371,
+          "line_end": 374
         },
         {
           "heading": "Provenance, gaps, sources and working agreements",
           "level": 2,
           "anchor": "provenance-gaps-sources-and-working-agreements",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Provenance, gaps, sources and working agreements",
-          "line_start": 369,
-          "line_end": 372
+          "line_start": 375,
+          "line_end": 378
         },
         {
           "heading": "Two confirmations",
           "level": 2,
           "anchor": "two-confirmations",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Two confirmations",
-          "line_start": 373,
-          "line_end": 376
+          "line_start": 379,
+          "line_end": 382
         },
         {
           "heading": "Source preservation",
           "level": 2,
           "anchor": "source-preservation",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Source preservation",
-          "line_start": 377,
-          "line_end": 380
+          "line_start": 383,
+          "line_end": 386
         },
         {
           "heading": "Completion report",
           "level": 2,
           "anchor": "completion-report",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Completion report",
-          "line_start": 381,
-          "line_end": 384
+          "line_start": 387,
+          "line_end": 390
         }
       ],
       "references": [],
@@ -2139,7 +2147,7 @@
       "title": "GTT — Reference Docs",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "8a901c3e0449015c3edafeb82443c3a22d42981e62cf5da1263307cf7dff5c7f",
+      "sha256": "cd5ab19920ff78b7fae6bc39b8179d102f7842c70a580bbdf7ed35ec4200a9f7",
       "aliases": [],
       "sections": [
         {
@@ -2529,7 +2537,7 @@
       "title": "GTT Guide",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "eec94339e8cb24e9a49b720e3888cbee3fa7b4060d628b14b2327c1dde556478",
+      "sha256": "5992f3879155ed3405716951957e7bee1dd19f542c37b2c42cedccf126c5c27e",
       "aliases": [],
       "sections": [
         {
@@ -2840,7 +2848,7 @@
       "title": "Guía de GTT",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "39bf8b379c8d441582af02b32958b4c044475f205eb17a6a9cb29abc4ec0d189",
+      "sha256": "bcf79708dc434e142887ebdfa37fa367e5806499c3ff882d6d608d74f12d3c93",
       "aliases": [],
       "sections": [
         {
@@ -3435,7 +3443,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "0301b15763a980efe5ebe30300b15596f5c5aa46067486656aebe2774f62aa6e",
+      "sha256": "62cb19aa0222e1c2af3452ae42e5fd30ece13e540814cdc383ec6489b98397ca",
       "aliases": [],
       "sections": [
         {
@@ -3444,7 +3452,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 558
+          "line_end": 584
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3468,135 +3476,151 @@
           "anchor": "session-continuity",
           "path": "Working inside a governed project > Session continuity",
           "line_start": 150,
-          "line_end": 180
+          "line_end": 185
         },
         {
           "heading": "Artifact identity and technical index",
           "level": 2,
           "anchor": "artifact-identity-and-technical-index",
           "path": "Working inside a governed project > Artifact identity and technical index",
-          "line_start": 181,
-          "line_end": 196
+          "line_start": 186,
+          "line_end": 201
         },
         {
           "heading": "Validation",
           "level": 2,
           "anchor": "validation",
           "path": "Working inside a governed project > Validation",
-          "line_start": 197,
-          "line_end": 218
+          "line_start": 202,
+          "line_end": 223
         },
         {
           "heading": "Provenance, gaps, sources and working agreements",
           "level": 2,
           "anchor": "provenance-gaps-sources-and-working-agreements",
           "path": "Working inside a governed project > Provenance, gaps, sources and working agreements",
-          "line_start": 219,
-          "line_end": 250
+          "line_start": 224,
+          "line_end": 255
         },
         {
           "heading": "Inbox",
           "level": 2,
           "anchor": "inbox",
           "path": "Working inside a governed project > Inbox",
-          "line_start": 251,
-          "line_end": 303
+          "line_start": 256,
+          "line_end": 308
         },
         {
           "heading": "Notes",
           "level": 2,
           "anchor": "notes",
           "path": "Working inside a governed project > Notes",
-          "line_start": 304,
-          "line_end": 315
+          "line_start": 309,
+          "line_end": 320
         },
         {
           "heading": "Observation",
           "level": 2,
           "anchor": "observation",
           "path": "Working inside a governed project > Observation",
-          "line_start": 316,
-          "line_end": 366
+          "line_start": 321,
+          "line_end": 371
         },
         {
           "heading": "Backlog in detail",
           "level": 2,
           "anchor": "backlog-in-detail",
           "path": "Working inside a governed project > Backlog in detail",
-          "line_start": 367,
-          "line_end": 399
+          "line_start": 372,
+          "line_end": 404
         },
         {
           "heading": "Delivery planning",
           "level": 2,
           "anchor": "delivery-planning",
           "path": "Working inside a governed project > Delivery planning",
-          "line_start": 400,
-          "line_end": 414
+          "line_start": 405,
+          "line_end": 419
+        },
+        {
+          "heading": "The gtt tools",
+          "level": 2,
+          "anchor": "the-gtt-tools",
+          "path": "Working inside a governed project > The gtt tools",
+          "line_start": 420,
+          "line_end": 434
+        },
+        {
+          "heading": "The proof of a person",
+          "level": 2,
+          "anchor": "the-proof-of-a-person",
+          "path": "Working inside a governed project > The proof of a person",
+          "line_start": 435,
+          "line_end": 438
         },
         {
           "heading": "Simple execution",
           "level": 2,
           "anchor": "simple-execution",
           "path": "Working inside a governed project > Simple execution",
-          "line_start": 415,
-          "line_end": 427
+          "line_start": 439,
+          "line_end": 453
         },
         {
           "heading": "Why a freeze or a promotion is refused, and what keeps it from failing late",
           "level": 2,
           "anchor": "why-a-freeze-or-a-promotion-is-refused-and-what-keeps-it-from-failing-late",
           "path": "Working inside a governed project > Why a freeze or a promotion is refused, and what keeps it from failing late",
-          "line_start": 428,
-          "line_end": 442
+          "line_start": 454,
+          "line_end": 468
         },
         {
           "heading": "Pending events",
           "level": 2,
           "anchor": "pending-events",
           "path": "Working inside a governed project > Pending events",
-          "line_start": 443,
-          "line_end": 457
+          "line_start": 469,
+          "line_end": 483
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "Working inside a governed project > Domain migration",
-          "line_start": 458,
-          "line_end": 489
+          "line_start": 484,
+          "line_end": 515
         },
         {
           "heading": "Consultation thread",
           "level": 2,
           "anchor": "consultation-thread",
           "path": "Working inside a governed project > Consultation thread",
-          "line_start": 490,
-          "line_end": 507
+          "line_start": 516,
+          "line_end": 533
         },
         {
           "heading": "Sonar links",
           "level": 2,
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
-          "line_start": 508,
-          "line_end": 528
+          "line_start": 534,
+          "line_end": 554
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 529,
-          "line_end": 539
+          "line_start": 555,
+          "line_end": 565
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 540,
-          "line_end": 558
+          "line_start": 566,
+          "line_end": 584
         }
       ],
       "references": [],
@@ -4955,7 +4979,7 @@
       "title": "GTT Index",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "09f14aacdc889c7407e2d7543b00b8bf69a55e9b606010fe2d3ad37c32dcf266",
+      "sha256": "877af8498c4c386ef9b32f6fbd73461ce4e34d995e3f3dd40e2d608384ef0381",
       "aliases": [],
       "sections": [
         {
@@ -4964,7 +4988,7 @@
           "anchor": "gtt-index",
           "path": "GTT Index",
           "line_start": 1,
-          "line_end": 295
+          "line_end": 298
         },
         {
           "heading": "Quick links",
@@ -5060,31 +5084,31 @@
           "anchor": "enforcement--costs-zero-context",
           "path": "GTT Index > Enforcement — costs zero context",
           "line_start": 171,
-          "line_end": 255
+          "line_end": 258
         },
         {
           "heading": "Human documentation — never loaded by any agent",
           "level": 2,
           "anchor": "human-documentation--never-loaded-by-any-agent",
           "path": "GTT Index > Human documentation — never loaded by any agent",
-          "line_start": 256,
-          "line_end": 270
+          "line_start": 259,
+          "line_end": 273
         },
         {
           "heading": "The one flow that matters",
           "level": 2,
           "anchor": "the-one-flow-that-matters",
           "path": "GTT Index > The one flow that matters",
-          "line_start": 271,
-          "line_end": 284
+          "line_start": 274,
+          "line_end": 287
         },
         {
           "heading": "What loads on every single session",
           "level": 2,
           "anchor": "what-loads-on-every-single-session",
           "path": "GTT Index > What loads on every single session",
-          "line_start": 285,
-          "line_end": 295
+          "line_start": 288,
+          "line_end": 298
         }
       ],
       "references": [
@@ -5550,7 +5574,7 @@
       "title": "GTT Bootstrap — Usage Guide",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "599ac4cb8d258cd1c6724d6cb99675eb8704a2a0ebf9baa2115e0cc358f42594",
+      "sha256": "dc43626cbe0a0ca147cd3e60228c4d4fbbe5c9e7b7ed6810b656f0afc94ec851",
       "aliases": [],
       "sections": [
         {
@@ -5559,7 +5583,7 @@
           "anchor": "gtt-bootstrap--usage-guide",
           "path": "GTT Bootstrap — Usage Guide",
           "line_start": 1,
-          "line_end": 581
+          "line_end": 588
         },
         {
           "heading": "The normal workflow",
@@ -5671,7 +5695,7 @@
           "anchor": "sonar-see-everything-in-one-page",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page",
           "line_start": 265,
-          "line_end": 327
+          "line_end": 333
         },
         {
           "heading": "Ideas",
@@ -5690,132 +5714,140 @@
           "line_end": 305
         },
         {
+          "heading": "Talking to the agent in Sonar",
+          "level": 3,
+          "anchor": "talking-to-the-agent-in-sonar",
+          "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page > Talking to the agent in Sonar",
+          "line_start": 306,
+          "line_end": 311
+        },
+        {
           "heading": "Thinking the questions through in Claude web",
           "level": 3,
           "anchor": "thinking-the-questions-through-in-claude-web",
           "path": "GTT Bootstrap — Usage Guide > Sonar: see everything in one page > Thinking the questions through in Claude web",
-          "line_start": 306,
-          "line_end": 327
+          "line_start": 312,
+          "line_end": 333
         },
         {
           "heading": "Protected artifacts (GTTGuard)",
           "level": 2,
           "anchor": "protected-artifacts-gttguard",
           "path": "GTT Bootstrap — Usage Guide > Protected artifacts (GTTGuard)",
-          "line_start": 328,
-          "line_end": 367
+          "line_start": 334,
+          "line_end": 373
         },
         {
           "heading": "Request example (            )",
           "level": 2,
           "anchor": "request-example-------------",
           "path": "GTT Bootstrap — Usage Guide > Request example (            )",
-          "line_start": 368,
-          "line_end": 400
+          "line_start": 374,
+          "line_end": 406
         },
         {
           "heading": "Context layers",
           "level": 2,
           "anchor": "context-layers",
           "path": "GTT Bootstrap — Usage Guide > Context layers",
-          "line_start": 401,
-          "line_end": 439
+          "line_start": 407,
+          "line_end": 445
         },
         {
           "heading": "L0 — governed context",
           "level": 3,
           "anchor": "l0--governed-context",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L0 — governed context",
-          "line_start": 403,
-          "line_end": 410
+          "line_start": 409,
+          "line_end": 416
         },
         {
           "heading": "L1 — architecture decisions",
           "level": 3,
           "anchor": "l1--architecture-decisions",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L1 — architecture decisions",
-          "line_start": 411,
-          "line_end": 418
+          "line_start": 417,
+          "line_end": 424
         },
         {
           "heading": "L2 — documentation",
           "level": 3,
           "anchor": "l2--documentation",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L2 — documentation",
-          "line_start": 419,
-          "line_end": 426
+          "line_start": 425,
+          "line_end": 432
         },
         {
           "heading": "L3 — implementation",
           "level": 3,
           "anchor": "l3--implementation",
           "path": "GTT Bootstrap — Usage Guide > Context layers > L3 — implementation",
-          "line_start": 427,
-          "line_end": 439
+          "line_start": 433,
+          "line_end": 445
         },
         {
           "heading": "Freeze and the two-regime model",
           "level": 2,
           "anchor": "freeze-and-the-two-regime-model",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model",
-          "line_start": 440,
-          "line_end": 465
+          "line_start": 446,
+          "line_end": 471
         },
         {
           "heading": "Bootstrap regime",
           "level": 3,
           "anchor": "bootstrap-regime",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model > Bootstrap regime",
-          "line_start": 444,
-          "line_end": 451
+          "line_start": 450,
+          "line_end": 457
         },
         {
           "heading": "Governed regime",
           "level": 3,
           "anchor": "governed-regime",
           "path": "GTT Bootstrap — Usage Guide > Freeze and the two-regime model > Governed regime",
-          "line_start": 452,
-          "line_end": 465
+          "line_start": 458,
+          "line_end": 471
         },
         {
           "heading": "Keeping context useful",
           "level": 2,
           "anchor": "keeping-context-useful",
           "path": "GTT Bootstrap — Usage Guide > Keeping context useful",
-          "line_start": 466,
-          "line_end": 477
+          "line_start": 472,
+          "line_end": 483
         },
         {
           "heading": "Tool-specific adapters",
           "level": 2,
           "anchor": "tool-specific-adapters",
           "path": "GTT Bootstrap — Usage Guide > Tool-specific adapters",
-          "line_start": 478,
-          "line_end": 502
+          "line_start": 484,
+          "line_end": 508
         },
         {
           "heading": "Operational checklist",
           "level": 2,
           "anchor": "operational-checklist",
           "path": "GTT Bootstrap — Usage Guide > Operational checklist",
-          "line_start": 503,
-          "line_end": 530
+          "line_start": 509,
+          "line_end": 536
         },
         {
           "heading": "Guiding principle",
           "level": 2,
           "anchor": "guiding-principle",
           "path": "GTT Bootstrap — Usage Guide > Guiding principle",
-          "line_start": 531,
-          "line_end": 581
+          "line_start": 537,
+          "line_end": 588
         },
         {
           "heading": "Deployment target: bootstrap repository vs. host project",
           "level": 3,
           "anchor": "deployment-target-bootstrap-repository-vs-host-project",
           "path": "GTT Bootstrap — Usage Guide > Guiding principle > Deployment target: bootstrap repository vs. host project",
-          "line_start": 537,
-          "line_end": 581
+          "line_start": 543,
+          "line_end": 588
         }
       ],
       "references": [],
@@ -5837,7 +5869,7 @@
       "title": "GTT Bootstrap — Guía de uso",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "d255b9709bf200f0e23d4aba6dc486c4203db4e30d03d21faf76cbea1943943b",
+      "sha256": "66d770d2f6c2b7e27375ed75cdfb8b7ba98320729182f4342247cacc63f5c635",
       "aliases": [],
       "sections": [
         {
@@ -5846,7 +5878,7 @@
           "anchor": "gtt-bootstrap--guía-de-uso",
           "path": "GTT Bootstrap — Guía de uso",
           "line_start": 1,
-          "line_end": 586
+          "line_end": 593
         },
         {
           "heading": "Flujo normal",
@@ -5958,7 +5990,7 @@
           "anchor": "sonar-todo-en-una-página",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página",
           "line_start": 267,
-          "line_end": 330
+          "line_end": 336
         },
         {
           "heading": "Ideas",
@@ -5977,132 +6009,140 @@
           "line_end": 308
         },
         {
+          "heading": "Hablar con el agente en Sonar",
+          "level": 3,
+          "anchor": "hablar-con-el-agente-en-sonar",
+          "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página > Hablar con el agente en Sonar",
+          "line_start": 309,
+          "line_end": 314
+        },
+        {
           "heading": "Pensar las preguntas en Claude web",
           "level": 3,
           "anchor": "pensar-las-preguntas-en-claude-web",
           "path": "GTT Bootstrap — Guía de uso > Sonar: todo en una página > Pensar las preguntas en Claude web",
-          "line_start": 309,
-          "line_end": 330
+          "line_start": 315,
+          "line_end": 336
         },
         {
           "heading": "Artefactos protegidos (GTTGuard)",
           "level": 2,
           "anchor": "artefactos-protegidos-gttguard",
           "path": "GTT Bootstrap — Guía de uso > Artefactos protegidos (GTTGuard)",
-          "line_start": 331,
-          "line_end": 374
+          "line_start": 337,
+          "line_end": 380
         },
         {
           "heading": "Ejemplo de solicitud (            )",
           "level": 2,
           "anchor": "ejemplo-de-solicitud-------------",
           "path": "GTT Bootstrap — Guía de uso > Ejemplo de solicitud (            )",
-          "line_start": 375,
-          "line_end": 405
+          "line_start": 381,
+          "line_end": 411
         },
         {
           "heading": "Capas de contexto",
           "level": 2,
           "anchor": "capas-de-contexto",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto",
-          "line_start": 406,
-          "line_end": 444
+          "line_start": 412,
+          "line_end": 450
         },
         {
           "heading": "L0 — contexto gobernado",
           "level": 3,
           "anchor": "l0--contexto-gobernado",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L0 — contexto gobernado",
-          "line_start": 408,
-          "line_end": 415
+          "line_start": 414,
+          "line_end": 421
         },
         {
           "heading": "L1 — decisiones arquitectónicas",
           "level": 3,
           "anchor": "l1--decisiones-arquitectónicas",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L1 — decisiones arquitectónicas",
-          "line_start": 416,
-          "line_end": 423
+          "line_start": 422,
+          "line_end": 429
         },
         {
           "heading": "L2 — documentación",
           "level": 3,
           "anchor": "l2--documentación",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L2 — documentación",
-          "line_start": 424,
-          "line_end": 431
+          "line_start": 430,
+          "line_end": 437
         },
         {
           "heading": "L3 — implementación",
           "level": 3,
           "anchor": "l3--implementación",
           "path": "GTT Bootstrap — Guía de uso > Capas de contexto > L3 — implementación",
-          "line_start": 432,
-          "line_end": 444
+          "line_start": 438,
+          "line_end": 450
         },
         {
           "heading": "Freeze y modelo de dos regímenes",
           "level": 2,
           "anchor": "freeze-y-modelo-de-dos-regímenes",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes",
-          "line_start": 445,
-          "line_end": 470
+          "line_start": 451,
+          "line_end": 476
         },
         {
           "heading": "Régimen de bootstrap",
           "level": 3,
           "anchor": "régimen-de-bootstrap",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes > Régimen de bootstrap",
-          "line_start": 449,
-          "line_end": 456
+          "line_start": 455,
+          "line_end": 462
         },
         {
           "heading": "Régimen gobernado",
           "level": 3,
           "anchor": "régimen-gobernado",
           "path": "GTT Bootstrap — Guía de uso > Freeze y modelo de dos regímenes > Régimen gobernado",
-          "line_start": 457,
-          "line_end": 470
+          "line_start": 463,
+          "line_end": 476
         },
         {
           "heading": "Mantener útil el contexto",
           "level": 2,
           "anchor": "mantener-útil-el-contexto",
           "path": "GTT Bootstrap — Guía de uso > Mantener útil el contexto",
-          "line_start": 471,
-          "line_end": 482
+          "line_start": 477,
+          "line_end": 488
         },
         {
           "heading": "Adaptadores por herramienta",
           "level": 2,
           "anchor": "adaptadores-por-herramienta",
           "path": "GTT Bootstrap — Guía de uso > Adaptadores por herramienta",
-          "line_start": 483,
-          "line_end": 507
+          "line_start": 489,
+          "line_end": 513
         },
         {
           "heading": "Checklist operativo",
           "level": 2,
           "anchor": "checklist-operativo",
           "path": "GTT Bootstrap — Guía de uso > Checklist operativo",
-          "line_start": 508,
-          "line_end": 535
+          "line_start": 514,
+          "line_end": 541
         },
         {
           "heading": "Principio rector",
           "level": 2,
           "anchor": "principio-rector",
           "path": "GTT Bootstrap — Guía de uso > Principio rector",
-          "line_start": 536,
-          "line_end": 586
+          "line_start": 542,
+          "line_end": 593
         },
         {
           "heading": "Destino del despliegue: repositorio Bootstrap vs. proyecto anfitrión",
           "level": 3,
           "anchor": "destino-del-despliegue-repositorio-bootstrap-vs-proyecto-anfitrión",
           "path": "GTT Bootstrap — Guía de uso > Principio rector > Destino del despliegue: repositorio Bootstrap vs. proyecto anfitrión",
-          "line_start": 542,
-          "line_end": 586
+          "line_start": 548,
+          "line_end": 593
         }
       ],
       "references": [],
@@ -7464,7 +7504,7 @@
       "title": "Draft an ADR and its promotion package",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "68d095126b5673f49bd85f33771e8ee64550793c482a673b8fa06bb18aca7fc2",
+      "sha256": "0389ecb349586d0a9daf775329f73cedd5e83cebffb6e76a8366c6513458aef5",
       "aliases": [],
       "sections": [
         {
@@ -7962,7 +8002,7 @@
       "title": "GTT change proposal",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "b4966f6685523ebcfdc8976c0a8f01cebfecb5ed3d54d182777595935bfc7984",
+      "sha256": "a7c4b9d8ead67a3dc4e07013436c0db2269fd6da3ec5e1d765e8ea3d214a520a",
       "aliases": [],
       "sections": [
         {
@@ -7971,7 +8011,7 @@
           "anchor": "gtt-change-proposal",
           "path": "GTT change proposal",
           "line_start": 8,
-          "line_end": 369
+          "line_end": 372
         },
         {
           "heading": "Triage (the first thing to do with an inbox entry)",
@@ -8059,47 +8099,47 @@
           "anchor": "4-epic-change",
           "path": "GTT change proposal > 4. Epic change",
           "line_start": 189,
-          "line_end": 234
+          "line_end": 237
         },
         {
           "heading": "5. Protected artifact change (GTTGuard)",
           "level": 2,
           "anchor": "5-protected-artifact-change-gttguard",
           "path": "GTT change proposal > 5. Protected artifact change (GTTGuard)",
-          "line_start": 235,
-          "line_end": 270
+          "line_start": 238,
+          "line_end": 273
         },
         {
           "heading": "6. Development method change",
           "level": 2,
           "anchor": "6-development-method-change",
           "path": "GTT change proposal > 6. Development method change",
-          "line_start": 271,
-          "line_end": 312
+          "line_start": 274,
+          "line_end": 315
         },
         {
           "heading": "7. Autonomy Profile change (frozen project)",
           "level": 2,
           "anchor": "7-autonomy-profile-change-frozen-project",
           "path": "GTT change proposal > 7. Autonomy Profile change (frozen project)",
-          "line_start": 313,
-          "line_end": 342
+          "line_start": 316,
+          "line_end": 345
         },
         {
           "heading": "Quality bar",
           "level": 2,
           "anchor": "quality-bar",
           "path": "GTT change proposal > Quality bar",
-          "line_start": 343,
-          "line_end": 353
+          "line_start": 346,
+          "line_end": 356
         },
         {
           "heading": "After writing",
           "level": 2,
           "anchor": "after-writing",
           "path": "GTT change proposal > After writing",
-          "line_start": 354,
-          "line_end": 369
+          "line_start": 357,
+          "line_end": 372
         }
       ],
       "references": [],
@@ -9318,6 +9358,9 @@
     "guía de gtt": [
       "DOC-GUIDE-ES#guía-de-gtt"
     ],
+    "hablar con el agente en sonar": [
+      "GTT-USAGE-ES#hablar-con-el-agente-en-sonar"
+    ],
     "hard profile": [
       "DOC-METHOD-PLANS#hard-profile",
       "DOC-METHOD-PLANS-ES#hard-profile"
@@ -9968,6 +10011,9 @@
     "switching ade later": [
       "DOC-GUIDE#switching-ade-later"
     ],
+    "talking to the agent in sonar": [
+      "GTT-USAGE#talking-to-the-agent-in-sonar"
+    ],
     "team profile": [
       "DOC-METHOD-PLANS#team-profile",
       "DOC-METHOD-PLANS-ES#team-profile"
@@ -10014,6 +10060,10 @@
     "the governed domain (            )": [
       "DOC-DOCS#the-governed-domain-------------"
     ],
+    "the gtt tools": [
+      "AGENTS#the-gtt-tools",
+      "DOC-OPERATIONS#the-gtt-tools"
+    ],
     "the inbox": [
       "AGENTS#the-inbox"
     ],
@@ -10035,6 +10085,9 @@
     ],
     "the problem": [
       "DOC-GUIDE#the-problem"
+    ],
+    "the proof of a person": [
+      "DOC-OPERATIONS#the-proof-of-a-person"
     ],
     "the questions": [
       "DOC-DELIVERY#the-questions"

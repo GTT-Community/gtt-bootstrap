@@ -35,8 +35,8 @@
         "es": "Aplicar el conjunto de promoción {set}: {reason}"
       },
       "changes": {
-        "en": "{files} (shows the diff and asks for `apply`; keeps the originals)",
-        "es": "{files} (muestra el diff y pide `apply`; conserva los originales)"
+        "en": "{files} (shows the diff and asks [y/N]; keeps the originals)",
+        "es": "{files} (muestra el diff y pregunta [s/N]; conserva los originales)"
       },
       "blocks": {
         "en": "the governed change it carries",
@@ -52,15 +52,16 @@
       "args": [
         "epic"
       ],
-      "command": "bash .gtt/scripts/gtt-approve.sh {epic}",
+      "command": "gtt approve {epic}",
+      "script": "bash .gtt/scripts/gtt-approve.sh {epic}",
       "check": "epic",
       "what": {
         "en": "Approve {epic}{title}",
         "es": "Aprobar {epic}{title}"
       },
       "changes": {
-        "en": "the Epic and its design become approved intent",
-        "es": "la Épica y su diseño pasan a ser intención aprobada"
+        "en": "the Epic and its design become approved intent (asks [y/N])",
+        "es": "la Épica y su diseño pasan a ser intención aprobada (pregunta [s/N])"
       },
       "blocks": {
         "en": "the Stories of {epic}",

@@ -303,6 +303,12 @@ A note is **not** design, backlog or a decision: it is not triaged or announced 
 ask. That last part is an instruction to the agent, not a lock. Notes live in the repository: whoever sees it, sees them. The read-only page shows them; writing needs
 the editable one (`gtt sonar`).
 
+### Talking to the agent in Sonar
+
+When your project's Bootstrap and your `gtt` offer it, the page has a prompt at the bottom of every view. You write to the agent of your own ADE (Claude Code for now) and see what it says and does as it happens: the tools it uses, the files it touches, and, when it names a question, a Story or an Epic, a live card with its real state, where you answer. If it needs a permission, it asks in the page. "Stop" ends the turn; the conversations are listed and resumable; a line tells you what you did since your last message, with a button to tell the agent now. It is the same agent as in your terminal, with your account and your plan: it loads your `CLAUDE.md`, your settings and the hooks of GTT, and it is not started if those hooks would not run. It never gets your page's cookie, your key or your passphrase. Two agents in one repository step on each other: Sonar says when it sees another one working. The terminal and the prompt of your ADE stay as they are.
+
+**Ratifying in the page.** Approving an Epic, promoting a set, running a plan and adopting an ADR are yours, and in the page they are done only after you have seen what they apply: the button opens the whole dry run (the same text as in the terminal); you type the reference (`EPIC-004`, `RUN-007`...) and, where you ran `gtt-human.sh setup`, your passphrase. What you confirm carries the fingerprint of the text you saw: if what the act would do changed meanwhile, nothing is applied and the page asks you to look again. A click is never enough, and the agent has no door to any of this. Freezing and undoing stay in the terminal.
+
 ### Thinking the questions through in Claude web
 
 A business question needs more thinking than a coding agent should spend its context on. Sonar's **top bar** (on every view) is the door to **one conversation
@@ -570,6 +576,7 @@ When an agent deploys GTT into a host project, it MUST reorganize the installed 
 │   ├── proposals/                #   governed drafts awaiting a human decision
 │   ├── backlog.md
 │   ├── session.md                #   derived operational state (never authority)
+│   ├── state.md                  #   derived one-page state; versioned, read it first
 │   └── .frozen                   #   freeze marker, written by gtt-freeze.sh
 │
 └── .claude/ | .kiro/ | .github/instructions/ # ADE OVERLAYS - one per participating ADE; exactly one ADE is Primary

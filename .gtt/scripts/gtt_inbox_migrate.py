@@ -26,6 +26,8 @@ import re
 import subprocess
 import sys
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -180,6 +182,7 @@ def run(args, c):
     if not apply:
         print("(dry run - nothing written; re-run with --apply)")
         return 0
+    gtt_human.require("inbox.migrate")
 
     moved, removed = [], []                  # what the migration takes from the identity registry's view: told to it at the end
     # -------------------------------------------------- apply: the desk first, so the proposals can cite its idea

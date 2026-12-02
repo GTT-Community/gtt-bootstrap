@@ -342,6 +342,12 @@ When you tell the human about an Epic, a Story, a proposal, an idea, a review, a
 
 In `.gtt/docs/agents/operations.md` → *Sonar links*.
 
+## The gtt tools
+
+When the `gtt` MCP server is connected (tools named `gtt_...`), use it for your own work instead of editing GTT's files or running its scripts by hand: `gtt_queue` says what waits for you; `gtt_story_set` and `gtt_story_add` write your Stories; `gtt_ask`, `gtt_decision` and `gtt_applied` open a question, tell a decision and mark an answer applied; `gtt_triage` and `gtt_propose` work the inbox; `gtt_run_plan` prepares a run for the person. They validate what you send, refuse what the rules refuse and say why, and each one is in the journal with its door. None of them acts for the person, and none reaches an Epic: those stay theirs.
+
+In `.gtt/docs/agents/operations.md` → *The gtt tools*.
+
 ## Disk and work copies
 
 Before creating a work copy (a Git worktree) or launching agents in parallel, run `bash .gtt/scripts/gtt-disk.sh check`; when an agent or a Story ends, remove its merged, clean copy with `gtt-disk.sh prune <path> --apply`. By default at most 3 work copies, 15 GB and 10 GB free. It never blocks ordinary work, and only the human changes the limits (`gtt-disk.sh set`).

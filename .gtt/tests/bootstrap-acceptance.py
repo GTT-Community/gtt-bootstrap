@@ -2508,24 +2508,24 @@ def continuity(project, tmp):
         return proc.returncode, proc.stdout, proc.stderr
 
     rc, out, err = promote("no\n", "demo")
-    check(rc == 1 and "nothing was written" in err and open(os.path.join(m, "LICENSE"), encoding="utf-8").read() == original, "without `apply` nothing is written", out + err)
+    check(rc == 1 and "nothing was written" in err and open(os.path.join(m, "LICENSE"), encoding="utf-8").read() == original, "without a yes nothing is written", out + err)
     rc, out, err = promote("d\nno\n", "demo")
     check("+An added line." in out and "a demo change" in out, "it shows the reason and, on `d`, the full diff", out[-300:])
     write(os.path.join(m, "LICENSE"), original + "\nSomeone else edited this.\n")
-    rc, out, err = promote("apply\n", "demo")
+    rc, out, err = promote("y\n", "demo")
     check(rc == 1 and "Restage" in err and "Someone else" in open(os.path.join(m, "LICENSE"), encoding="utf-8").read() and not os.path.exists(os.path.join(m, "notes", "new.md")),
           "if a destination changed since the set was prepared it refuses, and writes nothing at all", out + err)
     write(os.path.join(m, "LICENSE"), original)
-    rc, out, err = promote("apply\n", "demo")
+    rc, out, err = promote("y\n", "demo")
     check(rc == 0 and "An added line." in open(os.path.join(m, "LICENSE"), encoding="utf-8").read() and os.path.isfile(os.path.join(m, "notes", "new.md"))
           and not os.path.exists(os.path.join(m, "gtt-domain/proposals/staged")) and "Undo: bash .gtt/scripts/gtt-promote.sh --undo demo" in out and "Validation:" in out,
-          "with `apply` it applies every file, removes the set, prints its undo and validates", out[-400:] + err)
+          "with a yes it applies every file, removes the set, prints its undo and validates", out[-400:] + err)
     after = git_fingerprint(m)
     check(after[:2] == before[:2] and after[3] == before[3] and after[2] == before[2], "it never stages, commits, branches or stashes")
     rc, out, err = promote("", "--undo", "demo")
     check(rc == 0 and open(os.path.join(m, "LICENSE"), encoding="utf-8").read() == original and not os.path.exists(os.path.join(m, "notes", "new.md")),
           "the undo puts back what was replaced and removes what was created", out + err)
-    check(promote("apply\n", "nothing-here")[0] == 2, "a set that does not exist is refused")
+    check(promote("y\n", "nothing-here")[0] == 2, "a set that does not exist is refused")
 
     print("[output contract] concise by default, in every command")
     q = fresh(project, tmp, "limits")
@@ -2807,14 +2807,14 @@ def design_sources(project, tmp):
     rc, out, err = approve("no\n", "EPIC-001")
     check(rc == 1 and "2 rules, 1 flows, 1 interfaces, 2 examples" in out and "source sections covered: 2/2" in out and "Shops can create and cancel orders." in out
           and "**Status:** Draft" in open(orders, encoding="utf-8").read(),
-          "approval shows the goal, the scope and what the design holds, and writes nothing without `approve`", out + err)
-    rc, out, err = approve("approve\n", "EPIC-001", "--by", "Ana")
+          "approval shows the goal, the scope and what the design holds, and writes nothing without a yes", out + err)
+    rc, out, err = approve("y\n", "EPIC-001", "--by", "Ana")
     backlog_text, design_text = open(backlog_file, encoding="utf-8").read(), open(orders, encoding="utf-8").read()
     block = backlog_text[backlog_text.index("### EPIC-001"):backlog_text.index("### EPIC-002")]
     check(rc == 0 and re.search(r"\*\*Approved:\*\* Ana — \d{4}-\d{2}-\d{2}", block) and "**Status:** Planned" in block
           and "**Design:** gtt-domain/context/design/EPIC-001.md" in block and re.search(r"\*\*Status:\*\* Approved — Ana — \d{4}", design_text)
           and "### EPIC-002" in backlog_text and "**Status:** Proposed" in backlog_text[backlog_text.index("### EPIC-002"):],
-          "`approve` writes the two lines - on the Epic and on its design - with who and when, and touches no other Epic", out + err + block)
+          "a yes writes the two lines - on the Epic and on its design - with who and when, and touches no other Epic", out + err + block)
     check(bash(d, ".gtt/scripts/gtt-check-backlog.sh")[0] == 0 and bash(d, ".gtt/scripts/gtt-check-design.sh")[0] == 0, "the approved Epic and its design pass their gates")
 
     print("[backlog] a Story cites the design; it never cites a source and never decides")
@@ -2902,7 +2902,7 @@ def design_sources(project, tmp):
     bash(f, ".gtt/scripts/gtt-stage.sh", "orders-on-hold", "--reason", "orders on hold can be cancelled", "--origin", accepted_prop(f, "spec", "orders"), "draft-design.md=gtt-domain/context/design/EPIC-001.md")
 
     def promote(name):
-        proc = subprocess.run(["bash", ".gtt/scripts/gtt-promote.sh", name], cwd=f, input="apply\n", capture_output=True, text=True, encoding="utf-8", errors="replace")
+        proc = subprocess.run(["bash", ".gtt/scripts/gtt-promote.sh", name], cwd=f, input="y\n", capture_output=True, text=True, encoding="utf-8", errors="replace")
         return proc.returncode, proc.stdout, proc.stderr
 
     rc, out, err = promote("orders-on-hold")

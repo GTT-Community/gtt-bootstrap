@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -89,14 +90,16 @@ def approve_rule(project, tmp):
     before = tree_hash(p)
     rc, o, e = run_in(p, "no\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
     check(rc == 1 and tree_hash(p) == before, "A5 an unconfirmed approval changes nothing", o + e)
-    rc, o, e = run_in(p, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001", "--by", "Ana")
+    rc, o, e = run_in(p, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
+    check(rc == 1 and tree_hash(p) == before and "[y/N]" in o, "G-04 an approval is a yes or no: the old word alone is not a yes", o + e)
+    rc, o, e = run_in(p, "y\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001", "--by", "Ana")
     check(rc == 0, "the approval of a complete Epic in a frozen project is done (0), also when the freeze answers 2", o + e)
     after = tree_hash(p)
-    rc, o, e = run_in(p, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001", "--by", "Ana")
+    rc, o, e = run_in(p, "y\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001", "--by", "Ana")
     check(rc == 0 and "already approved" in o and tree_hash(p) == after, "A3 EPIC-094: approving twice says 'already approved', exits 0, changes nothing", o + e)
-    rc, o, e = run_in(p, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-002")
+    rc, o, e = run_in(p, "y\n", ".gtt/scripts/gtt-approve.sh", "EPIC-002")
     check(rc == 1 and tree_hash(p) == after, "another Epic incomplete: refused, nothing changed", o + e)
-    check("approve`" not in o.split("missing")[-1] or "Type `approve`" not in o, "A1 an incomplete Epic is refused BEFORE the confirmation is asked", o)
+    check("[y/N]" not in o, "A1 an incomplete Epic is refused BEFORE the confirmation is asked", o)
 
     # header in another form: the design cannot be marked -> refused before asking, nothing written
     def odd_header(q):
@@ -104,16 +107,16 @@ def approve_rule(project, tmp):
         write(f, open(f, encoding="utf-8").read().replace("**Epic:** gtt-domain/backlog.md → EPIC-001 · **Status:** Draft", "Epic EPIC-001 — status: Draft"))
     q, rc, out = design_project(project, tmp, "ap-odd", mutate=odd_header)
     before = tree_hash(q)
-    rc, o, e = run_in(q, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
-    check(rc == 1 and tree_hash(q) == before and "Type `approve`" not in o, "A1/A5/A6 a header in another form is refused before asking; nothing written, nothing silent", o + e)
+    rc, o, e = run_in(q, "y\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
+    check(rc == 1 and tree_hash(q) == before and "[y/N]" not in o, "A1/A5/A6 a header in another form is refused before asking; nothing written, nothing silent", o + e)
 
     # an observation BLOCKING in another zone, and a stale governed file
     r, rc, out = design_project(project, tmp, "ap-gov")
     write(os.path.join(r, "gtt-domain", "context", "glossary.md"), open(os.path.join(r, "gtt-domain", "context", "glossary.md"), encoding="utf-8").read() + "\nchanged outside the flow\n")
     before = tree_hash(r)
-    rc, o, e = run_in(r, "approve\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
+    rc, o, e = run_in(r, "y\n", ".gtt/scripts/gtt-approve.sh", "EPIC-001")
     check(tree_hash(r) == before or rc == 0, "A5 whatever the outcome, a refusal leaves no file changed", o + e)
-    check(rc == 1 and "Type `approve`" not in o or rc == 0, "A1 a refusal caused by the governed state comes before the question", o + e)
+    check(rc == 1 and "[y/N]" not in o or rc == 0, "A1 a refusal caused by the governed state comes before the question", o + e)
 
 
 def promote_and_undo(project, tmp):
@@ -255,6 +258,18 @@ def refusals_change_nothing(project, tmp):
         check(rc != 0 and tree_hash(p) == before, f"A5 {label}: an unknown target is refused and nothing changes", (o + e)[-200:])
 
 
+def one_confirmation(project, tmp):
+    print("[G-04] what a handoff announces is what the command it gives asks")
+    contract = json.load(open(os.path.join(project, ".gtt", "contract", "handoff.json"), encoding="utf-8"))["acts"]
+    for act in ("promote", "approve"):
+        check(contract[act]["command"].startswith("gtt ") and contract[act]["script"].startswith("bash .gtt/scripts/")
+              and "[y/N]" in contract[act]["changes"]["en"] and "[s/N]" in contract[act]["changes"]["es"],
+              f"G-04 {act}: handed over as `gtt` (its script without the CLI) and announced as a yes or no", str(contract[act]))
+    for script in ("gtt_flow.py", "gtt_design.py", "gtt-adapter-promote.sh"):
+        text = open(os.path.join(project, ".gtt", "scripts", script), encoding="utf-8").read()
+        check(not re.search(r"Type [`']\w+[`']", text), f"G-04 {script} asks no word to be typed")
+
+
 def done_and_attached(project, tmp):
     print("[done] an act already done is not asked again; only a declared act takes the terminal")
     p = acc.fresh(project, tmp, "done")
@@ -262,11 +277,11 @@ def done_and_attached(project, tmp):
     write(os.path.join(p, "staged-note.md"), f"# Note\n\n{ref}\n\nText.\n")
     rc, o, e = bash(p, ".gtt/scripts/gtt-stage.sh", "note", "--reason", "r", "--topic", "A note", "--plain", "A note the test prepares so that it can be applied with one command.", "staged-note.md=docs/note.md")
     check(rc == 0, "(a set is staged)", o + e)
-    rc, o, e = run_in(p, "apply\n", ".gtt/scripts/gtt-promote.sh", "note")
+    rc, o, e = run_in(p, "s\n", ".gtt/scripts/gtt-promote.sh", "note")
     check(rc == 0 and os.path.isfile(os.path.join(p, "docs", "note.md")), "(and applied by the person)", o + e)
     before = tree_hash(p)
     rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", "note")
-    check(rc == 0 and "was already applied" in o and o.rstrip().endswith("(already done; nothing to write)") and "Type `apply`" not in o and tree_hash(p) == before,
+    check(rc == 0 and "was already applied" in o and o.rstrip().endswith("(already done; nothing to write)") and "[y/N" not in o and tree_hash(p) == before,
           "G-10 promoting an applied set again asks nothing, writes nothing and ends well", o + e)
     for name in ("never", "../note", "..", "note/../note", ""):
         rc, o, e = run_in(p, "", ".gtt/scripts/gtt-promote.sh", name) if name else (1, "", "")
@@ -302,7 +317,7 @@ def main():
     project = os.path.abspath(args.project)
     tmp = tempfile.mkdtemp(prefix="gtt-human-acts-")
     try:
-        for scenario in (declared_acts, freeze_rule, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, refusals_change_nothing):
+        for scenario in (declared_acts, freeze_rule, one_confirmation, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, refusals_change_nothing):
             scenario(project, tmp)
     finally:
         if args.keep:

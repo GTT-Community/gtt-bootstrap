@@ -165,6 +165,11 @@ changed, what it touches, what the human must decide and what comes next, comput
 repository. `gtt-domain/session.md` opens with that same block. At the end of a turn
 `bash .gtt/scripts/gtt-checkpoint.sh` refreshes it; a checkpoint is never a commit.
 
+The same script writes `gtt-domain/state.md`, the one-page state (Epics, what is in progress, what is next, what closed last, the
+decisions), derived from the backlog, the ADRs and the delivery log: no model, no tokens, no clock. Unlike `session.md` it is
+versioned with the work, so whoever reads the repository without access to this machine (a person, a chat) starts from it. Never
+hand-edit it and never write it from memory; to see it current, run the script. Committing it is the human's, as any commit.
+
 `gtt-domain/session.md` also reports the ADE integration state (Primary ADE,
 participating ADEs, integration health, read from `.gtt/ade.json` through
 `.gtt/scripts/gtt-ade.sh state`). It is portable across ADEs and records no "last
@@ -412,9 +417,30 @@ GTT plans and watches delivery time; it does not launch agents. In `.gtt/docs/de
 - Size is the human's judgement: report it (`gtt-delivery.sh size`), never decide that a project is too big or too small. On `DLV-GROWTH` or `DLV-OVER-TARGET` say it in one line with the numbers and point to `gtt delivery review` (keep, set a cap, one pass, slim down). Cutting or merging an Epic is a proposal (`gtt-propose-change`, form 4), never done on your own.
 - Run `.gtt/scripts/gtt-delivery.sh` for the plan, the forecast and the report; never estimate by judgment what it computes. `gtt-domain/delivery-log.jsonl` is written only by `gtt-delivery.sh log`.
 
+## The gtt tools
+
+`gtt mcp` is the agent's door to GTT (`claude mcp add gtt -- gtt mcp`, or the MCP configuration of your ADE). Its tools read (`gtt_projects`, `gtt_findings`, `gtt_ready`, `gtt_needs_you`, `gtt_epic`, `gtt_activity`, `gtt_code`, `gtt_queue`) and write your own work, each through an operation the Bootstrap declares for the agent's door (`doors: ["mcp"]` in `.gtt/contract/operations.json`):
+
+| Tool | Does | Instead of |
+|---|---|---|
+| `gtt_story_set` | writes fields of a Story (Status, Estimate, Implements, Done when, Blocked by, Closed); refuses an Epic and a block that changed since you read it | editing `backlog.md` |
+| `gtt_story_add` | adds a Story to an Epic with the next free id | editing `backlog.md` |
+| `gtt_ask`, `gtt_decision` | open a question for the person; tell a decision | `gtt-pending.sh ask` and `decide` |
+| `gtt_applied` | marks an answer of the person as applied, saying where | `gtt-pending.sh done` |
+| `gtt_triage`, `gtt_propose` | add your triage line; register a proposal you drafted | `gtt-inbox.sh triage` and `propose` |
+| `gtt_run_plan` | writes, checks and generates a RUN; the answer carries the one command to hand over | `gtt-run.sh new` and a hand-edited plan |
+
+Prefer them whenever they are connected: the Bootstrap validates what you send with the same rules as the scripts, and each act leaves one line in the activity journal with the door (`mcp`) and your ADE, never its content. Without the server, the scripts and the files are still the way, as ever. No tool answers for the person, records their answer, approves, promotes, runs, undoes or freezes: the catalog offers no such operation to this door, and `gtt-conformance.sh mcp` fails if one appears.
+
+## The proof of a person
+
+A working copy may ask for it (the person runs `bash .gtt/scripts/gtt-human.sh setup`; `status` says whether it does). From then on every act of the person is refused with `requires a person` unless it carries their proof: their passphrase, or a proof that `gtt` or Sonar signs for that one act. You have neither and look for neither: never read, set or run any part of it. When an act answers that, hand it to the person as you hand over any act of theirs, and continue with the work. Without it, the rules are the same as ever: the acts are theirs.
+
 ## Simple execution
 
 When the human has to execute something, give them one line saying what it does and one command, never a sequence to assemble.
+
+- **Rehearse before handing over.** `bash .gtt/scripts/gtt-preflight.sh [<set>] [--approve EPIC-n ...]` applies the set and the approvals, in that order, in a throwaway copy and prints what the person's act would be refused for. It writes nothing and approves nothing. `gtt-stage.sh` runs it for a governed set; run it yourself with `--approve` whenever an approval goes with it, or alone. What it says would be refused, you fix before the person sees the command.
 
 - **Threshold.** A governed act (promote, freeze, approve) keeps its own command: `gtt promote <set>`. Anything that changes state, or takes two or more commands, is a run plan. A single read-only command may be given inline.
 - **The plan.** `bash .gtt/scripts/gtt-run.sh new <slug> --apply` creates `gtt-domain/run/RUN-NNN-<slug>.md`. Fill in *What it does*, *Why*, *Changes* (`none | environment | data | code`) and the `gtt-run` block (`check:`, `step: <title> | <command>`, `next:`). You write the plan, never the script.

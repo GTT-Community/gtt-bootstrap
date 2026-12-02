@@ -34,6 +34,8 @@ import sys
 import tempfile
 import time
 
+import gtt_human
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
@@ -620,6 +622,61 @@ def resolve(ref, c):
     return number
 
 
+def cmd_plan(args):
+    """`plan --spec '{...}'`: a RUN written and generated in one step, from fields (what, why, changes, checks, steps, next), for an agent that
+    hands the person one command. The same plan `new` and a hand edit make, checked by the same rules (RUN-06 and the review)."""
+    c = contract()
+    try:
+        spec = json.loads(args.spec)
+    except (TypeError, ValueError):
+        spec = None
+    if not isinstance(spec, dict):
+        print("gtt-run: --spec is a JSON object: slug, what, why, changes, steps, and optionally checks and next.", file=sys.stderr)
+        return 1
+    slug = str(spec.get("slug") or "")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug):
+        print(f"gtt-run: `{slug}` is not a slug (lowercase letters, digits, dashes).", file=sys.stderr)
+        return 1
+    one = lambda value: " ".join(str(value or "").split())
+    steps = []
+    for item in spec.get("steps") or []:
+        title, command = (one(item.get("title")), one(item.get("command"))) if isinstance(item, dict) else ("", "")
+        if not title or not command or " | " in title:
+            print("gtt-run: each step is {\"title\": ..., \"command\": ...}, with a title that has no ` | `.", file=sys.stderr)
+            return 1
+        steps.append((title, command))
+    checks = [one(x) for x in spec.get("checks") or [] if one(x)]
+    number = max(taken(c), default=0) + 1
+    path = f"{folder(c)}/{rid(number)}-{slug}.md"
+    text = (f"# {rid(number)} — {slug.replace('-', ' ').capitalize()}\n\n"
+            f"{canonical_line(c)}\n\n"
+            f"- **What it does:** {one(spec.get('what'))}\n"
+            f"- **Why:** {one(spec.get('why'))}\n"
+            f"- **Changes:** {one(spec.get('changes'))}\n\n"
+            "```gtt-run\n" + "".join(f"check: {x}\n" for x in checks) + "".join(f"step: {t} | {x}\n" for t, x in steps)
+            + (f"next: {one(spec.get('next'))}\n" if one(spec.get("next")) else "") + "```\n")
+    plan = parse_plan(text, c)
+    problems = plan_problems(plan, c)
+    if problems:
+        print("gtt-run: the plan is not valid (RUN-06):", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    if not args.apply:
+        emit({"schema": 1, "id": rid(number), "path": path, "applied": False, "dry_run": True})
+        return 0
+    os.makedirs(folder(c), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    register_artifacts()
+    import types
+    code = cmd_generate(types.SimpleNamespace(run=str(number), apply=True, json=True))
+    if args.via:
+        import gtt_agent
+        gtt_agent.log("run.plan", rid(number), args.via, args.ade)
+    return code
+
+
 def cmd_generate(args):
     c = contract()
     number = resolve(args.run, c)
@@ -728,6 +785,13 @@ def archive(number, c):
 
 
 def cmd_execute(args):
+    import copy
+    if getattr(args, "dry_sha", None):
+        import gtt_act
+        saw = copy.copy(args)
+        saw.confirmed, saw.dry, saw.dry_sha = False, True, None
+        if not gtt_act.seen(args.dry_sha, lambda: cmd_execute(saw)):
+            return 3
     c = contract()
     if not args.confirmed_by_human:
         print("gtt-run: executing a run is the human's act. It needs --confirmed-by-human; an agent never runs it: "
@@ -753,6 +817,9 @@ def cmd_execute(args):
     print(f"Changes: {plan['changes']}")
     for f in entry["findings"]:
         print(f"  {f[1].upper()} {f[0]}: {f[3]}")
+    if getattr(args, "dry", False):
+        print("(dry run - nothing was run)")
+        return 0
     if plan["changes"] != "none" and not args.confirmed:
         if not sys.stdin.isatty():
             print(f"gtt-run: {entry['id']} changes {plan['changes']}; it needs an interactive confirmation and there is no terminal. "
@@ -761,6 +828,7 @@ def cmd_execute(args):
         if input("Run it now? [y/N] ").strip().lower() not in ("y", "yes", "s", "si", "sí"):
             print("gtt-run: cancelled; nothing was run.")
             return 1
+    gtt_human.require("run.execute", bind={"run": args.run})
     started = time.time()
     sys.stdout.flush()                 # what was said stays above what the script says
     code = subprocess.call([bash_executable(), script_of(path)])
@@ -793,13 +861,17 @@ def main(argv):
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("new"); p.add_argument("slug"); p.add_argument("--apply", action="store_true"); p.add_argument("--json", action="store_true")
     p.add_argument("--origin"); p.add_argument("--set"); p.add_argument("--epic")
+    p = sub.add_parser("plan"); p.add_argument("--spec", required=True); p.add_argument("--apply", action="store_true")
+    p.add_argument("--via"); p.add_argument("--ade")
     p = sub.add_parser("generate"); p.add_argument("run"); p.add_argument("--apply", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("check"); p.add_argument("run", nargs="?"); p.add_argument("--all", action="store_true"); p.add_argument("--rehearse", action="store_true"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("list"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("execute"); p.add_argument("run"); p.add_argument("--confirmed-by-human", action="store_true")
+    p.add_argument("--dry", action="store_true", help="show the plan and what would run, and run nothing"); p.add_argument("--dry-sha", help="the sha256 of the dry run the person was shown")
+    p.add_argument("--via", help="the door the act came by (the page); the catalog declares it")
     p.add_argument("--confirmed", action="store_true")
     args = parser.parse_args(argv)
-    return {"new": cmd_new, "generate": cmd_generate, "check": cmd_check, "list": cmd_list, "execute": cmd_execute}[args.cmd](args)
+    return {"new": cmd_new, "plan": cmd_plan, "generate": cmd_generate, "check": cmd_check, "list": cmd_list, "execute": cmd_execute}[args.cmd](args)
 
 
 if __name__ == "__main__":

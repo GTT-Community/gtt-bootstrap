@@ -17,6 +17,9 @@
 # Exit 0 = frozen (first freeze or a new baseline), 1 = validation failed,
 #      2 = already frozen and the governed state has not changed (a success: nothing to do).
 #
+# A refusal ends with what to fix, so its last lines are enough to act on. The warnings and notes of the gates, which refuse
+# nothing, are shown with --verbose.
+#
 # `--check` runs every verification the freeze runs and writes NOTHING (the canonical-reference
 # additions are listed, the derived index is restored): same exit codes, so a caller can refuse an act
 # BEFORE asking the human to confirm it, instead of failing after the confirmation.
@@ -28,17 +31,27 @@ CTX="gtt-domain/context"
 REQUIRED=(stack.md architecture.md solution-vision.md principles.md constraints.md glossary.md)
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CHECK=0
-case "${1:-}" in
-  --check) CHECK=1 ;;
-  "") ;;
-  *) echo "gtt-freeze: unknown argument ${1}. The only option is --check (verify, write nothing)." >&2; exit 1 ;;
-esac
+VERBOSE=0
+for arg in "$@"; do
+  case "$arg" in
+    --check) CHECK=1 ;;
+    --verbose) VERBOSE=1 ;;
+    "") ;;
+    *) echo "gtt-freeze: unknown argument ${arg}. The options are --check (verify, write nothing) and --verbose (show every warning and note)." >&2; exit 1 ;;
+  esac
+done
 if [ "$CHECK" -eq 1 ]; then
   # --check writes nothing: the governance backlog the observation engine may touch goes back as it was, on every exit.
   LEDGER="gtt-domain/governance-backlog.json"; LEDGER_SAVE=""
   [ -f "$LEDGER" ] && { LEDGER_SAVE="$(mktemp "${TMPDIR:-/tmp}/.gtt-freeze-ledger.XXXXXX")"; cp "$LEDGER" "$LEDGER_SAVE"; }
   trap 'if [ -n "$LEDGER_SAVE" ]; then cp "$LEDGER_SAVE" "$LEDGER"; rm -f "$LEDGER_SAVE"; else rm -f "$LEDGER"; fi' EXIT
 fi
+# A freeze is the person's: where this working copy asks for the proof, nothing is written without their passphrase. What the
+# freeze runs afterwards does not get it.
+if [ "$CHECK" -eq 0 ] && [ -e ".gtt/local/human-proof.json" ]; then
+  bash "$HERE/gtt-run-python.sh" "$HERE/gtt_human.py" require freeze || exit $?
+fi
+unset GTT_HUMAN_PASS GTT_HUMAN_PROOF
 # The writing freeze is a human act that changes governed files for a few seconds: tell the sentinel (a promotion that runs the freeze
 # already did, and GTT_HUMAN_ACT says so), so it does not read those writes as an agent's and put them back.
 if [ "$CHECK" -eq 0 ] && [ -z "${GTT_HUMAN_ACT:-}" ]; then
@@ -92,80 +105,103 @@ if [ -f "$MARKER" ]; then
 fi
 
 fail=0
+TEMPLATE_LEFT=0
+HIDDEN=0
+RECAP=""
+
+# One reason of the refusal: said where it happens and again at the end.
+refuse() { printf '%s\n' "$1" >&2; RECAP+="$1"$'\n'; fail=1; }
+
+# gate <what it means when it refuses> <how to see it alone> <command...>: its output without warnings and notes, and its FAIL
+# lines kept for the end. A gate that refuses and prints no FAIL line has its last lines kept: a reason is never lost.
+gate() {
+  local meaning="$1" alone="$2" out="" rc=0 shown="" why="" count=0
+  shift 2
+  out="$("$@" 2>&1)" || rc=$?
+  shown="$out"
+  if [ "$VERBOSE" -eq 0 ]; then
+    count="$(printf '%s\n' "$out" | grep -cE '^(WARN|NOTE)[[:space:]]' || true)"
+    HIDDEN=$((HIDDEN + count))
+    shown="$(printf '%s\n' "$out" | grep -vE '^(WARN|NOTE)[[:space:]]' || true)"
+  fi
+  [ -n "$shown" ] && printf '%s\n' "$shown" >&2
+  [ "$rc" -eq 0 ] && return 0
+  why="$(printf '%s\n' "$out" | grep -E '^FAIL[[:space:]]' || true)"
+  [ -n "$why" ] || why="$(printf '%s\n' "$out" | grep -vE '^(WARN|NOTE)[[:space:]]|^[[:space:]]*$' | tail -3)"
+  printf '%s\n' "$meaning" >&2
+  RECAP+="$meaning (only this gate: $alone)"$'\n'"$why"$'\n'
+  fail=1
+}
+
 for f in "${REQUIRED[@]}"; do
   path="$CTX/$f"
   if [ ! -f "$path" ]; then
-    echo "gtt-freeze: missing $path" >&2
-    fail=1
+    refuse "gtt-freeze: missing $path"
     continue
   fi
   lines="$(grep -cve '^\s*$' "$path" || true)"
   if [ "$lines" -le 5 ]; then
-    echo "gtt-freeze: $path has $lines non-empty lines - still effectively empty" >&2
-    fail=1
+    refuse "gtt-freeze: $path has $lines non-empty lines - still effectively empty"
+    TEMPLATE_LEFT=1
   fi
   # `<...>` is a template placeholder, except as a path segment (src/slices/<slice>/ names a pattern).
   # A `# ...` comment inside a fenced block (the format line of `gtt-boundaries`) is documentation, not content.
   hits="$(awk '/^[[:space:]]*```/{fence=!fence; print NR":"$0; next} !(fence && /^[[:space:]]*#/){print NR":"$0}' "$path" \
           | grep -E '^[0-9]+:.*(TODO|PLACEHOLDER|REPLACE ME|(^|[^/])<[a-z][^>]*>)' | head -5 || true)"
   if [ -n "$hits" ]; then
-    echo "gtt-freeze: $path still contains template placeholders:" >&2
-    printf '%s\n' "$hits" | sed "s#^#  $path:#" >&2
-    fail=1
+    refuse "gtt-freeze: $path still contains template placeholders:
+$(printf '%s\n' "$hits" | sed "s#^#  $path:#")"
+    TEMPLATE_LEFT=1
   fi
 done
 
 if ! ls gtt-domain/adr/ADR-001*.md >/dev/null 2>&1; then
-  echo "gtt-freeze: ADR-001 not found under gtt-domain/adr/" >&2
-  fail=1
+  refuse "gtt-freeze: ADR-001 not found under gtt-domain/adr/"
 fi
 
 # Provenance / gap / source rules: a pending BLOCKING gap, an unresolved
 # [CONFLICTO], a [PROPUESTA] inside governed context or a malformed source manifest
 # refuse the freeze. A valid OPEN gap does not: it is known, scoped and visible.
 if [ -f "$HERE/gtt-check-provenance.sh" ]; then
-  if ! bash "$HERE/gtt-check-provenance.sh" --pre-freeze >&2; then
-    echo "gtt-freeze: provenance / gap / source rules do not hold (see above)" >&2
-    fail=1
-  fi
+  gate "gtt-freeze: provenance / gap / source rules do not hold (see above)" "bash .gtt/scripts/gtt-check-provenance.sh --pre-freeze" \
+    bash "$HERE/gtt-check-provenance.sh" --pre-freeze
 fi
 
 # THINK is not skippable by an ADE: context or Epics written before the depth, the assessment, the human's
 # guidelines and the questionnaire are done (or skipped by the human) refuse the freeze.
 if ! bash "$HERE/gtt-project.sh" think-plan --gate >/dev/null 2>"${TMPDIR:-/tmp}/.gtt-think-gate.$$"; then
-  cat "${TMPDIR:-/tmp}/.gtt-think-gate.$$" >&2
-  echo "gtt-freeze: THINK was not completed in order (bash .gtt/scripts/gtt-project.sh think-plan)" >&2
-  fail=1
+  refuse "$(cat "${TMPDIR:-/tmp}/.gtt-think-gate.$$")
+gtt-freeze: THINK was not completed in order (bash .gtt/scripts/gtt-project.sh think-plan)"
 fi
 rm -f "${TMPDIR:-/tmp}/.gtt-think-gate.$$"
 
 # Sources are immutable evidence, and an approved Epic is frozen with its design: complete,
 # approved, the same in every Autonomy Profile. A freeze over a missing or draft design would
 # ratify an Epic nobody specified.
-if [ -f "$HERE/gtt-source.sh" ] && ! bash "$HERE/gtt-source.sh" verify >&2; then
-  echo "gtt-freeze: a registered source was edited or removed (see above)" >&2
-  fail=1
+if [ -f "$HERE/gtt-source.sh" ]; then
+  gate "gtt-freeze: a registered source was edited or removed (see above)" "bash .gtt/scripts/gtt-source.sh verify" \
+    bash "$HERE/gtt-source.sh" verify
 fi
-if [ -f "$HERE/gtt-check-design.sh" ] && ! bash "$HERE/gtt-check-design.sh" --pre-freeze >&2; then
-  echo "gtt-freeze: an approved Epic has no complete, approved design (see above)" >&2
-  fail=1
+if [ -f "$HERE/gtt-check-design.sh" ]; then
+  gate "gtt-freeze: an approved Epic has no complete, approved design (see above)" "bash .gtt/scripts/gtt-check-design.sh --pre-freeze" \
+    bash "$HERE/gtt-check-design.sh" --pre-freeze
 fi
 
 # Method Governance: the freeze ratifies the Method Lock. A declared method has a well-formed lock naming
 # existing packs, the ADR its packs require, no incompatible pair, its rules in the map and a backlog and
 # designs that follow it. An OPEN method does not block: it must be typed (a gap) and visible (stack.md).
 # Nothing is corrected: every failure names the file, the rule and what is missing.
-if [ -f "$HERE/gtt-method.sh" ] && ! bash "$HERE/gtt-method.sh" check --pre-freeze >&2; then
-  echo "gtt-freeze: the development method is not consistently declared (see above)" >&2
-  fail=1
+if [ -f "$HERE/gtt-method.sh" ]; then
+  gate "gtt-freeze: the development method is not consistently declared (see above)" "bash .gtt/scripts/gtt-method.sh check --pre-freeze" \
+    bash "$HERE/gtt-method.sh" check --pre-freeze
 fi
 
 # Delivery Planning: the plan fits what was declared. Estimates, the Epics over their cap with a decision, the
 # fronts that do not overlap, the services bought under an ADR and fresh external sources. How strict each rule
 # is comes from the Autonomy Profile. A project that never declared delivery planning is not obstructed.
-if [ -f "$HERE/gtt-delivery.sh" ] && ! bash "$HERE/gtt-delivery.sh" check --pre-freeze >&2; then
-  echo "gtt-freeze: the delivery plan is not consistent (see above)" >&2
-  fail=1
+if [ -f "$HERE/gtt-delivery.sh" ]; then
+  gate "gtt-freeze: the delivery plan is not consistent (see above)" "bash .gtt/scripts/gtt-delivery.sh check --pre-freeze" \
+    bash "$HERE/gtt-delivery.sh" check --pre-freeze
 fi
 
 # The boundaries the freeze ratifies must be well formed, and a new baseline is not
@@ -173,14 +209,14 @@ fi
 # first. (The governed state having moved is the very reason for a new freeze, so that
 # one observation is not a reason to refuse it.)
 if ! bash "$HERE/gtt-observe.sh" boundaries >/dev/null; then
-  echo "gtt-freeze: the gtt-boundaries block of $CTX/stack.md is malformed (bash .gtt/scripts/gtt-observe.sh boundaries)" >&2
-  fail=1
+  refuse "gtt-freeze: the gtt-boundaries block of $CTX/stack.md is malformed (bash .gtt/scripts/gtt-observe.sh boundaries)"
 fi
 if [ "$REFREEZE" -eq 1 ] && ! bash "$HERE/gtt-observe.sh" check --strict --for-freeze >&2; then
   echo "gtt-freeze: undecided observations hold this freeze (the ones listed above; the other open ones do not). Decide each of those, then try again:" >&2
   echo "  bash .gtt/scripts/gtt-observe.sh accept OBS-NNNN --by <you> --apply   # it stands; this freeze ratifies it" >&2
   echo "  bash .gtt/scripts/gtt-observe.sh reject OBS-NNNN --by <you> --apply   # it must be undone; it stops the work until it is" >&2
   echo "  bash .gtt/scripts/gtt-observe.sh defer  OBS-NNNN --by <you> --apply   # later; it does not hold up this freeze" >&2
+  RECAP+="gtt-freeze: undecided observations hold this freeze (only this gate: bash .gtt/scripts/gtt-observe.sh check --strict --for-freeze)"$'\n'
   fail=1
 fi
 
@@ -192,9 +228,8 @@ if [ "$CHECK" -eq 1 ]; then
 fi
 bash "$HERE/gtt-index.sh" >/dev/null 2>&1 || true
 if [ -f "$HERE/gtt-check-integrity.sh" ] && ! out="$(bash "$HERE/gtt-check-integrity.sh" 2>&1)"; then
-  printf '%s\n' "$out" | grep -E 'FAIL' >&2
-  echo "gtt-freeze: artifact identity or references are broken (bash .gtt/scripts/gtt-check-integrity.sh)" >&2
-  fail=1
+  refuse "$(printf '%s\n' "$out" | grep -E 'FAIL')
+gtt-freeze: artifact identity or references are broken (bash .gtt/scripts/gtt-check-integrity.sh)"
 fi
 if [ -f "$HERE/gtt-check-markdown.sh" ] && ! out="$(bash "$HERE/gtt-check-markdown.sh" 2>&1)"; then
   lacking="$(printf '%s\n' "$out" | grep -E '^FAIL' || true)"
@@ -202,9 +237,8 @@ if [ -f "$HERE/gtt-check-markdown.sh" ] && ! out="$(bash "$HERE/gtt-check-markdo
     for f in "${added[@]}"; do lacking="$(printf '%s\n' "$lacking" | grep -vF -- "$f" || true)"; done
   fi
   if [ -n "$lacking" ]; then
-    printf '%s\n' "$lacking" | sed 's/$/  (missing the canonical reference line)/' >&2
-    echo "gtt-freeze: GTT Markdown files lack the canonical reference (bash .gtt/scripts/gtt-check-markdown.sh)" >&2
-    fail=1
+    refuse "$(printf '%s\n' "$lacking" | sed 's/$/  (missing the canonical reference line)/')
+gtt-freeze: GTT Markdown files lack the canonical reference (bash .gtt/scripts/gtt-check-markdown.sh)"
   fi
 fi
 if [ "$CHECK" -eq 1 ] && [ -n "${INDEX_SAVE:-}" ]; then      # derived state goes back as it was
@@ -213,14 +247,17 @@ if [ "$CHECK" -eq 1 ] && [ -n "${INDEX_SAVE:-}" ]; then      # derived state goe
 fi
 
 if [ "$fail" -ne 0 ]; then
-  cat >&2 <<'MSG'
-
-gtt-freeze: FAILED
+  printf '\ngtt-freeze: FAILED\n' >&2
+  if [ "$TEMPLATE_LEFT" -eq 1 ]; then          # said only when it is why: elsewhere it sends the reader after the wrong thing
+    cat >&2 <<'MSG'
 
 Freezing is a ratification, not a file move. Context that is still template
-text would be ratified as if it were a decision. Fix what is listed above, or
-run the gtt-bootstrap skill, then try again.
+text would be ratified as if it were a decision: write it, or run the
+gtt-bootstrap skill.
 MSG
+  fi
+  [ "$HIDDEN" -gt 0 ] && printf '\n%s warning(s) and note(s) that refuse nothing are not shown (--verbose shows them).\n' "$HIDDEN" >&2
+  printf '\nTo fix, then try again:\n%s' "$RECAP" | awk 'NF==0 && NR>2 {next} !seen[$0]++' >&2
   exit 1
 fi
 

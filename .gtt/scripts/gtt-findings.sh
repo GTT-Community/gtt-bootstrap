@@ -6,6 +6,7 @@
 #   .gtt/scripts/gtt-findings.sh list [--json] [--plane P] [--owner O] [--level L] [--ref REF]
 #   .gtt/scripts/gtt-findings.sh ready [REF] [--json]
 #   .gtt/scripts/gtt-findings.sh line
+#   .gtt/scripts/gtt-findings.sh queue [--json]
 #
 # Exit 0 always: a finding never stops anything.
 
