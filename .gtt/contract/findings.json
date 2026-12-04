@@ -149,7 +149,24 @@
         }
       }
     },
-    "DEF-EPIC-METHOD": {"plane": "definition", "owner": "agent", "level": "NOTICE", "text": {"en": "its approval would be refused: the method asks {what}", "es": "no se podría aprobar: el método pide {what}"}, "fix": {"fields": [], "about": false, "command": null, "chat": {"en": "Write {what} on {ref} in the backlog, from the sources; ask me if they do not say it.", "es": "Escribe {what} en {ref} del backlog, desde las fuentes; pregúntame si no lo dicen."}}},
+    "DEF-EPIC-METHOD": {
+      "plane": "definition",
+      "owner": "agent",
+      "level": "NOTICE",
+      "text": {
+        "en": "its approval would be refused: the method asks {what}",
+        "es": "no se podría aprobar: el método pide {what}"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "Write {what} on {ref} in the backlog, from the sources; ask me if they do not say it.",
+          "es": "Escribe {what} en {ref} del backlog, desde las fuentes; pregúntame si no lo dicen."
+        }
+      }
+    },
     "DEF-EPIC-PROPOSED": {
       "plane": "definition",
       "owner": "human",
@@ -662,6 +679,126 @@
           "en": "",
           "es": ""
         }
+      }
+    },
+    "QA-STORY-NO-REVIEW": {
+      "plane": "delivery",
+      "owner": "agent",
+      "level": "WARNING",
+      "text": {
+        "en": "closed without the inspector's verdict on its change",
+        "es": "se cerró sin el veredicto del inspector sobre su cambio"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "ask the inspector to review {ref} and record the verdict: bash .gtt/scripts/gtt-specialists.sh need inspector {ref}",
+          "es": "pide al inspector que revise {ref} y registra su veredicto: bash .gtt/scripts/gtt-specialists.sh need inspector {ref}"
+        },
+        "ask": null
+      }
+    },
+    "QA-STORY-STOP": {
+      "plane": "delivery",
+      "owner": "agent",
+      "level": "WARNING",
+      "text": {
+        "en": "{role} said \"{word}\": what it found comes before closing",
+        "es": "{role} dijo «{word}»: lo que encontró va antes de cerrar"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "read the report in gtt-domain/verdicts/{ref}/ and fix what it says, then ask again",
+          "es": "lee el informe en gtt-domain/verdicts/{ref}/ y corrige lo que dice, luego pide revisión de nuevo"
+        },
+        "ask": null
+      }
+    },
+    "QA-ZONE-NO-REVIEW": {
+      "plane": "delivery",
+      "owner": "agent",
+      "level": "WARNING",
+      "text": {
+        "en": "it touches the rigor zone \"{zone}\" and {role} has not reviewed it",
+        "es": "toca la zona de rigor «{zone}» y {role} no la ha revisado"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "ask {role} to review {ref}: the zone \"{zone}\" asks for it",
+          "es": "pide a {role} que revise {ref}: la zona «{zone}» lo exige"
+        },
+        "ask": null
+      }
+    },
+    "QA-ESCALATED": {
+      "plane": "delivery",
+      "owner": "human",
+      "level": "WARNING",
+      "text": {
+        "en": "{role} stopped it twice in a row: it is yours to decide, there is no third round",
+        "es": "{role} la detuvo dos veces seguidas: te toca decidir, no hay una tercera ronda"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "{role} stopped it twice in a row: it is yours to decide, there is no third round",
+          "es": "{role} la detuvo dos veces seguidas: te toca decidir, no hay una tercera ronda"
+        },
+        "ask": {
+          "en": "Read the two reports and say: fix and review again, or close it with your reason.",
+          "es": "Lee los dos informes y di: corregir y revisar de nuevo, o cerrarla con tu motivo."
+        }
+      }
+    },
+    "QA-LEDGER-BROKEN": {
+      "plane": "governance",
+      "owner": "human",
+      "level": "WARNING",
+      "text": {
+        "en": "the verdicts file was edited by hand: its chain breaks at line {line}",
+        "es": "el archivo de veredictos fue editado a mano: su cadena se rompe en la línea {line}"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "the verdicts file was edited by hand: its chain breaks at line {line}",
+          "es": "el archivo de veredictos fue editado a mano: su cadena se rompe en la línea {line}"
+        },
+        "ask": {
+          "en": "Restore gtt-domain/verdicts.jsonl from Git; verdicts are written only by gtt-specialists.sh record.",
+          "es": "Restaura gtt-domain/verdicts.jsonl desde Git; los veredictos los escribe solo gtt-specialists.sh record."
+        }
+      }
+    },
+    "DEF-STORY-REVIEW": {
+      "plane": "definition",
+      "owner": "agent",
+      "level": "NOTICE",
+      "text": {
+        "en": "{role} said \"{word}\": there is something to settle before building it",
+        "es": "{role} dijo «{word}»: hay algo que resolver antes de construirla"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "read {role}'s report in gtt-domain/verdicts/{ref}/ and settle what it raises (questions go to the person as ASK)",
+          "es": "lee el informe de {role} en gtt-domain/verdicts/{ref}/ y resuelve lo que plantea (las preguntas van a la persona como ASK)"
+        },
+        "ask": null
       }
     }
   },

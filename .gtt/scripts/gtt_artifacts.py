@@ -118,6 +118,9 @@ def git(*args):
 
 # --------------------------------------------------------- repository scope
 
+GENERATED_AGENT_RE = re.compile(r"^\.(?:claude|kiro)/agents/gtt-[a-z-]+\.md$")
+
+
 def tracked_files():
     """Every Markdown file in the GTT kit (same scope as gtt-check-markdown.sh,
     plus SOURCE-BRIEF.md). gtt-domain/session.md is derived, so it is never an artifact."""
@@ -145,6 +148,8 @@ def tracked_files():
                     continue
                 if name in ("session.md", "state.md") and norm(dirpath) == "gtt-domain":
                     continue                # derived, never an artifact
+                if GENERATED_AGENT_RE.match(norm(os.path.join(dirpath, name))):
+                    continue                # a specialist's agent file: generated from the base text and the project's layer, never an artifact
                 if EPHEMERAL_RE.match(norm(os.path.join(dirpath, name))):
                     continue                # a pending event: it is deleted once attended, so it is never an artifact
                 found.append(norm(os.path.join(dirpath, name)))
@@ -185,6 +190,8 @@ def derive(path):
         return "DOC-" + slug_id(stem), "documentation"
     if path.startswith(".gtt/methods/"):
         return "METHOD-" + slug_id(stem), "documentation"
+    if path.startswith(".gtt/scaffold/skills/") and stem == "SKILL" and path != ".gtt/scaffold/skills/gtt-delivery/SKILL.md":
+        return "GTT-SKILL-" + slug_id(posixpath.basename(posixpath.dirname(path))), "documentation"   # one source per skill: GTT-SKILL is the delivery skill's, registered first
     if path.startswith(".gtt/"):
         return "GTT-" + slug_id(stem), "documentation"
     if "/skills/" in path and posixpath.basename(path) == "SKILL.md":

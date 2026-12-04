@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "contract_version": 1,
+  "notice": "The specialists of GTT: reviewers that look at work from one angle and hand back a verdict. Data only. One neutral definition per specialist lives in .gtt/specialists/<id>.<lang>.md; gtt-specialists.sh builds from it, plus the project's own layer in gtt-domain/specialists/, the file each ADE reads in its own format. A verdict is an assertion: it never ratifies anything, and the person's ratification shows it. Nothing in this file names a model: the model of each level is the project's, in gtt-domain/specialists/settings.json.",
+  "verified": "2026-12-04",
+  "levels": {
+    "judgment": { "label": { "es": "juicio", "en": "judgment" }, "about": { "es": "Decide con criterio: pocas lecturas, mucho razonamiento.", "en": "Decides with discernment: few reads, a lot of reasoning." } },
+    "volume": { "label": { "es": "volumen", "en": "volume" }, "about": { "es": "Recorre mucho material: lectura, pruebas, comprobaciones.", "en": "Goes through a lot of material: reading, tests, checks." } }
+  },
+  "capabilities": {
+    "read": { "es": "leer archivos", "en": "read files" },
+    "search": { "es": "buscar en el código", "en": "search the code" },
+    "run": { "es": "correr pruebas y comandos de lectura", "en": "run tests and read-only commands" },
+    "write-tests": { "es": "escribir archivos de prueba", "en": "write test files" }
+  },
+  "scale": {
+    "ok": { "es": "sin obstáculo", "en": "no obstacle" },
+    "notes": { "es": "con observaciones", "en": "with notes" },
+    "high": { "es": "alto: detiene", "en": "stop" }
+  },
+  "roles": {
+    "designer": {
+      "label": { "es": "Diseñador adelantado", "en": "Design-ahead designer" },
+      "level": "judgment",
+      "capabilities": ["read", "search"],
+      "capabilities_max": ["read", "search"],
+      "background": true,
+      "subject": "stories-ahead",
+      "words": { "es": { "ok": "LISTA", "notes": "NECESITA RESPUESTA", "high": "BLOQUEADA" }, "en": { "ok": "READY", "notes": "NEEDS ANSWER", "high": "BLOCKED" } },
+      "when": { "es": "Antes de empezar una historia, sobre las 5 siguientes de cada frente; puede ir aparte mientras se programa otra.", "en": "Before a Story starts, over the next 5 of each front; it can run apart while another is built." },
+      "phases": ["think", "before-story"],
+      "locked": { "es": "No escribe nada.", "en": "Writes nothing." }
+    },
+    "challenger": {
+      "label": { "es": "Retador", "en": "Challenger" },
+      "level": "judgment",
+      "capabilities": ["read", "search"],
+      "capabilities_max": ["read", "search"],
+      "background": false,
+      "subject": "artifact",
+      "words": { "es": { "ok": "SEGUIR", "notes": "SEGUIR CON CAMBIOS", "high": "REPENSAR" }, "en": { "ok": "GO", "notes": "GO WITH CHANGES", "high": "RETHINK" } },
+      "when": { "es": "Antes de aprobar un plan, un diseño, una propuesta o una decisión de arquitectura.", "en": "Before a plan, a design, a proposal or an architecture decision is approved." },
+      "phases": ["think", "inbox", "approve-epic"],
+      "locked": { "es": "No escribe nada; no revisa código terminado.", "en": "Writes nothing; does not review finished code." }
+    },
+    "arch-reviewer": {
+      "label": { "es": "Revisor de arquitectura", "en": "Architecture reviewer" },
+      "level": "judgment",
+      "capabilities": ["read", "search", "run"],
+      "capabilities_max": ["read", "search", "run"],
+      "background": false,
+      "subject": "story-or-artifact",
+      "words": { "es": { "ok": "CONFORME", "notes": "CONFORME CON OBSERVACIONES", "high": "NO CONFORME" }, "en": { "ok": "CONFORMS", "notes": "CONFORMS WITH NOTES", "high": "DOES NOT CONFORM" } },
+      "when": { "es": "Cuando un plan o un cambio toca módulos, contratos, datos, dependencias o procesos.", "en": "When a plan or a change touches modules, contracts, data, dependencies or processes." },
+      "phases": ["think", "inbox", "approve-epic", "close-story"],
+      "locked": { "es": "No escribe código. Su propuesta de ADR va como PROP: el ADR es del arquitecto humano.", "en": "Writes no code. Its ADR proposal goes as a PROP: the ADR is the human architect's." }
+    },
+    "tester": {
+      "label": { "es": "Probador", "en": "Tester" },
+      "level": "volume",
+      "capabilities": ["read", "search", "run", "write-tests"],
+      "capabilities_max": ["read", "search", "run", "write-tests"],
+      "background": false,
+      "subject": "story",
+      "words": { "es": { "ok": "VERDE", "notes": "VERDE CON OBSERVACIONES", "high": "ROJO" }, "en": { "ok": "GREEN", "notes": "GREEN WITH NOTES", "high": "RED" } },
+      "when": { "es": "Antes de programar una historia, para escribir sus pruebas; después, para correrlas y explicar lo que falla.", "en": "Before a Story is built, to write its tests; after, to run them and explain what fails." },
+      "phases": ["before-story", "close-story"],
+      "locked": { "es": "Es el único que escribe, y solo archivos de prueba y sus datos. Nunca borra ni debilita una prueba.", "en": "The only one that writes, and only test files and their data. Never deletes or weakens a test." }
+    },
+    "inspector": {
+      "label": { "es": "Inspector", "en": "Inspector" },
+      "level": "volume",
+      "capabilities": ["read", "search", "run"],
+      "capabilities_max": ["read", "search", "run"],
+      "background": false,
+      "subject": "story",
+      "words": { "es": { "ok": "APROBADO", "notes": "APROBADO CON OBSERVACIONES", "high": "RECHAZADO" }, "en": { "ok": "APPROVED", "notes": "APPROVED WITH NOTES", "high": "REJECTED" } },
+      "when": { "es": "Cuando una historia se da por terminada, antes del commit. Es un revisor distinto de quien programó.", "en": "When a Story is declared done, before the commit. A reviewer other than whoever built it." },
+      "phases": ["close-story"],
+      "locked": { "es": "No corrige: describe la corrección. No escribe archivos.", "en": "Does not fix: describes the fix. Writes no files." }
+    },
+    "security": {
+      "label": { "es": "Seguridad", "en": "Security" },
+      "level": "judgment",
+      "capabilities": ["read", "search", "run"],
+      "capabilities_max": ["read", "search", "run"],
+      "background": false,
+      "subject": "story-or-artifact",
+      "words": { "es": { "ok": "SIN HALLAZGOS", "notes": "HALLAZGOS MENORES", "high": "BLOQUEA" }, "en": { "ok": "NO FINDINGS", "notes": "MINOR FINDINGS", "high": "BLOCKS" } },
+      "when": { "es": "Cuando un cambio toca identidad, permisos, aislamiento, datos personales, secretos, pagos, archivos subidos o dependencias nuevas, y antes de una salida.", "en": "When a change touches identity, permissions, isolation, personal data, secrets, payments, uploaded files or new dependencies, and before a release." },
+      "phases": ["think", "close-story", "release"],
+      "locked": { "es": "No edita código ni configuración; no prueba contra sistemas reales; nunca copia un secreto.", "en": "Edits no code or configuration; tests nothing against real systems; never copies a secret." }
+    }
+  },
+  "gates": {
+    "notice": "Closing a Story (Done) asks for the inspector's verdict on the work as it is now, no `stop`; and for the security or architecture verdict when the Story touches the zone that asks for it. The profile decides how: light only warns, the others refuse the close through the agent's door with one line. The person may close anyway with a reason (gtt-specialists.sh override): a human act, in the journal.",
+    "profiles": { "light": "notice", "medium": "refuse", "hard": "refuse", "team": "refuse" },
+    "closer": "inspector",
+    "two_stops_ask": 2
+  },
+  "ades": {
+    "claude": {
+      "name": "Claude Code", "native": true, "dir": ".claude/agents", "file": "gtt-{id}.md", "format": "md-yaml",
+      "restricts_tools": true, "tools": { "read": ["Read"], "search": ["Glob", "Grep"], "run": ["Bash"], "write-tests": ["Write", "Edit"] },
+      "models": { "judgment": "opus", "volume": "sonnet" }, "background": "hint",
+      "headless": "claude -p --output-format json --agents <json>",
+      "facts": "Agent identity is the frontmatter name. Hooks see agent_type inside a subagent, but hooks written in an agent file do not run under `claude -p`: enforcement belongs in settings.json.",
+      "source": "https://code.claude.com/docs/en/sub-agents"
+    },
+    "copilot": {
+      "name": "GitHub Copilot", "native": true, "dir": ".github/agents", "file": "gtt-{id}.agent.md", "format": "md-yaml",
+      "restricts_tools": true, "tools": { "read": ["read"], "search": ["search"], "run": ["execute"], "write-tests": ["edit"] },
+      "models": {}, "background": "no",
+      "headless": "copilot -p --agent gtt-<id> --output-format json --deny-tool write",
+      "facts": "tools: is an allow-list of aliases. An instruction not to edit is not a permission boundary.",
+      "source": "https://docs.github.com/en/copilot/reference/custom-agents-configuration"
+    },
+    "kiro": {
+      "name": "Kiro", "native": true, "dir": ".kiro/agents", "file": "gtt-{id}.md", "format": "md-yaml",
+      "restricts_tools": true, "tools": { "read": ["read"], "search": ["read"], "run": ["shell"], "write-tests": ["write"] },
+      "models": {}, "background": "no",
+      "headless": "kiro-cli chat --no-interactive --agent gtt-<id>",
+      "facts": "A workspace agent loads only when the workspace is trusted. Custom agents do not read steering unless it is in their resources.",
+      "source": "https://kiro.dev/docs/custom-agents/configuration-reference/"
+    },
+    "codex": {
+      "name": "Codex", "native": true, "dir": ".codex/agents", "file": "gtt-{id}.toml", "format": "toml",
+      "restricts_tools": false, "tools": {},
+      "models": {}, "background": "no",
+      "headless": "codex exec --sandbox read-only --json -o <file>",
+      "facts": "Sandbox and approvals are inherited from the parent turn: a custom agent cannot be made read-only by its file. Run the session read-only (codex exec --sandbox read-only, codex review).",
+      "source": "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+    },
+    "cursor": {
+      "name": "Cursor (Grok Build)", "native": true, "dir": ".cursor/agents", "file": "gtt-{id}.md", "format": "md-yaml",
+      "restricts_tools": "readonly", "tools": {},
+      "models": {}, "background": "no",
+      "headless": null,
+      "facts": "No tool allow-list: only `readonly: true`. cursor.com/docs now redirects to docs.grok.com; the headless flags of cursor-agent could not be verified.",
+      "source": "https://docs.grok.com/build/agents-window/subagents"
+    },
+    "antigravity": {
+      "name": "Google Antigravity", "native": true, "dir": ".agents/agents", "file": "gtt-{id}.md", "format": "md-yaml",
+      "restricts_tools": true, "tools": { "read": ["read_file"], "search": [], "run": ["run_command"], "write-tests": ["write_file", "edit_file"] },
+      "models": {}, "background": "yes",
+      "headless": "agy -p --output-format json",
+      "facts": "A misspelled tool name may hang the subagent: only names the documentation lists are written. No read-only flag exists for agy -p.",
+      "source": "https://antigravity.google/docs/subagents"
+    },
+    "openhands": {
+      "name": "OpenHands", "native": false, "dir": ".agents/skills", "file": "gtt-{id}/SKILL.md", "format": "skill",
+      "restricts_tools": false, "tools": {},
+      "models": {}, "background": "no",
+      "headless": null,
+      "facts": "File-based agents exist in the SDK; the CLI is declared unmaintained and its headless mode approves everything. The specialist is installed as a skill and runs in the same session.",
+      "source": "https://docs.openhands.dev/sdk/guides/agent-file-based.md"
+    }
+  },
+  "zones": {
+    "block": "gtt-specialists",
+    "notice": "Rigor zones and test commands have no other home: they are a fenced block `gtt-specialists` in gtt-domain/context/stack.md, lines `zone | glob | specialist[,specialist]` and `command | what | the command`."
+  }
+}

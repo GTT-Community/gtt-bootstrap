@@ -23,7 +23,7 @@ import sys
 import time
 
 CONTRACT = ".gtt/contract/findings.json"
-OWNERS = ("gtt_backlog", "gtt_design", "gtt_provenance", "gtt_pending", "gtt_delivery", "gtt_observe", "gtt_run", "gtt_inbox", "gtt_health", "gtt_activity", "gtt_code", "gtt_method")
+OWNERS = ("gtt_backlog", "gtt_design", "gtt_provenance", "gtt_pending", "gtt_delivery", "gtt_observe", "gtt_run", "gtt_inbox", "gtt_health", "gtt_activity", "gtt_code", "gtt_method", "gtt_specialists")
 ROLE_OF = {"GOV-GAP": "architecture", "DEF-INBOX-ADR-DRAFT": "architecture", "DEF-EPIC-DESIGN": "specification", "GOV-COVERAGE": "specification",
            "DEF-EPIC-INTENT": "scope", "DEF-EPIC-ESTIMATE": "scope", "DEF-EPIC-PROPOSED": "scope"}
 _cache = {}

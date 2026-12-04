@@ -262,6 +262,7 @@ MSG
 fi
 
 if [ "$CHECK" -eq 1 ]; then
+  bash "$HERE/gtt-run-python.sh" "$HERE/gtt_specialists.py" standing 2>/dev/null || true
   echo "gtt-freeze: check passed - the freeze would be recorded; nothing was written."
   exit 0
 fi

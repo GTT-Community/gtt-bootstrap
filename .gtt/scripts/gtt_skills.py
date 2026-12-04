@@ -24,7 +24,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-SKILLS = ("gtt-delivery",)
+SKILLS = ("gtt-delivery", "gtt-specialists")
 SOURCE = ".gtt/scaffold/skills/{name}/SKILL.md"
 TARGETS = {
     "claude": ".claude/skills/{name}/SKILL.md",

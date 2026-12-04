@@ -845,6 +845,7 @@ def next_story():
         return None
     spanish = gf.language() == "es"
     skipped = []
+    planned = [x["id"] for x in stories if gtt_backlog.normal(x["status"]) == "Planned"]
     for s in stories:
         if gtt_backlog.normal(s["status"]) != "Planned":
             continue
@@ -860,7 +861,12 @@ def next_story():
         else:
             text = (f"{told}La siguiente historia lista es {s['id']}: márcala `In Progress` antes de tocar código." if spanish else
                     f"{told}The next ready Story is {s['id']}: mark it `In Progress` before you touch code.")
-        return {"kind": "story", "text": text, "human": None}
+        try:
+            import gtt_specialists
+            hint = gtt_specialists.next_hint(s["id"], planned)
+        except (Exception, SystemExit):
+            hint = ""
+        return {"kind": "story", "text": text + (" " + hint if hint else ""), "human": None}
     return None
 
 

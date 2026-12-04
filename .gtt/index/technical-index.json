@@ -165,7 +165,7 @@
       "title": "AGENTS.md — GTT Bootstrap Agent Contract",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "c6e6bd16c39beec0692e4614f721df1f392161c3e78ba7ea12a566fd9d8b20c3",
+      "sha256": "429e03b859d06a4ce0e5202212fa333c1a2d030766eb37b4bfb73910731a844d",
       "aliases": [],
       "sections": [
         {
@@ -174,7 +174,7 @@
           "anchor": "agentsmd--gtt-bootstrap-agent-contract",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract",
           "line_start": 1,
-          "line_end": 390
+          "line_end": 396
         },
         {
           "heading": "Mission",
@@ -409,76 +409,84 @@
           "line_end": 350
         },
         {
+          "heading": "Specialists",
+          "level": 2,
+          "anchor": "specialists",
+          "path": "AGENTS.md — GTT Bootstrap Agent Contract > Specialists",
+          "line_start": 351,
+          "line_end": 356
+        },
+        {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Disk and work copies",
-          "line_start": 351,
-          "line_end": 356
+          "line_start": 357,
+          "line_end": 362
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Domain migration",
-          "line_start": 357,
-          "line_end": 362
+          "line_start": 363,
+          "line_end": 368
         },
         {
           "heading": "Working without unnecessary interruption",
           "level": 2,
           "anchor": "working-without-unnecessary-interruption",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Working without unnecessary interruption",
-          "line_start": 363,
-          "line_end": 366
+          "line_start": 369,
+          "line_end": 372
         },
         {
           "heading": "Design assessment",
           "level": 2,
           "anchor": "design-assessment",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Design assessment",
-          "line_start": 367,
-          "line_end": 370
+          "line_start": 373,
+          "line_end": 376
         },
         {
           "heading": "Initial Design Questionnaire",
           "level": 2,
           "anchor": "initial-design-questionnaire",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Initial Design Questionnaire",
-          "line_start": 371,
-          "line_end": 374
+          "line_start": 377,
+          "line_end": 380
         },
         {
           "heading": "Provenance, gaps, sources and working agreements",
           "level": 2,
           "anchor": "provenance-gaps-sources-and-working-agreements",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Provenance, gaps, sources and working agreements",
-          "line_start": 375,
-          "line_end": 378
+          "line_start": 381,
+          "line_end": 384
         },
         {
           "heading": "Two confirmations",
           "level": 2,
           "anchor": "two-confirmations",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Two confirmations",
-          "line_start": 379,
-          "line_end": 382
+          "line_start": 385,
+          "line_end": 388
         },
         {
           "heading": "Source preservation",
           "level": 2,
           "anchor": "source-preservation",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Source preservation",
-          "line_start": 383,
-          "line_end": 386
+          "line_start": 389,
+          "line_end": 392
         },
         {
           "heading": "Completion report",
           "level": 2,
           "anchor": "completion-report",
           "path": "AGENTS.md — GTT Bootstrap Agent Contract > Completion report",
-          "line_start": 387,
-          "line_end": 390
+          "line_start": 393,
+          "line_end": 396
         }
       ],
       "references": [],
@@ -1042,6 +1050,73 @@
           "path": "Infrastructure and deployment",
           "line_start": 8,
           "line_end": 24
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "ART-KIRO-STEERING-GTT-SPECIALISTS",
+      "type": "instruction",
+      "path": ".kiro/steering/gtt-specialists.md",
+      "title": "GTT specialists",
+      "authority": "instruction",
+      "version": "v3.0",
+      "sha256": "3045756ebb35209b0e0483c81d029477a5acff3468df3c01b0702ec2469fd38a",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "GTT specialists",
+          "level": 1,
+          "anchor": "gtt-specialists",
+          "path": "GTT specialists",
+          "line_start": 9,
+          "line_end": 71
+        },
+        {
+          "heading": "How, in four steps",
+          "level": 2,
+          "anchor": "how-in-four-steps",
+          "path": "GTT specialists > How, in four steps",
+          "line_start": 26,
+          "line_end": 39
+        },
+        {
+          "heading": "Closing a Story",
+          "level": 2,
+          "anchor": "closing-a-story",
+          "path": "GTT specialists > Closing a Story",
+          "line_start": 40,
+          "line_end": 46
+        },
+        {
+          "heading": "Rigor zones and test commands",
+          "level": 2,
+          "anchor": "rigor-zones-and-test-commands",
+          "path": "GTT specialists > Rigor zones and test commands",
+          "line_start": 47,
+          "line_end": 58
+        },
+        {
+          "heading": "When the person wants to see or change a specialist",
+          "level": 2,
+          "anchor": "when-the-person-wants-to-see-or-change-a-specialist",
+          "path": "GTT specialists > When the person wants to see or change a specialist",
+          "line_start": 59,
+          "line_end": 65
+        },
+        {
+          "heading": "You never",
+          "level": 2,
+          "anchor": "you-never",
+          "path": "GTT specialists > You never",
+          "line_start": 66,
+          "line_end": 71
         }
       ],
       "references": [],
@@ -3443,7 +3518,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "07fa9094aa5e4ceec67153e0ccd87654612b79bdfd74a261a3b35c01c8dc69ce",
+      "sha256": "430c64670daa84623146149c3df83d8deea2d8e812adfbe50470aae239f7fc97",
       "aliases": [],
       "sections": [
         {
@@ -3452,7 +3527,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 585
+          "line_end": 599
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3535,92 +3610,100 @@
           "line_end": 404
         },
         {
+          "heading": "Specialists",
+          "level": 2,
+          "anchor": "specialists",
+          "path": "Working inside a governed project > Specialists",
+          "line_start": 405,
+          "line_end": 416
+        },
+        {
           "heading": "Delivery planning",
           "level": 2,
           "anchor": "delivery-planning",
           "path": "Working inside a governed project > Delivery planning",
-          "line_start": 405,
-          "line_end": 419
+          "line_start": 417,
+          "line_end": 431
         },
         {
           "heading": "The gtt tools",
           "level": 2,
           "anchor": "the-gtt-tools",
           "path": "Working inside a governed project > The gtt tools",
-          "line_start": 420,
-          "line_end": 434
+          "line_start": 432,
+          "line_end": 448
         },
         {
           "heading": "The proof of a person",
           "level": 2,
           "anchor": "the-proof-of-a-person",
           "path": "Working inside a governed project > The proof of a person",
-          "line_start": 435,
-          "line_end": 438
+          "line_start": 449,
+          "line_end": 452
         },
         {
           "heading": "Simple execution",
           "level": 2,
           "anchor": "simple-execution",
           "path": "Working inside a governed project > Simple execution",
-          "line_start": 439,
-          "line_end": 454
+          "line_start": 453,
+          "line_end": 468
         },
         {
           "heading": "Why a freeze or a promotion is refused, and what keeps it from failing late",
           "level": 2,
           "anchor": "why-a-freeze-or-a-promotion-is-refused-and-what-keeps-it-from-failing-late",
           "path": "Working inside a governed project > Why a freeze or a promotion is refused, and what keeps it from failing late",
-          "line_start": 455,
-          "line_end": 469
+          "line_start": 469,
+          "line_end": 483
         },
         {
           "heading": "Pending events",
           "level": 2,
           "anchor": "pending-events",
           "path": "Working inside a governed project > Pending events",
-          "line_start": 470,
-          "line_end": 484
+          "line_start": 484,
+          "line_end": 498
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "Working inside a governed project > Domain migration",
-          "line_start": 485,
-          "line_end": 516
+          "line_start": 499,
+          "line_end": 530
         },
         {
           "heading": "Consultation thread",
           "level": 2,
           "anchor": "consultation-thread",
           "path": "Working inside a governed project > Consultation thread",
-          "line_start": 517,
-          "line_end": 534
+          "line_start": 531,
+          "line_end": 548
         },
         {
           "heading": "Sonar links",
           "level": 2,
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
-          "line_start": 535,
-          "line_end": 555
+          "line_start": 549,
+          "line_end": 569
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 556,
-          "line_end": 566
+          "line_start": 570,
+          "line_end": 580
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 567,
-          "line_end": 585
+          "line_start": 581,
+          "line_end": 599
         }
       ],
       "references": [],
@@ -3723,6 +3806,296 @@
           "path": "GTT Session Memory — ADE Adapter Contract > Governance",
           "line_start": 125,
           "line_end": 138
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-ARCH-REVIEWER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/arch-reviewer.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "105db82e6f20f7715b4c8d5c2c6fc6f12a5753a454897bbf359e3509544a6cb3",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "What you review",
+          "level": 2,
+          "anchor": "what-you-review",
+          "path": "What you review",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "What you do not repeat",
+          "level": 2,
+          "anchor": "what-you-do-not-repeat",
+          "path": "What you do not repeat",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "What you hand back",
+          "level": 2,
+          "anchor": "what-you-hand-back",
+          "path": "What you hand back",
+          "line_start": 24,
+          "line_end": 27
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 28,
+          "line_end": 33
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-ARCH-REVIEWER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/arch-reviewer.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "7899fb9b9540c9df39340971b07567e70c8e44490ed8ae2b8b1296cc2994d0a3",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Qué revisas",
+          "level": 2,
+          "anchor": "qué-revisas",
+          "path": "Qué revisas",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "Qué no repites",
+          "level": 2,
+          "anchor": "qué-no-repites",
+          "path": "Qué no repites",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "Qué entregas",
+          "level": 2,
+          "anchor": "qué-entregas",
+          "path": "Qué entregas",
+          "line_start": 24,
+          "line_end": 27
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 28,
+          "line_end": 33
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-CHALLENGER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/challenger.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "735c80ed139bc9b1f621d80dbab7dea53004b1b563fb3ad3f33953a1e8fa034b",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "What you do with the idea you are given",
+          "level": 2,
+          "anchor": "what-you-do-with-the-idea-you-are-given",
+          "path": "What you do with the idea you are given",
+          "line_start": 9,
+          "line_end": 17
+        },
+        {
+          "heading": "What you hand back",
+          "level": 2,
+          "anchor": "what-you-hand-back",
+          "path": "What you hand back",
+          "line_start": 18,
+          "line_end": 23
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 24,
+          "line_end": 30
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-CHALLENGER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/challenger.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "baf291f20f407e506ff76b7b86842f57363ffc58d97884b1e9f875e57a61a511",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Qué haces con la idea que te pasen",
+          "level": 2,
+          "anchor": "qué-haces-con-la-idea-que-te-pasen",
+          "path": "Qué haces con la idea que te pasen",
+          "line_start": 9,
+          "line_end": 17
+        },
+        {
+          "heading": "Qué entregas",
+          "level": 2,
+          "anchor": "qué-entregas",
+          "path": "Qué entregas",
+          "line_start": 18,
+          "line_end": 23
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 24,
+          "line_end": 30
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-DESIGNER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/designer.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "93e1a0b6024623b15c26a1ca3c0bca4a40ad04544b31b32d44a4ffc54e75c614",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "What you review",
+          "level": 2,
+          "anchor": "what-you-review",
+          "path": "What you review",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "What you do not repeat",
+          "level": 2,
+          "anchor": "what-you-do-not-repeat",
+          "path": "What you do not repeat",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "What you hand back (editing nothing)",
+          "level": 2,
+          "anchor": "what-you-hand-back-editing-nothing",
+          "path": "What you hand back (editing nothing)",
+          "line_start": 24,
+          "line_end": 27
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 28,
+          "line_end": 34
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-DESIGNER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/designer.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "40a8f678e7c50e90c91603442f75a2c44d2511b0a4090e7747b4cca3dca7132b",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Qué revisas",
+          "level": 2,
+          "anchor": "qué-revisas",
+          "path": "Qué revisas",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "Qué no repites",
+          "level": 2,
+          "anchor": "qué-no-repites",
+          "path": "Qué no repites",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "Qué entregas (sin editar nada)",
+          "level": 2,
+          "anchor": "qué-entregas-sin-editar-nada",
+          "path": "Qué entregas (sin editar nada)",
+          "line_start": 24,
+          "line_end": 27
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 28,
+          "line_end": 34
         }
       ],
       "references": [],
@@ -5134,6 +5507,92 @@
       }
     },
     {
+      "id": "GTT-INSPECTOR-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/inspector.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "e394d8fda184bcde538a47c1a70ab212664834c21fd29b178c91101b5e34c057",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "What you review",
+          "level": 2,
+          "anchor": "what-you-review",
+          "path": "What you review",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "What you do not repeat",
+          "level": 2,
+          "anchor": "what-you-do-not-repeat",
+          "path": "What you do not repeat",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 24,
+          "line_end": 29
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-INSPECTOR-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/inspector.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "7b4e776514d554c482b111b4e638cc134f25eacb05609bc380ec8e59e4d0b068",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Qué revisas",
+          "level": 2,
+          "anchor": "qué-revisas",
+          "path": "Qué revisas",
+          "line_start": 9,
+          "line_end": 19
+        },
+        {
+          "heading": "Qué no repites",
+          "level": 2,
+          "anchor": "qué-no-repites",
+          "path": "Qué no repites",
+          "line_start": 20,
+          "line_end": 23
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 24,
+          "line_end": 29
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
       "id": "GTT-INSTALLATION",
       "type": "documentation",
       "path": ".gtt/docs/installation.md",
@@ -5501,6 +5960,92 @@
       }
     },
     {
+      "id": "GTT-SECURITY-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/security.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "37aa7e0951fd42c8230afb93cfca865fbd0330dcb6070e66696d0a20fb648b1d",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "What you review",
+          "level": 2,
+          "anchor": "what-you-review",
+          "path": "What you review",
+          "line_start": 9,
+          "line_end": 20
+        },
+        {
+          "heading": "What you hand back",
+          "level": 2,
+          "anchor": "what-you-hand-back",
+          "path": "What you hand back",
+          "line_start": 21,
+          "line_end": 25
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 26,
+          "line_end": 31
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-SECURITY-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/security.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "616298134b12f9554c5148d8b896e1cff9a25473d0cc9d37b0f2c566bc5a5fc7",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Qué revisas",
+          "level": 2,
+          "anchor": "qué-revisas",
+          "path": "Qué revisas",
+          "line_start": 9,
+          "line_end": 20
+        },
+        {
+          "heading": "Qué entregas",
+          "level": 2,
+          "anchor": "qué-entregas",
+          "path": "Qué entregas",
+          "line_start": 21,
+          "line_end": 25
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 26,
+          "line_end": 31
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
       "id": "GTT-SKILL",
       "type": "documentation",
       "path": ".gtt/scaffold/skills/gtt-delivery/SKILL.md",
@@ -5557,6 +6102,175 @@
           "path": "GTT delivery > Origin, Priority and the cut point",
           "line_start": 72,
           "line_end": 81
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-SKILL-GTT-SPECIALISTS",
+      "type": "documentation",
+      "path": ".gtt/scaffold/skills/gtt-specialists/SKILL.md",
+      "title": "GTT specialists",
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "c814390986fd4b3b848c2ef420fb403a3579835ef114890b403c3f7305fe30c5",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "GTT specialists",
+          "level": 1,
+          "anchor": "gtt-specialists",
+          "path": "GTT specialists",
+          "line_start": 8,
+          "line_end": 70
+        },
+        {
+          "heading": "How, in four steps",
+          "level": 2,
+          "anchor": "how-in-four-steps",
+          "path": "GTT specialists > How, in four steps",
+          "line_start": 25,
+          "line_end": 38
+        },
+        {
+          "heading": "Closing a Story",
+          "level": 2,
+          "anchor": "closing-a-story",
+          "path": "GTT specialists > Closing a Story",
+          "line_start": 39,
+          "line_end": 45
+        },
+        {
+          "heading": "Rigor zones and test commands",
+          "level": 2,
+          "anchor": "rigor-zones-and-test-commands",
+          "path": "GTT specialists > Rigor zones and test commands",
+          "line_start": 46,
+          "line_end": 57
+        },
+        {
+          "heading": "When the person wants to see or change a specialist",
+          "level": 2,
+          "anchor": "when-the-person-wants-to-see-or-change-a-specialist",
+          "path": "GTT specialists > When the person wants to see or change a specialist",
+          "line_start": 58,
+          "line_end": 64
+        },
+        {
+          "heading": "You never",
+          "level": 2,
+          "anchor": "you-never",
+          "path": "GTT specialists > You never",
+          "line_start": 65,
+          "line_end": 70
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-TESTER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/tester.en.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "9dd1a2c896815820dc1b1f12f9178a4d620da765109cfb67376644418c564e14",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Mode 1 · Tests first (before building)",
+          "level": 2,
+          "anchor": "mode-1--tests-first-before-building",
+          "path": "Mode 1 · Tests first (before building)",
+          "line_start": 9,
+          "line_end": 14
+        },
+        {
+          "heading": "Mode 2 · Verify (after building)",
+          "level": 2,
+          "anchor": "mode-2--verify-after-building",
+          "path": "Mode 2 · Verify (after building)",
+          "line_start": 15,
+          "line_end": 19
+        },
+        {
+          "heading": "What you hand back",
+          "level": 2,
+          "anchor": "what-you-hand-back",
+          "path": "What you hand back",
+          "line_start": 20,
+          "line_end": 25
+        },
+        {
+          "heading": "Rules",
+          "level": 2,
+          "anchor": "rules",
+          "path": "Rules",
+          "line_start": 26,
+          "line_end": 31
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
+    },
+    {
+      "id": "GTT-TESTER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/tester.es.md",
+      "title": null,
+      "authority": "human-reference",
+      "version": "v3.0",
+      "sha256": "4a74908b79d2694393dfb4cce84d21e94a23dc3f914f2a5dce888a3b56ed1823",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "Modo 1 · Pruebas primero (antes de programar)",
+          "level": 2,
+          "anchor": "modo-1--pruebas-primero-antes-de-programar",
+          "path": "Modo 1 · Pruebas primero (antes de programar)",
+          "line_start": 9,
+          "line_end": 14
+        },
+        {
+          "heading": "Modo 2 · Verificar (después de programar)",
+          "level": 2,
+          "anchor": "modo-2--verificar-después-de-programar",
+          "path": "Modo 2 · Verificar (después de programar)",
+          "line_start": 15,
+          "line_end": 19
+        },
+        {
+          "heading": "Qué entregas",
+          "level": 2,
+          "anchor": "qué-entregas",
+          "path": "Qué entregas",
+          "line_start": 20,
+          "line_end": 25
+        },
+        {
+          "heading": "Reglas",
+          "level": 2,
+          "anchor": "reglas",
+          "path": "Reglas",
+          "line_start": 26,
+          "line_end": 31
         }
       ],
       "references": [],
@@ -8208,6 +8922,73 @@
         "history": [],
         "referenced_by_proposals": []
       }
+    },
+    {
+      "id": "SKILL-GTT-SPECIALISTS",
+      "type": "skill",
+      "path": ".claude/skills/gtt-specialists/SKILL.md",
+      "title": "GTT specialists",
+      "authority": "instruction",
+      "version": "v3.0",
+      "sha256": "c814390986fd4b3b848c2ef420fb403a3579835ef114890b403c3f7305fe30c5",
+      "aliases": [],
+      "sections": [
+        {
+          "heading": "GTT specialists",
+          "level": 1,
+          "anchor": "gtt-specialists",
+          "path": "GTT specialists",
+          "line_start": 8,
+          "line_end": 70
+        },
+        {
+          "heading": "How, in four steps",
+          "level": 2,
+          "anchor": "how-in-four-steps",
+          "path": "GTT specialists > How, in four steps",
+          "line_start": 25,
+          "line_end": 38
+        },
+        {
+          "heading": "Closing a Story",
+          "level": 2,
+          "anchor": "closing-a-story",
+          "path": "GTT specialists > Closing a Story",
+          "line_start": 39,
+          "line_end": 45
+        },
+        {
+          "heading": "Rigor zones and test commands",
+          "level": 2,
+          "anchor": "rigor-zones-and-test-commands",
+          "path": "GTT specialists > Rigor zones and test commands",
+          "line_start": 46,
+          "line_end": 57
+        },
+        {
+          "heading": "When the person wants to see or change a specialist",
+          "level": 2,
+          "anchor": "when-the-person-wants-to-see-or-change-a-specialist",
+          "path": "GTT specialists > When the person wants to see or change a specialist",
+          "line_start": 58,
+          "line_end": 64
+        },
+        {
+          "heading": "You never",
+          "level": 2,
+          "anchor": "you-never",
+          "path": "GTT specialists > You never",
+          "line_start": 65,
+          "line_end": 70
+        }
+      ],
+      "references": [],
+      "referenced_by": [],
+      "relationships": [],
+      "provenance": {
+        "history": [],
+        "referenced_by_proposals": []
+      }
     }
   ],
   "concepts": {
@@ -8932,6 +9713,11 @@
     "claude code specifics": [
       "CLAUDE-INSTRUCTIONS#claude-code-specifics"
     ],
+    "closing a story": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#closing-a-story",
+      "GTT-SKILL-GTT-SPECIALISTS#closing-a-story",
+      "SKILL-GTT-SPECIALISTS#closing-a-story"
+    ],
     "codex": [
       "DOC-DOCS#codex"
     ],
@@ -9334,6 +10120,11 @@
     "gtt session memory — ade adapter contract": [
       "DOC-SESSION-ADAPTER-CONTRACT#gtt-session-memory--ade-adapter-contract"
     ],
+    "gtt specialists": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#gtt-specialists",
+      "GTT-SKILL-GTT-SPECIALISTS#gtt-specialists",
+      "SKILL-GTT-SPECIALISTS#gtt-specialists"
+    ],
     "gtt technical evidence log": [
       "GTT-EVIDENCE#gtt-technical-evidence-log"
     ],
@@ -9397,6 +10188,11 @@
     ],
     "how to read this file": [
       "BACKLOG#how-to-read-this-file"
+    ],
+    "how, in four steps": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#how-in-four-steps",
+      "GTT-SKILL-GTT-SPECIALISTS#how-in-four-steps",
+      "SKILL-GTT-SPECIALISTS#how-in-four-steps"
     ],
     "human documentation — never loaded by any agent": [
       "GTT-INDEX#human-documentation--never-loaded-by-any-agent"
@@ -9587,6 +10383,18 @@
     "mission": [
       "AGENTS#mission"
     ],
+    "mode 1 · tests first (before building)": [
+      "GTT-TESTER-EN#mode-1--tests-first-before-building"
+    ],
+    "mode 2 · verify (after building)": [
+      "GTT-TESTER-EN#mode-2--verify-after-building"
+    ],
+    "modo 1 · pruebas primero (antes de programar)": [
+      "GTT-TESTER-ES#modo-1--pruebas-primero-antes-de-programar"
+    ],
+    "modo 2 · verificar (después de programar)": [
+      "GTT-TESTER-ES#modo-2--verificar-después-de-programar"
+    ],
     "modos de instalación": [
       "GTT-INSTALLATION-ES#modos-de-instalación"
     ],
@@ -9757,6 +10565,15 @@
       "METHOD-VERTICAL-SLICE#qué-descarta",
       "METHOD-WALKING-SKELETON#qué-descarta"
     ],
+    "qué entregas": [
+      "GTT-ARCH-REVIEWER-ES#qué-entregas",
+      "GTT-CHALLENGER-ES#qué-entregas",
+      "GTT-SECURITY-ES#qué-entregas",
+      "GTT-TESTER-ES#qué-entregas"
+    ],
+    "qué entregas (sin editar nada)": [
+      "GTT-DESIGNER-ES#qué-entregas-sin-editar-nada"
+    ],
     "qué es": [
       "METHOD-DDD#qué-es",
       "METHOD-EVENT-FIRST#qué-es",
@@ -9767,6 +10584,14 @@
     ],
     "qué es un plan y qué no es": [
       "DOC-METHOD-PLANS-ES#qué-es-un-plan-y-qué-no-es"
+    ],
+    "qué haces con la idea que te pasen": [
+      "GTT-CHALLENGER-ES#qué-haces-con-la-idea-que-te-pasen"
+    ],
+    "qué no repites": [
+      "GTT-ARCH-REVIEWER-ES#qué-no-repites",
+      "GTT-DESIGNER-ES#qué-no-repites",
+      "GTT-INSPECTOR-ES#qué-no-repites"
     ],
     "qué queda solo para audit": [
       "METHOD-DDD#qué-queda-solo-para-audit",
@@ -9783,6 +10608,12 @@
       "METHOD-LAYERED#qué-reglas-agrega-a-stackmd-vista-5",
       "METHOD-VERTICAL-SLICE#qué-reglas-agrega-a-stackmd-vista-5",
       "METHOD-WALKING-SKELETON#qué-reglas-agrega-a-stackmd-vista-5"
+    ],
+    "qué revisas": [
+      "GTT-ARCH-REVIEWER-ES#qué-revisas",
+      "GTT-DESIGNER-ES#qué-revisas",
+      "GTT-INSPECTOR-ES#qué-revisas",
+      "GTT-SECURITY-ES#qué-revisas"
     ],
     "qué se chequea en el freeze": [
       "METHOD-DDD#qué-se-chequea-en-el-freeze",
@@ -9833,6 +10664,12 @@
       "SKILL-GTT-PROPOSE-CHANGE#registering-a-proposal"
     ],
     "reglas": [
+      "GTT-ARCH-REVIEWER-ES#reglas",
+      "GTT-CHALLENGER-ES#reglas",
+      "GTT-DESIGNER-ES#reglas",
+      "GTT-INSPECTOR-ES#reglas",
+      "GTT-SECURITY-ES#reglas",
+      "GTT-TESTER-ES#reglas",
       "METHOD-DDD#reglas",
       "METHOD-EVENT-FIRST#reglas",
       "METHOD-HEXAGONAL#reglas",
@@ -9875,12 +10712,23 @@
     "retrieve by identity, reconcile moves": [
       "SKILL-GTT-RETRIEVE#retrieve-by-identity-reconcile-moves"
     ],
+    "rigor zones and test commands": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#rigor-zones-and-test-commands",
+      "GTT-SKILL-GTT-SPECIALISTS#rigor-zones-and-test-commands",
+      "SKILL-GTT-SPECIALISTS#rigor-zones-and-test-commands"
+    ],
     "risks": [
       "ADR-001#risks",
       "ADR-TEMPLATE#risks"
     ],
     "rules": [
-      "GTT-GTT-SOURCES-MANIFEST#rules"
+      "GTT-ARCH-REVIEWER-EN#rules",
+      "GTT-CHALLENGER-EN#rules",
+      "GTT-DESIGNER-EN#rules",
+      "GTT-GTT-SOURCES-MANIFEST#rules",
+      "GTT-INSPECTOR-EN#rules",
+      "GTT-SECURITY-EN#rules",
+      "GTT-TESTER-EN#rules"
     ],
     "régimen de bootstrap": [
       "GTT-USAGE-ES#régimen-de-bootstrap"
@@ -9959,6 +10807,10 @@
     "speaking for gtt": [
       "ART-KIRO-STEERING-GTT-DIALOGUE#speaking-for-gtt",
       "COPILOT-COPILOT-INSTRUCTIONS#speaking-for-gtt"
+    ],
+    "specialists": [
+      "AGENTS#specialists",
+      "DOC-OPERATIONS#specialists"
     ],
     "stack & architecture map": [
       "CTX-STACK#stack--architecture-map"
@@ -10243,8 +11095,36 @@
     "what you can change here": [
       "BACKLOG#what-you-can-change-here"
     ],
+    "what you do not repeat": [
+      "GTT-ARCH-REVIEWER-EN#what-you-do-not-repeat",
+      "GTT-DESIGNER-EN#what-you-do-not-repeat",
+      "GTT-INSPECTOR-EN#what-you-do-not-repeat"
+    ],
+    "what you do with the idea you are given": [
+      "GTT-CHALLENGER-EN#what-you-do-with-the-idea-you-are-given"
+    ],
+    "what you hand back": [
+      "GTT-ARCH-REVIEWER-EN#what-you-hand-back",
+      "GTT-CHALLENGER-EN#what-you-hand-back",
+      "GTT-SECURITY-EN#what-you-hand-back",
+      "GTT-TESTER-EN#what-you-hand-back"
+    ],
+    "what you hand back (editing nothing)": [
+      "GTT-DESIGNER-EN#what-you-hand-back-editing-nothing"
+    ],
     "what you maintain": [
       "DOC-GUIDE#what-you-maintain"
+    ],
+    "what you review": [
+      "GTT-ARCH-REVIEWER-EN#what-you-review",
+      "GTT-DESIGNER-EN#what-you-review",
+      "GTT-INSPECTOR-EN#what-you-review",
+      "GTT-SECURITY-EN#what-you-review"
+    ],
+    "when the person wants to see or change a specialist": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#when-the-person-wants-to-see-or-change-a-specialist",
+      "GTT-SKILL-GTT-SPECIALISTS#when-the-person-wants-to-see-or-change-a-specialist",
+      "SKILL-GTT-SPECIALISTS#when-the-person-wants-to-see-or-change-a-specialist"
     ],
     "when the plan and the design disagree": [
       "BACKLOG#when-the-plan-and-the-design-disagree"
@@ -10292,6 +11172,11 @@
     ],
     "workspace hygiene": [
       "DOC-GUIDE#workspace-hygiene"
+    ],
+    "you never": [
+      "ART-KIRO-STEERING-GTT-SPECIALISTS#you-never",
+      "GTT-SKILL-GTT-SPECIALISTS#you-never",
+      "SKILL-GTT-SPECIALISTS#you-never"
     ]
   }
 }

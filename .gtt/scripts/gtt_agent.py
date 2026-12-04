@@ -61,6 +61,17 @@ def clean_fields(fields):
     return clean, None
 
 
+def specialist_gate(ref, clean):
+    """(what closing the Story lacks, what the profile does about it): the specialists' verdicts are asked only when the Status goes to Done."""
+    if str(clean.get("Status", "")).strip().lower() != "done":
+        return [], None
+    try:
+        import gtt_specialists as sp
+        return sp.gate(ref), sp.gate_mode()
+    except (Exception, SystemExit):
+        return [], None
+
+
 def cmd_story_set(args):
     try:
         fields = json.loads(args.fields)
@@ -82,8 +93,11 @@ def cmd_story_set(args):
         return refuse(1, problem)
     if (bl.block_sha(bl.DEFAULT, args.ref) or "") != (args.sha or ""):
         return refuse(3, f"STALE: the block of {args.ref} is not the one you read; read it again", ref=args.ref, stale=True)
+    lacks, mode = specialist_gate(args.ref, clean)
+    if lacks and mode == "refuse":
+        return refuse(5, f"{args.ref} cannot be closed yet: " + "; ".join(lacks) + ". The person can close it anyway with a reason (gtt-specialists.sh override).", ref=args.ref, lacks=lacks)
     if not args.apply:
-        reply(True, ref=args.ref, changed=sorted(clean), dry_run=True)
+        reply(True, ref=args.ref, changed=sorted(clean), dry_run=True, **({"notice": lacks} if lacks else {}))
         return 0
     changed = [name for name, value in clean.items() if bl.set_field(bl.DEFAULT, args.ref, name, value)]
     log("story.set", args.ref, args.via, args.ade)
@@ -93,7 +107,7 @@ def cmd_story_set(args):
         left = "; ".join(f["text"] for f in gf.report()["findings"] if f["ref"] == args.ref and f["plane"] == "definition")
     except (Exception, SystemExit):
         pass
-    reply(True, ref=args.ref, changed=changed, left=left, sha=bl.block_sha(bl.DEFAULT, args.ref))
+    reply(True, ref=args.ref, changed=changed, left=left, sha=bl.block_sha(bl.DEFAULT, args.ref), **({"notice": lacks} if lacks else {}))
     return 0
 
 

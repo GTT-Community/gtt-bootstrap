@@ -162,6 +162,14 @@
       "aliases": []
     },
     {
+      "id": "ART-KIRO-STEERING-GTT-SPECIALISTS",
+      "type": "instruction",
+      "path": ".kiro/steering/gtt-specialists.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
       "id": "BACKLOG",
       "type": "backlog",
       "path": "gtt-domain/backlog.md",
@@ -348,6 +356,54 @@
       "aliases": []
     },
     {
+      "id": "GTT-ARCH-REVIEWER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/arch-reviewer.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-ARCH-REVIEWER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/arch-reviewer.es.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-CHALLENGER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/challenger.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-CHALLENGER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/challenger.es.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-DESIGNER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/designer.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-DESIGNER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/designer.es.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
       "id": "GTT-EVIDENCE",
       "type": "documentation",
       "path": ".gtt/docs/evidence.md",
@@ -412,6 +468,22 @@
       "aliases": []
     },
     {
+      "id": "GTT-INSPECTOR-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/inspector.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-INSPECTOR-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/inspector.es.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
       "id": "GTT-INSTALLATION",
       "type": "documentation",
       "path": ".gtt/docs/installation.md",
@@ -428,9 +500,49 @@
       "aliases": []
     },
     {
+      "id": "GTT-SECURITY-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/security.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-SECURITY-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/security.es.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
       "id": "GTT-SKILL",
       "type": "documentation",
       "path": ".gtt/scaffold/skills/gtt-delivery/SKILL.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-SKILL-GTT-SPECIALISTS",
+      "type": "documentation",
+      "path": ".gtt/scaffold/skills/gtt-specialists/SKILL.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-TESTER-EN",
+      "type": "documentation",
+      "path": ".gtt/specialists/tester.en.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "GTT-TESTER-ES",
+      "type": "documentation",
+      "path": ".gtt/specialists/tester.es.md",
       "status": "active",
       "history": [],
       "aliases": []
@@ -631,6 +743,14 @@
       "id": "SKILL-GTT-RETRIEVE",
       "type": "skill",
       "path": ".claude/skills/gtt-retrieve/SKILL.md",
+      "status": "active",
+      "history": [],
+      "aliases": []
+    },
+    {
+      "id": "SKILL-GTT-SPECIALISTS",
+      "type": "skill",
+      "path": ".claude/skills/gtt-specialists/SKILL.md",
       "status": "active",
       "history": [],
       "aliases": []

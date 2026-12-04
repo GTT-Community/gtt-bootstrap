@@ -890,6 +890,14 @@ def notes_snapshot():
         return None
 
 
+def specialists_snapshot():
+    """The specialists of the project, their verdicts by ref and the draft waiting for the person (computed in gtt_specialists, drawn by the page).
+    Absent when the project has not built them: the page then shows no Specialists view."""
+    import gtt_specialists as sp
+    data = sp.snapshot()
+    return data if data["adopted"] else None
+
+
 def consult_snapshot():
     """The consultation thread (gtt_consult.py): the thread the person registered, the first message for a new one, the open questions as text
     for the thread and what changed in the design. Read only; None when this Bootstrap has no consultation contract."""
@@ -1312,6 +1320,7 @@ def build(root, docs=False):
         "code": safe(code_snapshot),
         "consult": safe(consult_snapshot),
         "notes": safe(notes_snapshot),
+        "specialists": safe(specialists_snapshot),
         "prefs": {k: v for k, v in prefs().items() if k in PREF_KEYS or k == "open_epics"} or None,
     }
 

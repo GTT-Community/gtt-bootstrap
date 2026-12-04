@@ -433,6 +433,21 @@ def finish(args, txn, state, reg, done_message, check=True):
     return 0
 
 
+def build_specialists():
+    """The specialists' files are the project's own, not the catalog's: written after the overlays, from the base text plus the project's layer
+    (gtt-specialists.sh). A failure is said and never undoes the overlay that was just installed."""
+    script = ".gtt/scripts/gtt-specialists.sh"
+    if not os.path.isfile(script):
+        return
+    try:
+        done = subprocess.run(["bash", script, "build", "--apply"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"gtt-ade: the specialists could not be built ({exc}); run: bash {script} build --apply", file=sys.stderr)
+        return
+    tail = (done.stdout.strip().splitlines() or [""])[-1]
+    print(("gtt-ade: " if done.returncode == 0 else "gtt-ade: NOT BUILT - ") + (tail or done.stderr.strip()[:200]))
+
+
 SESSION_FILE = "gtt-domain/session.md"
 
 
@@ -525,6 +540,7 @@ def cmd_install(args):
                       f"install it. It is yours to install: read {reg[ade]['human_setup']}")
         if done == 0:
             keep_session_out_of_git()
+            build_specialists()
         return done
     except OSError as exc:
         txn.rollback()
@@ -806,8 +822,11 @@ def update_ade(args):
                 files.pop(rel)
             elif kind == "DROP":
                 files.pop(rel)
-        return finish(args, txn, new, reg,
+        done = finish(args, txn, new, reg,
                       "gtt-ade: overlays updated; now run .gtt/scripts/gtt-validate.sh.")
+        if done == 0:
+            build_specialists()
+        return done
     except OSError as exc:
         txn.rollback()
         die(f"update failed and was rolled back: {exc}", 1)

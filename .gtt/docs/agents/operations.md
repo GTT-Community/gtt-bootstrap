@@ -282,7 +282,7 @@ of your own `In Progress`; a `--now` entry, or an accepted urgent one without a 
 (write the Story with `Origin: IDEA-n`, `triage --result work --to STORY-m`), `covered` (cite it, informative DEC), `ask`, `incorporated`
 (before the freeze), or `spec` / `arch` / `scope` / `non-goal`: write a draft in `gtt-domain/proposals/drafts/`, then
 `gtt-inbox.sh propose --file F --level arch|spec|scope --form N [--origin IDEA-n|OBS-n|STORY-n]` (opens the REV). To correct a
-registered PROP, `gtt-inbox.sh supersede PROP-n --file F`. When in doubt between two levels, the higher one. Before the freeze there
+registered PROP, `gtt-inbox.sh supersede PROP-n --file F`. Where the project has specialists, a registered `arch` or `spec` PROP is also looked at by the challenger (and the architecture reviewer when it touches modules) before the person answers its REV: `gtt-specialists.sh need challenger PROP-n`, then `context`/`record` as the skill `gtt-specialists` says; their verdicts show above the dry run when the person promotes it. When in doubt between two levels, the higher one. Before the freeze there
 are no proposals and no REV: ideas are `incorporated` into the design draft and the freeze ratifies it all.
 
 **Routes** (the level decides; the engine decides ADR or CHANGE by the files touched):
@@ -402,6 +402,18 @@ Stories being worked under an Epic that is still `Proposed`. It approves
 nothing; whether an Epic is real and current is a judgment for the `gtt-audit`
 skill.
 
+## Specialists
+
+The project has six reviewers, each a different pair of eyes on work before or after it is built: the **designer** (the next Stories, before they are built), the **challenger** (a plan, a design or a proposal, before it is approved), the **architecture reviewer** (structure, contracts, data), the **tester** (acceptance tests first, then run them), the **inspector** (a finished Story, before the commit) and the **security** reviewer. GTT writes each one into the ADEs of the project (`.claude/agents/gtt-<role>.md`, `.codex/agents/gtt-<role>.toml`, `.kiro/agents/`, `.github/agents/`...) when `gtt-ade.sh install` or `update` runs, from `.gtt/specialists/<role>.<lang>.md` plus the project's own layer in `gtt-domain/specialists/<role>.md`. `bash .gtt/scripts/gtt-specialists.sh list` says what is in force.
+
+- **A role is invoked with its context, not with the whole repository.** `gtt-specialists.sh context <role> [REF]` (or `gtt_specialist_context`) hands over what that role needs: the Story, the diff, the rules, the findings GTT already computed and the `sha` of the work as it stands. Cite those findings; do not redo them.
+- **A verdict is a record, never an approval.** When a reviewer finishes, `gtt-specialists.sh record <role> <REF> --verdict <its word> --sha <sha> --apply` (or `gtt_verdict_record`) appends one line to `gtt-domain/verdicts.jsonl`, a chain that cannot be edited without breaking. It is refused if the work changed since the context was read. A pass holds for that version of the work only; a new change asks again. Two stops in a row on the same Story open a question for the person: there is no third round.
+- **The gate is the project's profile.** At the light profile a Story closed without its inspector's verdict only gets a notice; at the others `gtt-backlog.sh set ... Status=Done` refuses until the verdict exists and does not stop the work. Only the person can let a stopped Story go on: `gtt verdict override STORY-n --reason "..."`, or from Sonar.
+- **A reviewer is read only.** It does not edit code (the tester writes test files only). Where the ADE restricts tools it is enforced; where it cannot (Codex, OpenHands) the role is an instruction and says so in Sonar. A reviewer's text can be tightened for the project, never widened.
+- **Adjusting one is the person's act, with your help.** If they ask to change how a reviewer works ("always cite the section", "the security reviewer must check our tenant isolation"), write the text and stage it with `gtt-specialists.sh propose <role> --file <file> --apply`. Never `apply` it and never write `gtt-domain/specialists/`: the person reads what would change in Sonar (Specialists) or with `gtt specialist apply <role>`, and the yes is bound to what they read.
+- **Zones of rigor** are declared by the person in a `gtt-specialists` block of `stack.md` (a glob and the reviewers it asks for). A change that touches one needs that reviewer's verdict before the Story closes.
+- **A verdict never ratifies.** Approving an Epic, promoting, running and freezing stay the person's, with or without verdicts; the verdicts only show next to them.
+
 ## Delivery planning
 
 GTT plans and watches delivery time; it does not launch agents. In `.gtt/docs/delivery.md`.
@@ -429,6 +441,8 @@ GTT plans and watches delivery time; it does not launch agents. In `.gtt/docs/de
 | `gtt_applied` | marks an answer of the person as applied, saying where | `gtt-pending.sh done` |
 | `gtt_triage`, `gtt_propose` | add your triage line; register a proposal you drafted | `gtt-inbox.sh triage` and `propose` |
 | `gtt_run_plan` | writes, checks and generates a RUN; the answer carries the one command to hand over | `gtt-run.sh new` and a hand-edited plan |
+| `gtt_specialist_context`, `gtt_verdicts` | read what a reviewer needs for a Story or Epic (with the sha to record against), and the verdicts already recorded | `gtt-specialists.sh context` and `verdicts` |
+| `gtt_verdict_record`, `gtt_specialist_propose` | record what a reviewer found; stage a draft of how a reviewer should work in this project (the person applies it) | `gtt-specialists.sh record` and `propose` |
 
 Prefer them whenever they are connected: the Bootstrap validates what you send with the same rules as the scripts, and each act leaves one line in the activity journal with the door (`mcp`) and your ADE, never its content. Without the server, the scripts and the files are still the way, as ever. No tool answers for the person, records their answer, approves, promotes, runs, undoes or freezes: the catalog offers no such operation to this door, and `gtt-conformance.sh mcp` fails if one appears.
 

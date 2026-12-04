@@ -348,6 +348,12 @@ When the `gtt` MCP server is connected (tools named `gtt_...`), use it for your 
 
 In `.gtt/docs/agents/operations.md` → *The gtt tools*.
 
+## Specialists
+
+Six reviewers (designer, challenger, architecture reviewer, tester, inspector, security) look at work the author did not write; their verdicts are recorded in a chain GTT can check, and a verdict never approves anything. Ask for the one a task needs with `bash .gtt/scripts/gtt-specialists.sh context <role> [REF]`, record its finding with `record`, and never apply the project's adjustments of them: stage a draft with `propose` and the person applies it.
+
+In `.gtt/docs/agents/operations.md` → *Specialists*.
+
 ## Disk and work copies
 
 Before creating a work copy (a Git worktree) or launching agents in parallel, run `bash .gtt/scripts/gtt-disk.sh check`; when an agent or a Story ends, remove its merged, clean copy with `gtt-disk.sh prune <path> --apply`. By default at most 3 work copies, 15 GB and 10 GB free. It never blocks ordinary work, and only the human changes the limits (`gtt-disk.sh set`).

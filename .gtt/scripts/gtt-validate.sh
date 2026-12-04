@@ -224,6 +224,11 @@ if [ -f .gtt/scripts/gtt_skills.py ]; then
   run_check "gtt-skills.sh check (skill mirrors)" bash .gtt/scripts/gtt-skills.sh check
 fi
 
+# Specialists: the file each ADE reads says what the base text and the project's layer say, and the verdict ledger is intact.
+if [ -f .gtt/scripts/gtt_specialists.py ]; then
+  run_check "gtt-specialists.sh check (specialists)" bash .gtt/scripts/gtt-specialists.sh check
+fi
+
 # Delivery Planning: the declared plan is consistent (silent for a project that never declared one).
 if [ -f .gtt/scripts/gtt_delivery.py ]; then
   bash .gtt/scripts/gtt-delivery.sh check >/tmp/gtt-validate-delivery.$$ 2>&1

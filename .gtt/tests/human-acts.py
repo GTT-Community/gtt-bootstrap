@@ -29,7 +29,7 @@ check, bash, write, git, commit, tree_hash = acc.check, acc.bash, acc.write, acc
 COVERED = {"freeze", "epic.approve", "promotion.apply", "promotion.undo", "governance.accept", "governance.reject",
            "governance.defer", "change.request", "proposal.withdraw", "pending.answer", "run.execute",
            "idea.add", "idea.park", "idea.drop", "inbox.add", "inbox.park", "inbox.reopen", "inbox.reject", "inbox.drop",
-           "inbox.priority", "adr.new", "adr.adopt", "inbox.migrate", "backlog.set"}
+           "inbox.priority", "adr.new", "adr.adopt", "inbox.migrate", "backlog.set", "specialist.apply", "verdict.override"}
 
 
 def human_acts(project):
@@ -245,6 +245,18 @@ def sha_of(p, ref):
     return out.stdout.strip()
 
 
+def specialist_acts_rule(project, tmp):
+    print("[specialists] changing a reviewer and closing without its verdict are the person's; asking for a draft and recording a verdict are not")
+    sys.path.insert(0, os.path.join(project, ".gtt", "scripts"))
+    import gtt_protect
+    for act in ("apply inspector --confirmed-by-human --confirmed --dry-sha X", "override STORY-001 --reason because --confirmed-by-human --confirmed"):
+        command = "bash .gtt/scripts/gtt-specialists.sh " + act
+        check(gtt_protect.decide_units(project, command) is not None, f"S1 {act.split()[0]}: an agent running it is denied")
+    for act in ("propose inspector --file d.md --apply", "record inspector STORY-001 --verdict APPROVED --sha abc --apply", "need inspector STORY-001", "build --apply"):
+        command = "bash .gtt/scripts/gtt-specialists.sh " + act
+        check(gtt_protect.decide_units(project, command) is None, f"S1 {act.split()[0]}: the agent's own work is not denied")
+
+
 def refusals_change_nothing(project, tmp):
     print("[acts] a refused act leaves every file as it was")
     p, rc, out = design_project(project, tmp, "rf")
@@ -317,7 +329,7 @@ def main():
     project = os.path.abspath(args.project)
     tmp = tempfile.mkdtemp(prefix="gtt-human-acts-")
     try:
-        for scenario in (declared_acts, freeze_rule, one_confirmation, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, refusals_change_nothing):
+        for scenario in (declared_acts, freeze_rule, one_confirmation, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, specialist_acts_rule, refusals_change_nothing):
             scenario(project, tmp)
     finally:
         if args.keep:

@@ -835,6 +835,7 @@ var ICONS = {
   plan: "M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6",
   inbox: "M4 13l2.6-8h10.8L20 13v6H4zM4 13h4.5a3.5 3.5 0 0 0 7 0H20",
   notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
+  specialists: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4",
   activity: "M3 12h4l3-8 4 16 3-8h4",
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
   health: "M12 3l8 3v5c0 5-3.4 8.6-8 10-4.600-1.400-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5",
@@ -1291,6 +1292,7 @@ function topBar2(view, snap) {
     var tabHelp = { portfolio: L("Todos tus proyectos de un vistazo", "All your projects at a glance"), plan: L("Épicas e historias: cuánto falta y qué te espera", "Epics and Stories: how much is left and what waits for you"),
       inbox: L("Por donde entran los cambios al diseño", "Where changes to the design come in"), activity: L("Quién hizo qué y en qué trabaja el agente ahora", "Who did what and what the agent works on now"),
       notes: L("Tu cuaderno: lo que anotas antes de lanzarlo como idea", "Your notebook: what you write down before launching it as an idea"),
+      specialists: L("Los revisores del proyecto, sus veredictos y cómo ajustarlos", "The project's reviewers, their verdicts and how to adjust them"),
       code: L("Lo construido frente al diseño", "What was built against the design"), health: L("Lo que GTT detectó solo, y de quién es", "What GTT detected by itself, and whose it is"),
       design: L("Los documentos que mandan, y las decisiones", "The documents that rule, and the decisions"), help: L("Qué es cada vista y las palabras que verás", "What each view is and the words you will meet") };
     var a = h("a", { href: href, title: tabHelp[id] || "" }, icon(id), h("span", { class: "tl-t", text: label }), count ? h("b", { class: amber ? "amber" : "", text: count }) : null);
@@ -1301,7 +1303,8 @@ function topBar2(view, snap) {
   var tabs = [];
   if (OK.length > 1) tabs.push(tab("portfolio", L("portafolio", "portfolio")));
   var nf = snap ? freshItems(snap).length : 0;
-  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), snap && snap.notes ? tab("notes", L("notas", "notes")) : null, tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
+  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), snap && snap.notes ? tab("notes", L("notas", "notes")) : null,
+    snap && snap.specialists ? tab("specialists", L("especialistas", "specialists")) : null, tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
     tab("health", L("salud", "health"), hn.n, hn.amber), tab("design", L("diseño", "design")), tab("help", L("guía", "guide")));
   var paused = st.pause === "1";
   var mode = snap && editable(snap) ? h("span", { class: "edit", text: L("editable", "editable") }) : h("span", { class: "edit ro", text: L("solo lectura", "read only") });
@@ -1626,6 +1629,12 @@ var QUIET = {
   "DEF-ANSWER-TO-APPLY": { a: 1, t: ["Respuestas tuyas por aplicar", "Your answers still to apply"], w: ["Ya respondiste: tu parte está hecha.", "You already answered: your part is done."], g: ["Se va cuando el agente aplica la respuesta, en tu próximo mensaje.", "It leaves when the agent applies the answer, at your next message."] },
   "DEF-INBOX-UNTRIAGED": { a: 1, t: ["Ideas sin tratar", "Ideas not triaged"], w: ["El agente las trata en su próximo punto de corte.", "The agent triages them at its next cut point."], g: ["Se va cuando el agente la convierte en propuesta o la responde.", "It leaves when the agent turns it into a proposal or answers it."] },
   "DEF-INBOX-LEVEL": { a: 1, t: ["Propuestas sin nivel confirmado", "Proposals with no confirmed level"], w: ["Falta un dato que pone el agente.", "A datum the agent fills is missing."], g: ["Se va cuando el agente la reemplaza con su nivel real.", "It leaves when the agent replaces it with its real level."] },
+  "QA-STORY-NO-REVIEW": { a: 1, t: ["Historias cerradas sin la revisión del inspector", "Stories closed without the inspector's review"], w: ["Es una revisión que pide el agente; no frena nada tuyo.", "It is a review the agent asks for; it holds nothing of yours."], g: ["Se va cuando el inspector registra su veredicto sobre el cambio.", "It leaves when the inspector records a verdict on the change."] },
+  "QA-STORY-STOP": { a: 1, t: ["Historias que un especialista detuvo", "Stories a specialist stopped"], w: ["Lo que encontró va antes de cerrar: es trabajo del agente.", "What it found comes before closing: the agent's work."], g: ["Se va cuando el agente corrige y el especialista aprueba esa versión del trabajo.", "It leaves when the agent fixes it and the specialist passes that version of the work."] },
+  "QA-ZONE-NO-REVIEW": { a: 1, t: ["Cambios en una zona de rigor sin revisar", "Changes in a rigor zone not reviewed"], w: ["La zona la declaraste tú; la revisión la pide el agente.", "You declared the zone; the agent asks for the review."], g: ["Se va cuando el especialista de la zona registra su veredicto.", "It leaves when the zone's specialist records a verdict."] },
+  "QA-ESCALATED": { a: 0, t: ["Historias detenidas dos veces seguidas", "Stories stopped twice in a row"], w: ["No hay tercera ronda: la decisión es tuya.", "There is no third round: the decision is yours."], g: ["Se va cuando decides en la pregunta que se abrió, o autorizas que siga con una razón escrita.", "It leaves when you decide in the question that was opened, or let it go on with a written reason."] },
+  "QA-LEDGER-BROKEN": { a: 0, t: ["Archivo de veredictos editado a mano", "Verdicts file edited by hand"], w: ["La cadena de veredictos ya no coincide consigo misma; nadie registra sobre ella.", "The verdict chain no longer matches itself; nobody records over it."], g: ["Se va cuando restauras el archivo desde Git.", "It leaves when you restore the file from Git."] },
+  "DEF-STORY-REVIEW": { a: 1, t: ["Historias con reparos del diseñador", "Stories with the designer's remarks"], w: ["Hay algo que resolver antes de construirla; es trabajo del agente.", "There is something to settle before building it; the agent's work."], g: ["Se va cuando el agente lo resuelve y el diseñador revisa de nuevo.", "It leaves when the agent settles it and the designer reviews again."] },
   "DEF-INBOX-NO-PACKAGE": { a: 1, t: ["Propuestas aceptadas por preparar", "Accepted proposals to prepare"], w: ["Ya la aceptaste: sigue el agente.", "You accepted it already: the agent goes next."], g: ["Se va cuando el agente prepara su paquete.", "It leaves when the agent prepares its package."] },
   "DEF-INBOX-PACKAGE-STALE": { a: 1, t: ["Paquetes desactualizados", "Packages out of date"], w: ["El borrador cambió después: el agente rehace el paquete.", "The draft changed afterwards: the agent rebuilds the package."], g: ["Se va cuando el agente lo prepara de nuevo.", "It leaves when the agent prepares it again."] },
   "DEF-WORK-NO-STORY": { a: 1, t: ["Código cambiando sin una historia en curso", "Code changing with no Story in progress"], w: ["Recién empezó; si sigue, pasa a alerta.", "It just started; if it goes on, it becomes an alert."], g: ["Se va cuando una historia queda en curso o el código deja de cambiar.", "It leaves when a Story is in progress or the code stops changing."] },
@@ -2627,6 +2636,91 @@ function viewNotes() {
   return main;
 }
 
+/* ---------- Specialists: the project's reviewers, what each one found, and how to adjust them (the person applies; the agent drafts) ---------- */
+var SPEC_MSG = {};
+function specWord(code) {
+  return { pass: L("pasa", "pass"), concerns: L("con reparos", "concerns"), stop: L("detiene", "stop"), override: L("la persona lo autorizó", "the person allowed it") }[code] || code;
+}
+function specVerdictLine(v) {
+  var held = v.holds === false ? L(" · de una versión anterior del trabajo", " · of an earlier version of the work") : "";
+  var by = v.source === "relayed" ? L("otro motor", "another engine") : v.source === "hook" ? L("registrado por el motor", "recorded by the engine") : v.source === "human" ? L("persona", "person") : L("lo declara el agente", "the agent says so");
+  return specWord(v.verdict) + " · " + (v.scale ? v.scale + " · " : "") + by + held;
+}
+function specRoleCard(snap, sp, role) {
+  var card = h("section", { class: "panel spec" }, h("div", { class: "headrow" }, h("h2", { class: "sec", text: role.label || role.id }),
+    h("span", { class: "tag" + (role.project_text ? "" : " hollow"), text: role.project_text ? L("ajustado para este proyecto", "adjusted for this project") : L("texto base", "base text") })));
+  card.appendChild(h("p", { text: (role.when && (role.when[snap.lang === "en" ? "en" : "es"])) || "" }));
+  var ades = (role.lands || []).map(function (a) {
+    var how = a.restricts_tools === true ? L("subagente con herramientas limitadas", "subagent with limited tools") : a.native ? L("solo instrucción: este motor no limita sus herramientas", "instruction only: this engine does not restrict its tools") : L("solo instrucción", "instruction only");
+    return h("span", { class: "tag" + (a.restricts_tools === true ? "" : " hollow"), title: a.path, text: a.name + " · " + how });
+  });
+  card.appendChild(h("div", { class: "lands" }, ades));
+  var acts = h("div", { class: "row actions" });
+  acts.appendChild(claudeAsk(L("Pedir revisión", "Request review"),
+    L("Corre el especialista «" + role.id + "» sobre ", "Run the specialist “" + role.id + "” on ") + "STORY-?" + L(". Usa gtt_specialist_context para leer su contexto y registra el veredicto con verdict.record.", ". Use gtt_specialist_context to read its context and record the verdict with verdict.record.")));
+  acts.appendChild(claudeAsk(L("Ajustar con mi agente", "Adjust with my agent"),
+    L("Quiero ajustar al especialista «" + role.id + "» para este proyecto: ", "I want to adjust the specialist “" + role.id + "” for this project: ") +
+    L("[escribe aquí lo que quieres cambiar]. Redáctalo como borrador con specialist.propose (no lo apliques: yo lo reviso y lo aplico en Sonar). Solo puede restringir, nunca ampliar lo que puede hacer.", "[write here what you want to change]. Draft it with specialist.propose (do not apply it: I review it and apply it in Sonar). It may only narrow, never widen, what the role can do.")));
+  card.appendChild(acts);
+  if (role.draft) {
+    var d = role.draft, msg = SPEC_MSG[role.id];
+    var box = h("div", { class: "form agent" }, h("div", { class: "k", text: L("Borrador esperando tu decisión", "Draft waiting for your decision") }));
+    if (d.problems && d.problems.length) box.appendChild(h("ul", null, d.problems.map(function (x) { return h("li", { class: "miss", text: x }); })));
+    box.appendChild(h("pre", { class: "diff", text: d.preview || d.text }));
+    if (editable(snap) && !(d.problems && d.problems.length)) {
+      var go = h("button", { type: "button", class: "btn pri", text: L("Aplicar a este proyecto", "Apply to this project"), on: { click: function () {
+        go.disabled = true;
+        ACT("specialist.apply", { role: role.id, dry_sha: d.sha }).then(function (r) {
+          SPEC_MSG[role.id] = r.ok ? L("Aplicado. Queda en gtt-domain/specialists/ y se versiona con el proyecto.", "Applied. It lives in gtt-domain/specialists/ and is versioned with the project.")
+            : (r.status === 409 ? L("El borrador cambió mientras lo mirabas: recarga y revísalo otra vez.", "The draft changed while you looked at it: reload and review it again.") : (r.body && r.body.error) || L("No se pudo aplicar.", "Could not apply."));
+          render();
+        });
+      } } });
+      box.appendChild(go);
+    } else if (!editable(snap)) {
+      box.appendChild(h("p", { class: "small", text: L("Esta página es de solo lectura: ábrela con `gtt sonar` para aplicar el borrador.", "This page is read only: open it with `gtt sonar` to apply the draft.") }));
+    }
+    if (msg) box.appendChild(h("p", { class: "small", text: msg }));
+    card.appendChild(box);
+  } else if (SPEC_MSG[role.id]) card.appendChild(h("p", { class: "small", text: SPEC_MSG[role.id] }));
+  var det = h("details", null, h("summary", { text: L("Ver el texto", "See the text") }));
+  var lang = snap.lang === "en" ? "en" : "es";
+  var base = role.base && role.base[lang];
+  if (base) det.appendChild(h("pre", { class: "diff", text: base.body }));
+  if (role.project_text) { det.appendChild(h("div", { class: "k", text: L("Lo que este proyecto añade", "What this project adds") })); det.appendChild(h("pre", { class: "diff", text: role.project_text })); }
+  card.appendChild(det);
+  return card;
+}
+function viewSpecialists() {
+  var snap = currentSnap(); if (!snap) return h("main", null, h("div", { class: "empty", text: T.noRepos }));
+  var sp = snap.specialists;
+  var main = h("main", null, h("div", { class: "headblock" }, h("div", { class: "headrow" }, h("h1", { text: L("Especialistas", "Specialists") }), h("span", { class: "small", text: snap.repo.name }))));
+  main.appendChild(howTo("specialists",
+    L("Los revisores del proyecto: un diseñador adelantado, un retador, un revisor de arquitectura, un probador, un inspector y un revisor de seguridad.", "The project's reviewers: a design-ahead designer, a challenger, an architecture reviewer, a tester, an inspector and a security reviewer."),
+    L("Para que el trabajo lo mire alguien que no lo escribió, con el mismo criterio cada vez, y que ese veredicto quede anotado donde GTT lo pueda comprobar.", "So work is looked at by someone who did not write it, with the same criterion every time, and that verdict is recorded where GTT can check it."),
+    [L("Cada especialista se instala en tu agente (Claude, Codex, Kiro…) con un texto base de GTT y, si quieres, un ajuste de este proyecto.", "Each specialist is installed in your agent (Claude, Codex, Kiro…) with a base text from GTT and, if you want, an adjustment for this project."),
+     L("«Pedir revisión» escribe el pedido en el prompt: lo lees y lo envías.", "“Request review” writes the request in the prompt: you read it and send it."),
+     L("«Ajustar con mi agente» le pide un borrador. Tú lees lo que cambia y lo aplicas aquí; el ajuste solo puede restringir al especialista, nunca darle más permisos.", "“Adjust with my agent” asks for a draft. You read what changes and apply it here; an adjustment can only narrow the specialist, never give it more permissions."),
+     L("Un veredicto nunca aprueba nada: lo que ratifica sigue siendo tuyo.", "A verdict never approves anything: what ratifies is still yours.")],
+    null, [[L("qué no es", "what it is not"), L("No es un permiso ni una aprobación. Si un veredicto frena una historia, solo tú puedes autorizar que siga, con una razón escrita.", "It is not a permission or an approval. If a verdict stops a Story, only you can let it go on, with a written reason.")]]));
+  if (!sp) { main.appendChild(h("div", { class: "panel empty", text: L("Este proyecto todavía no tiene especialistas: actualízalo con `gtt update`.", "This project has no specialists yet: update it with `gtt update`.") })); return main; }
+  var gateWord = { light: L("avisa", "notifies"), standard: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict"), strict: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict") }[sp.gate] || sp.gate;
+  main.appendChild(h("div", { class: "panel", style: "padding:12px 18px" }, h("span", { text: L("Perfil ", "Profile ") + (sp.profile || "-") + " · " + gateWord + " · " + sp.count + L(" veredictos", " verdicts")
+    + (sp.ledger_intact ? "" : L(" · EL REGISTRO NO COINCIDE CONSIGO MISMO: revísalo", " · THE LEDGER DOES NOT MATCH ITSELF: check it")) })));
+  (sp.roles || []).forEach(function (r) { main.appendChild(specRoleCard(snap, sp, r)); });
+  var refs = Object.keys(sp.by_ref || {}).sort();
+  if (refs.length) {
+    var box = h("section", { class: "panel" }, h("h2", { class: "sec", text: L("Veredictos por historia o Epic", "Verdicts by Story or Epic") }));
+    refs.slice(0, 60).forEach(function (ref) {
+      var roles = sp.by_ref[ref];
+      box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=plan&q=" + encodeURIComponent(ref), text: ref }),
+        h("div", { class: "grow2" }, Object.keys(roles).sort().map(function (k) { return h("div", { class: "small", text: k + ": " + specVerdictLine(roles[k]) }); }))));
+    });
+    main.appendChild(box);
+  }
+  return main;
+}
+
 /* ---------- Activity: one block per day, everything together, filtered by who did it ---------- */
 function actorKey(e) { return e.actor === "agent" ? "claude" : e.actor === "human" ? "human" : e.actor === "gtt" ? "gtt" : "none"; }
 function viewActivity() {
@@ -3058,7 +3152,7 @@ function render() {
   applyTheme();
   var st = readHash(); var snap = currentSnap();
   var view = st.view || (OK.length > 1 && !st.repo ? "portfolio" : "plan");
-  if (["plan", "inbox", "notes", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
+  if (["plan", "inbox", "notes", "specialists", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
   if (view === "portfolio" && OK.length < 2) view = "plan";
   var app = document.getElementById("app");
   var focus = document.activeElement && document.activeElement.id;
@@ -3072,7 +3166,7 @@ function render() {
   var wbar = snap ? awaitingBar(snap) : null; if (wbar) app.appendChild(wbar);
   var mbar = view === "plan" || view === "inbox" ? modeBar(snap) : null; if (mbar) app.appendChild(mbar);
   var banner = staleBanner();
-  var page = view === "plan" ? viewPlan() : view === "inbox" ? viewInbox() : view === "notes" ? viewNotes() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
+  var page = view === "plan" ? viewPlan() : view === "inbox" ? viewInbox() : view === "notes" ? viewNotes() : view === "specialists" ? viewSpecialists() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
   if (banner && !SERVED) page.insertBefore(banner, page.firstChild);
   app.appendChild(page);
   if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); if (sel && el.setSelectionRange && (el.tagName === "TEXTAREA" || el.type === "text")) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }

@@ -843,6 +843,12 @@ def _cmd_approve(args):
     import hashlib
     print("Fingerprint  Epic " + hashlib.sha256(json.dumps(epic["fields"], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
           + " · design " + hashlib.sha256(design["text"].encode("utf-8")).hexdigest()[:12] + "  (it changes if anything you are approving changes)")
+    try:
+        import gtt_specialists
+        for line in gtt_specialists.standing_lines([args.epic]):
+            print(line)                                  # what the reviewers said about this Epic: it does not stop the approval
+    except Exception:
+        pass
     already = bool(epic["fields"].get("Approved")) and re.search(r"\*\*Status:\*\*\s*Approved", design["text"]) is not None
     if already:
         print(f"{args.epic} is already approved ({epic['fields'].get('Approved')}). Nothing to do.")

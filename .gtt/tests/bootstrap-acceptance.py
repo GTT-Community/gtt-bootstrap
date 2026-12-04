@@ -1205,9 +1205,9 @@ def protection_hooks(project, tmp):
           and ".agents/hooks.json" in reg["antigravity"]["owned_paths"] and listing.count("realtime-hook-unverified") == 5,
           "the registry states every such hook as shipped but unverified - no ADE is credited with a guarantee it has not proven")
     check(reg["kiro"]["enforcement"] == "realtime-hook-unverified" and reg["copilot"]["enforcement"] == "realtime-hook-unverified"
-          and reg["copilot"]["owned_paths"] == [".github/instructions/gtt.instructions.md", ".github/hooks/gtt-protect.json", ".github/skills/gtt-delivery/SKILL.md"]
-          and reg["codex"]["enforcement"] == "ci-gate" and reg["codex"]["owned_paths"] == [".agents/skills/gtt-delivery/SKILL.md"],
-          "Kiro and Copilot leave `ci-gate` for a hook that is shipped and unverified; Copilot owns its instructions, its hook and the delivery skill under .github/ and nothing else there; Codex owns only the skill")
+          and reg["copilot"]["owned_paths"] == [".github/instructions/gtt.instructions.md", ".github/hooks/gtt-protect.json", ".github/skills/gtt-delivery/SKILL.md", ".github/skills/gtt-specialists/SKILL.md"]
+          and reg["codex"]["enforcement"] == "ci-gate" and reg["codex"]["owned_paths"] == [".agents/skills/gtt-delivery/SKILL.md", ".agents/skills/gtt-specialists/SKILL.md"],
+          "Kiro and Copilot leave `ci-gate` for a hook that is shipped and unverified; Copilot owns its instructions, its hook and the two skills under .github/ and nothing else there; Codex owns only the two skills")
 
 
 def registry_safety(project, tmp):

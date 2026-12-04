@@ -498,6 +498,12 @@
     "null"
    ]
   },
+  "specialists": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
   "signals": {
    "type": "array",
    "items": {

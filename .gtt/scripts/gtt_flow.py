@@ -798,6 +798,12 @@ def _cmd_promote(args):
         return 2
     print("@gtt · Promotion")
     print(f"Set: {args.name} - {spec.get('reason', '(no reason given)')}")
+    try:
+        import gtt_specialists
+        for line in gtt_specialists.standing_lines([spec["origin"]] if spec.get("origin") else []):
+            print(line)                                  # what the reviewers said about the proposal: it does not stop the promotion
+    except Exception:
+        pass
     diffs = {}
     for entry in spec["files"]:
         diffs[entry["to"]], added, removed = diff_of(os.path.join(folder, entry["from"]), entry["to"])
