@@ -3043,7 +3043,11 @@ function modeBar(snap) {
   } else if (SERVED) {
     bar.appendChild(h("span", { class: "mline", text: L("Este proyecto necesita actualizar GTT para poder editar desde aquí.", "This project needs a GTT update before it can be edited from here.") }));
   } else {
-    bar.appendChild(h("span", { class: "mline" }, L("Para responder desde la página: ", "To answer from the page: "), cmdLine("cd '" + String(snap.repo.path).replace(/'/g, "'\\''") + "' && gtt sonar")));
+    // Opened without the person's session (a link from the chat, a file): the command that reopens THIS very place with the session.
+    var here = location.hash.replace(/^#\/?/, "").split("&").filter(function (x) { return x && x.indexOf("repo=") !== 0; }).join("&");
+    var at = /^view=[a-z]{1,16}(&|$)/.test(here) && here !== "view=plan" ? " --at '" + here.replace(/'/g, "") + "'" : "";
+    bar.appendChild(h("span", { class: "mline" }, L("Esta pestaña no se abrió con tu sesión. Para responder aquí, en este mismo punto: ", "This tab was not opened with your session. To answer here, at this very place: "),
+      cmdLine("cd '" + String(snap.repo.path).replace(/'/g, "'\\''") + "' && gtt sonar" + at)));
   }
   return bar;
 }

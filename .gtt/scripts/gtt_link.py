@@ -39,6 +39,19 @@ def _review_entry(number):
     return None
 
 
+def _review_open(number):
+    """True while the review still waits for the person: its card in the Plan holds the options (accept, urgent, low, park, reject)."""
+    try:
+        import gtt_pending
+        contract = gtt_pending.contract()
+        for event in gtt_pending.events(contract):
+            if event["kind"] == "REV" and int(event["number"]) == int(number):
+                return not event["attended"] and not event["answered"]
+    except Exception:
+        return False
+    return False
+
+
 def route(ref):
     """The address inside Sonar's page for a ref (`view=...&...`), or None when Sonar has no place for it."""
     r = ref.strip()
@@ -48,6 +61,9 @@ def route(ref):
         return f"view=inbox&card={quote(r)}"
     m = re.fullmatch(r"REV-(\d+)", r)
     if m:
+        if _review_open(m.group(1)):                   # waiting: the card with the buttons, not the entry's page (which only parks or rejects)
+            name = f"REV-{int(m.group(1)):03d}"
+            return f"view=plan&n={quote(name)}&at=need-{quote(name)}"
         entry = _review_entry(m.group(1))
         return f"view=inbox&card={quote(entry)}" if entry else "view=inbox"
     if re.fullmatch(r"(?:ASK|DEC)-\d+", r):
@@ -145,7 +161,7 @@ def main(argv):
         return 0
     found, available = links(refs)
     if not available:
-        print("gtt-link: Sonar is not running for this project: the person raises it with `gtt sonar` (no link was made).  |  Sonar no está levantado para este proyecto: se levanta con `gtt sonar`.", file=sys.stderr)
+        print("gtt-link: Sonar is not running for this project: the person raises it with `gtt sonar`, or lands on the card with `gtt sonar --at REF` (no link was made).  |  Sonar no está levantado para este proyecto: se levanta con `gtt sonar`, o abre la tarjeta con `gtt sonar --at REF`.", file=sys.stderr)
         return 0
     if as_json:
         print(json.dumps({"schema": 1, "links": [{"ref": r, "url": u} for r, u in found]}, indent=2, ensure_ascii=False))

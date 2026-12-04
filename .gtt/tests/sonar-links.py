@@ -168,14 +168,29 @@ def main():
         server = sonar([mark])
         announce(home, mark, server.server_address[1])
         rc, out, err = link(p, rev, home=home)
-        check(f"{rev} opens the card of {prop}", f"card={prop}" in out, out + err)
+        check(f"{rev}, while it waits, opens its own card in the Plan (the one with the options), not the entry's page", f"n={rev}" in out and f"at=need-{rev}" in out, out + err)
         os.environ["GTT_HOME"] = home
         rc, out, err = bash(p, ".gtt/scripts/gtt-pending.sh", "show")
-        check("the pending batch carries the link of each question", "↳ Sonar:" in out and f"card={prop}" in out, out[-500:])
+        check("the pending batch carries the link of each question", "in Sonar: http" in out and f"need-{rev}" in out, out[-500:])
+        check("a review says what it is, what is asked and where to answer, without the engine's sha, route or heading",
+              f"Proposal {prop} · review {rev}" in out and "What do I do with it?" in out and "How to answer: write" in out
+              and "sha:" not in out and "Route:" not in out and "# REV-" not in out, out[-900:])
         stop(server)
         server = None
         rc, plain, err = bash(p, ".gtt/scripts/gtt-pending.sh", "show")
-        check("with Sonar not running the batch carries no link line", "↳ Sonar:" not in plain and "REV-" in plain, plain[-300:])
+        check("with Sonar not running the batch gives the one command that opens its card with the person's session, and no address",
+              f"gtt sonar --at {rev}" in plain and "http://" not in plain, plain[-400:])
+        rc, line, err = bash(p, ".gtt/scripts/gtt-pending.sh", "notice")
+        check("the one-line notice says what is being asked and what the recommended option does, not a bare number",
+              f"Proposal {prop}" in line and "I recommend option 1 (Accept" in line, line)
+
+        server = sonar([mark])
+        announce(home, mark, server.server_address[1])
+        rc, o, e = bash(p, ".gtt/scripts/gtt-pending.sh", "answer", rev.split("-")[1].lstrip("0") or "0", "1", "--confirmed-by-human")
+        rc, out, err = link(p, rev, home=home)
+        check(f"once {rev} is answered its link is the entry's page, where it now lives", f"card={prop}" in out and "need-" not in out, o + e + out + err)
+        stop(server)
+        server = None
 
         # K5 ----------------------------------------------------------------------------------------------------
         print("K5  the contract every ADE reads")

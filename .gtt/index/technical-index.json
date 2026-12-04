@@ -165,7 +165,7 @@
       "title": "AGENTS.md — GTT Bootstrap Agent Contract",
       "authority": "instruction",
       "version": "v3.0",
-      "sha256": "60b9de93cf881526fcc87e38fd39e307be01a7f36da02d0371d6c51839bab758",
+      "sha256": "c6e6bd16c39beec0692e4614f721df1f392161c3e78ba7ea12a566fd9d8b20c3",
       "aliases": [],
       "sections": [
         {
@@ -3443,7 +3443,7 @@
       "title": "Working inside a governed project",
       "authority": "human-reference",
       "version": "v3.0",
-      "sha256": "62cb19aa0222e1c2af3452ae42e5fd30ece13e540814cdc383ec6489b98397ca",
+      "sha256": "07fa9094aa5e4ceec67153e0ccd87654612b79bdfd74a261a3b35c01c8dc69ce",
       "aliases": [],
       "sections": [
         {
@@ -3452,7 +3452,7 @@
           "anchor": "working-inside-a-governed-project",
           "path": "Working inside a governed project",
           "line_start": 1,
-          "line_end": 584
+          "line_end": 585
         },
         {
           "heading": "Working without unnecessary interruption",
@@ -3564,63 +3564,63 @@
           "anchor": "simple-execution",
           "path": "Working inside a governed project > Simple execution",
           "line_start": 439,
-          "line_end": 453
+          "line_end": 454
         },
         {
           "heading": "Why a freeze or a promotion is refused, and what keeps it from failing late",
           "level": 2,
           "anchor": "why-a-freeze-or-a-promotion-is-refused-and-what-keeps-it-from-failing-late",
           "path": "Working inside a governed project > Why a freeze or a promotion is refused, and what keeps it from failing late",
-          "line_start": 454,
-          "line_end": 468
+          "line_start": 455,
+          "line_end": 469
         },
         {
           "heading": "Pending events",
           "level": 2,
           "anchor": "pending-events",
           "path": "Working inside a governed project > Pending events",
-          "line_start": 469,
-          "line_end": 483
+          "line_start": 470,
+          "line_end": 484
         },
         {
           "heading": "Domain migration",
           "level": 2,
           "anchor": "domain-migration",
           "path": "Working inside a governed project > Domain migration",
-          "line_start": 484,
-          "line_end": 515
+          "line_start": 485,
+          "line_end": 516
         },
         {
           "heading": "Consultation thread",
           "level": 2,
           "anchor": "consultation-thread",
           "path": "Working inside a governed project > Consultation thread",
-          "line_start": 516,
-          "line_end": 533
+          "line_start": 517,
+          "line_end": 534
         },
         {
           "heading": "Sonar links",
           "level": 2,
           "anchor": "sonar-links",
           "path": "Working inside a governed project > Sonar links",
-          "line_start": 534,
-          "line_end": 554
+          "line_start": 535,
+          "line_end": 555
         },
         {
           "heading": "Disk and work copies",
           "level": 2,
           "anchor": "disk-and-work-copies",
           "path": "Working inside a governed project > Disk and work copies",
-          "line_start": 555,
-          "line_end": 565
+          "line_start": 556,
+          "line_end": 566
         },
         {
           "heading": "Agent roles and the evidence boundary",
           "level": 2,
           "anchor": "agent-roles-and-the-evidence-boundary",
           "path": "Working inside a governed project > Agent roles and the evidence boundary",
-          "line_start": 566,
-          "line_end": 584
+          "line_start": 567,
+          "line_end": 585
         }
       ],
       "references": [],

@@ -263,6 +263,9 @@ def build(act_name, arguments, contract):
     lines.append(f"{labels['changes']}: {act['changes'][lang].format(**values)}")
     if act.get("blocks"):
         lines.append(f"{labels['blocks']}: {act['blocks'][lang].format(**values)}")
+    where = contract.get("where")
+    if where:
+        lines.append(f"{labels['where']}: {where['terminal'][lang]}" + (f" {where['confirm'][lang]}" if command.startswith("gtt ") else ""))
     lines += [f"{labels['run']}:", f"  {command}"]
     if act.get("optional"):
         lines.append(f"({labels['optional']}: {act['optional'][lang]})")
@@ -352,12 +355,69 @@ def remember(act_name, arguments):
         print(f"gtt-handoff: not noted for Sonar ({type(problem).__name__}); what was asked is complete.", file=sys.stderr)
 
 
+def sonar_place(act_name, argument):
+    """The line that takes the person to the card of an act in Sonar (the address when it runs, else the command that opens it), or None."""
+    try:
+        import gtt_link
+        prefix, served = gtt_link.base()
+        if prefix:
+            url = gtt_link.url_for(argument, prefix, served)
+            return url
+        return f"gtt sonar --at {argument}" if gtt_link.route(argument) else None
+    except Exception:
+        return None
+
+
+def steps(items, contract):
+    """Several acts as ONE message: how many, where they are done, then each step in the order given with what it does, what it changes and
+    its command. The count, the order and the words are the engine's; an agent shows this and writes no summary of its own."""
+    lang = language()
+    labels = contract["labels"][lang]
+    built = []
+    for item in items:
+        name, _, argument = item.partition(":")
+        one_built, problem = build(name, [argument] if argument else [], contract)
+        if problem:
+            return None, f"{item}: {problem}"
+        built.append((one_built, argument))
+    where = contract["where"]
+    uniform = all(b["command"].startswith("gtt ") for b, _ in built)
+    lines = [f"{contract['heading'][lang]} · {len(built)} {labels['steps']}", f"{labels['where']}: {where['terminal'][lang]}" + (f" {where['confirm'][lang]}" if uniform else ""), ""]
+    for number, (one_built, argument) in enumerate(built, 1):
+        lines.append(f"{number}. {one_built['what']}")
+        if one_built.get("plain"):
+            lines.append(f"   {labels['plain']}: {one_built['plain']}")
+        lines.append(f"   {labels['changes']}: {one_built['changes']}")
+        if one_built.get("blocks"):
+            lines.append(f"   {labels['blocks']}: {one_built['blocks']}")
+        lines.append(f"   {labels['run']}: {one_built['command']}")
+        if one_built["act"] in where.get("sonar_acts", []):
+            place = sonar_place(one_built["act"], argument)
+            if place:
+                lines.append(f"   {labels['sonar']}: {place}")
+    lines += ["", f"{labels['after']}: {where['after'][lang]}"]
+    return {"steps": [b for b, _ in built], "message": "\n".join(lines)}, None
+
+
 def main(argv):
     contract = load()
     args = [a for a in argv if a != "--json"]
     if not args:
-        print("usage: gtt-handoff.sh " + " | ".join(contract["acts"]) + " [arguments] [--json]", file=sys.stderr)
+        print("usage: gtt-handoff.sh " + " | ".join(contract["acts"]) + " [arguments] [--json]  |  gtt-handoff.sh steps ACT:ARGUMENT ... [--json]", file=sys.stderr)
         return 2
+    if args[0] == "steps":
+        if len(args) < 3:
+            print("usage: gtt-handoff.sh steps ACT:ARGUMENT ACT:ARGUMENT ... (two or more; one act is handed over with `gtt-handoff.sh ACT ARGUMENT`)", file=sys.stderr)
+            return 2
+        many, problem = steps(args[1:], contract)
+        if problem:
+            print(f"gtt-handoff: cannot hand this over - {problem}.", file=sys.stderr)
+            return 1
+        print(json.dumps({"schema": 1, **many}, indent=2, ensure_ascii=False) if "--json" in argv else many["message"])
+        for item in args[1:]:
+            name, _, argument = item.partition(":")
+            remember(name, [argument] if argument else [])
+        return 0
     built, problem = build(args[0], args[1:], contract)
     if problem:
         print(f"gtt-handoff: cannot hand this over - {problem}.", file=sys.stderr)

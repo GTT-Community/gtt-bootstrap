@@ -1061,6 +1061,24 @@ def summary(c=None):
             "blocking": [r for r in opened if r["blocks"]]}
 
 
+def recommend_text(r, m):
+    """«recomiendo la opción 2 (Aceptar, prioridad normal)»: the number alone means nothing to a person who was not in the session."""
+    n = r.get("recommended")
+    if n is None:
+        return m["recommend"]
+    what = ""
+    if 1 <= n <= len(r.get("options") or []):
+        what = one_line(r["options"][n - 1])
+        what = what if len(what) <= 48 else what[:47] + "…"
+    return (m["recommend_option"] if what else m["recommend_option_bare"]).format(n=n, what=what)
+
+
+def review_word(entry, m):
+    """What an inbox entry is, in a word (Propuesta, Idea, Borrador de ADR), from the start of its reference."""
+    words = m["rev_words"]
+    return words.get(str(entry or "").split("-")[0], words["other"])
+
+
 def notice_text(c):
     s, m = summary(c), messages(c)
     lines = []
@@ -1068,10 +1086,10 @@ def notice_text(c):
     if asking:
         lines.append(f"@gtt · {m['needs']} ({len(asking)})")
         for r in s["asks"]:
-            tail = f" → {m['recommend']} {r['recommended']}" + (f" · {m['blocks']} {r['blocks']}" if r["blocks"] else "")
+            tail = f" → {recommend_text(r, m)}" + (f" · {m['blocks']} {r['blocks']}" if r["blocks"] else "")
             lines.append(f"{r['number']} {r['title']}{tail}")
         for r in s["reviews"]:
-            lines.append(f"{r['number']} {r['title']} → {m['recommend']} {r['recommended']}")
+            lines.append(f"{r['number']} {review_word(r['entry'], m)} {r['title']} → {recommend_text(r, m)}")
     elif s["decisions"]:
         lines.append(f"@gtt · {m['fyi']}")
     for r in s["decisions"]:
@@ -1084,6 +1102,30 @@ def notice_text(c):
 _LINK_BASE = []
 
 
+def sonar_refs(ev):
+    """What an event is about, in order of preference: the entry of a review, the Epic or Story a question blocks, then the event itself."""
+    refs = []
+    if ev["kind"] == "REV":
+        refs.append(f"REV-{int(ev['number']):03d}")       # its own card in the Plan holds the options; the entry's page only parks or rejects
+        if ev["fields"].get("entry"):
+            refs.append(ev["fields"]["entry"])
+    else:
+        text = " ".join([str(ev["fields"].get("blocks", "")), str(ev.get("title", ""))] + list(ev.get("lines", [])[:6]))
+        refs += re.findall(r"(?:EPIC|STORY|PROP|IDEA)-[A-Za-z0-9]+", text)
+    refs.append(f"{ev['kind']}-{int(ev['number']):03d}")
+    return refs
+
+
+def sonar_line(ev, m):
+    """The line that takes the person to the card of an event in Sonar: the address when this project's Sonar runs, else the
+    one command that opens it with their session, on that very card. Never an address built by hand."""
+    link = sonar_link(ev)
+    if link:
+        return m["sonar_url"].format(url=link)
+    refs = [r for r in sonar_refs(ev) if re.match(r"^(?:EPIC|STORY|PROP|IDEA|ASK|DEC|REV)-", r)]
+    return m["sonar_cmd"].format(ref=refs[0]) if refs else None
+
+
 def sonar_link(ev):
     """The Sonar address of what an event is about (the entry of a review, the Epic or Story a question blocks, else the event itself), or
     None when Sonar was not opened for this project. Silent on any failure: a link is a courtesy, never a reason to fail."""
@@ -1094,20 +1136,35 @@ def sonar_link(ev):
         prefix, served = _LINK_BASE[0]
         if prefix is None:
             return None
-        refs = []
-        if ev["kind"] == "REV" and ev["fields"].get("entry"):
-            refs.append(ev["fields"]["entry"])
-        else:
-            text = " ".join([str(ev["fields"].get("blocks", "")), str(ev.get("title", ""))] + list(ev.get("lines", [])[:6]))
-            refs += re.findall(r"(?:EPIC|STORY|PROP|IDEA)-[A-Za-z0-9]+", text)
-        refs.append(f"{ev['kind']}-{int(ev['number']):03d}")
-        for ref in refs:
+        for ref in sonar_refs(ev):
             url = gtt_link.url_for(ref, prefix, served)
             if url:
                 return url
     except Exception:
         return None
     return None
+
+
+def review_card(ev, index, total, c, m):
+    """A review in plain words: what it is about, what is being asked, the options with what each does, how to answer, and where the
+    buttons are. The entry's sha, the route and the file's own heading are for the engine: they are not shown."""
+    t = labels(c)
+    entry = ev["fields"].get("entry") or ""
+    head = m["rev_title"].format(word=review_word(entry, m), ref=entry, rev=f"REV-{ev['number']:03d}")
+    out = ["", f"── {index}/{total} · {head} ──", ev.get("subject", "")]
+    if ev["fields"].get("level"):
+        out.append(f"{t['level']}: {ev['fields']['level']}")
+    out.append(m["rev_question"])
+    for number, text in ev["options"]:
+        mark = f" ({t['recommended_rev']})" if ev["recommended"] and number in ev["recommended"] else ""
+        out.append(f"{number}. {text}{mark}")
+        if ev["notes"].get(number):
+            out.append(f"   {ev['notes'][number]}")
+    out.append(m["rev_how"].format(n=ev["number"]))
+    line = sonar_line(ev, m)
+    if line:
+        out.append(line)
+    return out
 
 
 def batch_text(c):
@@ -1122,13 +1179,14 @@ def batch_text(c):
         out.append(f"@gtt · {m['needs']} ({len(asks)})")
         for index, ev in enumerate(asks, 1):
             body = ev["engine_lines"][:-1] if ev.get("engine_lines") else ev["lines"]
-            if ev["kind"] == "REV":                         # the entry's sha is for the engine; the human sees its first 12 characters
-                body = [re.sub(r"(sha: [0-9a-f]{12})[0-9a-f]{52}", r"\1…", l) for l in body]
-            topic = ev["fields"].get("entry") if ev["kind"] == "REV" else ev["fields"].get("topic", ev["title"][:24])
+            if ev["kind"] == "REV":
+                out += review_card(ev, index, len(asks), c, m)
+                continue
+            topic = ev["fields"].get("topic", ev["title"][:24])
             out += ["", f"── {index}/{len(asks)} · {topic} · {ev['kind']}-{ev['number']:03d} ──"] + [l for l in body[:1]] + [l for l in body[2:] if l.strip()]
-            link = sonar_link(ev)
-            if link:
-                out.append(f"↳ Sonar: {link}")
+            line = sonar_line(ev, m)
+            if line:
+                out.append(line)
         out += ["", m["batch_tail"]] + ([m["review_tail"]] if any(e["kind"] == "REV" for e in asks) else [])
     for ev in decisions:
         out.append(f"{m['fyi']}: {ev['number']} {ev['title']}")

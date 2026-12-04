@@ -261,8 +261,8 @@ def entries_and_reviews(proj, tmp):
 
     print("\n[REV] criterion 11: the REV is in the chat and in pending/, and never resolves itself")
     rc, o, e = sh(p, PENDING, "show")
-    check(rc == 0 and "@gtt · Needs you (2)" in o and "REV-001" in o and "1. Accept, normal priority (recommended)" in o and "gtt answer" in o and "sha: " in o and
-          not re.search(r"[0-9a-f]{64}", o), "criterion 11: `gtt-pending.sh show` brings the options; the sha is shown short", o[:500])
+    check(rc == 0 and "@gtt · Needs you (2)" in o and "REV-001" in o and "1. Accept, normal priority (recommended)" in o and "gtt answer" in o and "What do I do with it?" in o and
+          "sha: " not in o and not re.search(r"[0-9a-f]{64}", o), "criterion 11: `gtt-pending.sh show` brings the options in plain words; the engine's sha is not shown", o[:500])
     rc, o, e = sh(p, PENDING, "list", "--json")
     rows = [r for r in json.loads(o)["events"] if r["kind"] == "REV"]
     check(len(rows) == 2 and rows[0]["entry"] == "PROP-001" and rows[0]["state"] == "open" and rows[0]["recommended"] == 1 and len(rows[0]["options"]) == 5,

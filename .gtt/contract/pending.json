@@ -55,9 +55,9 @@
   },
   "todo": {
     "note": "What waits for the person, in one plain line per kind: what to do, where, and what happens. Fixed texts written by the engine (no tokens): the same in every event, so the person always finds it in the same place. ASK and REV carry it in their file; Sonar shows it on every card of `I need you`.",
-    "ask": { "en": "Answer with the number of an option, or write your own answer. If you do not, the recommended option is used.", "es": "Responde con el número de una opción, o escribe tu propia respuesta. Si no lo haces, se usa la recomendada." },
+    "ask": { "en": "Answer here with an option number (or write your own). With no answer the recommended one is used.", "es": "Responde aquí con el número de una opción (o escribe la tuya). Sin respuesta se usa la recomendada." },
     "provide": { "en": "Give it outside the chat (a key goes in .env.local, an account in your own panel) and tell the agent it is done.", "es": "Entrégalo fuera del chat (una clave va en .env.local, una cuenta en tu propio panel) y avísale al agente que está hecho." },
-    "review": { "en": "Decide on this proposal with the number of an option. Nothing changes in the design until you answer, and it never answers by itself.", "es": "Decide sobre esta propuesta con el número de una opción. Nada cambia en el diseño hasta que respondas, y nunca se responde sola." },
+    "review": { "en": "Answer with an option number: here in the chat («1»), or with the button in Sonar. Nothing changes until you answer; it never answers itself.", "es": "Responde con el número de una opción: aquí en el chat («1»), o con el botón en Sonar. Nada cambia hasta que respondas; no se responde sola." },
     "promote": { "en": "Review what changes and run the command in your terminal. Only you promote: the agent prepared it and cannot apply it.", "es": "Revisa qué cambia y ejecuta el comando en tu terminal. Solo tú promueves: el agente lo preparó y no puede aplicarlo." },
     "ratify": { "en": "Approve it in your terminal with the command shown. Only you approve: until then it stays proposed.", "es": "Apruébalo en tu terminal con el comando que se muestra. Solo tú apruebas: hasta entonces queda propuesto." },
     "adopt": { "en": "Adopt this draft into the inbox with the command shown, or leave it where it is.", "es": "Adopta este borrador en la Bandeja con el comando que se muestra, o déjalo donde está." },
@@ -116,7 +116,7 @@
   "message": {
     "en": {
       "needs": "Needs you", "fyi": "For your information", "recommend": "I recommend", "blocks": "blocks",
-      "tail": "Answer here in the chat, or with gtt answer", "tail_fyi": "Say «ok» or tell me what to change",
+      "tail": "Answer here in the chat with the number of the option (e.g. «1»), or with gtt answer", "tail_fyi": "Say «ok» or tell me what to change",
       "applied": "Answered, not applied yet", "cleaned": "removed {n} attended or expired event(s)",
       "nothing": "Nothing pending.",
       "plain_missing": "write --context: what this is about in plain words, for someone who was not in the session (at least {n} characters, not a copy of the question)",
@@ -126,11 +126,19 @@
       "cite_words": "--cite `{path}`: those words are not in the document; copy them exactly as the document has them",
       "plain_terms": "explain {codes} in --context or with --term \"{first} = what it is\" (a code or name a person could not guess)",
       "batch_tail": "Answer each one with its number (e.g. «14: 1, 15: 2»), or write what you prefer.",
-      "review_tail": "A review is answered with an option number only: «15: 1» here, or gtt answer 15 1; for anything else, say it and the agent will propose again."
+      "review_tail": "A review is answered with an option number only: «15: 1» here, or gtt answer 15 1; for anything else, say it and the agent will propose again.",
+      "rev_title": "{word} {ref} · review {rev}",
+      "rev_words": { "PROP": "Proposal", "IDEA": "Idea", "ADR": "ADR draft", "other": "Entry" },
+      "rev_question": "What do I do with it?",
+      "rev_how": "How to answer: write «{n}: 1» here ({n} = this review, 1 = the option you choose). You do not need to open Sonar.",
+      "sonar_url": "↳ Or with buttons, in Sonar: {url}",
+      "sonar_cmd": "↳ Or with buttons, in Sonar (open it with your session): gtt sonar --at {ref}",
+      "recommend_option": "I recommend option {n} ({what})",
+      "recommend_option_bare": "I recommend option {n}"
     },
     "es": {
       "needs": "Te necesito", "fyi": "Para que sepas", "recommend": "recomiendo", "blocks": "bloquea",
-      "tail": "Responde aquí en el chat, o con gtt answer", "tail_fyi": "Dime «ok» o qué cambiar",
+      "tail": "Responde aquí en el chat con el número de la opción (ej. «1»), o con gtt answer", "tail_fyi": "Dime «ok» o qué cambiar",
       "applied": "Respondida, falta aplicar", "cleaned": "borré {n} evento(s) atendido(s) o vencido(s)",
       "nothing": "Nada pendiente.",
       "plain_missing": "escribe --context: de qué se trata, en simple, para alguien que no estuvo en la sesión (al menos {n} caracteres, sin repetir la pregunta)",
@@ -140,7 +148,15 @@
       "cite_words": "--cite `{path}`: esas palabras no están en el documento; cópialas tal cual las tiene el documento",
       "plain_terms": "explica {codes} en --context o con --term \"{first} = qué es\" (un código o nombre que una persona no podría adivinar)",
       "batch_tail": "Responde cada una con su número (p. ej. «14: 1, 15: 2»), o escribe lo que prefieras.",
-      "review_tail": "Una revisión se responde solo con el número de una opción: «15: 1» aquí, o gtt answer 15 1; para otra cosa, dilo y el agente propondrá de nuevo."
+      "review_tail": "Una revisión se responde solo con el número de una opción: «15: 1» aquí, o gtt answer 15 1; para otra cosa, dilo y el agente propondrá de nuevo.",
+      "rev_title": "{word} {ref} · revisión {rev}",
+      "rev_words": { "PROP": "Propuesta", "IDEA": "Idea", "ADR": "Borrador de ADR", "other": "Entrada" },
+      "rev_question": "¿Qué hago con ella?",
+      "rev_how": "Cómo responder: escribe aquí «{n}: 1» ({n} = esta revisión, 1 = la opción que eliges). No hace falta abrir Sonar.",
+      "sonar_url": "↳ O con botones, en Sonar: {url}",
+      "sonar_cmd": "↳ O con botones, en Sonar (ábrelo con tu sesión): gtt sonar --at {ref}",
+      "recommend_option": "recomiendo la opción {n} ({what})",
+      "recommend_option_bare": "recomiendo la opción {n}"
     }
   },
   "rules": [

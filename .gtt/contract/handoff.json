@@ -12,7 +12,11 @@
       "blocks": "Blocks",
       "run": "Run",
       "optional": "Optional",
-      "plain": "In plain words"
+      "plain": "In plain words",
+      "where": "Where",
+      "steps": "steps",
+      "sonar": "In Sonar",
+      "after": "When you finish"
     },
     "es": {
       "what": "Qué",
@@ -20,7 +24,11 @@
       "blocks": "Bloquea",
       "run": "Ejecuta",
       "optional": "Opcional",
-      "plain": "En simple"
+      "plain": "En simple",
+      "where": "Dónde",
+      "steps": "pasos",
+      "sonar": "En Sonar",
+      "after": "Al terminar"
     }
   },
   "acts": {
@@ -283,5 +291,23 @@
         "es": "Algo del proyecto no coincide con lo que dice el diseño."
       }
     }
+  },
+  "where": {
+    "note": "Where and how a person runs what is handed over, said once in every hand-over: the person may not know a command is typed in a terminal, in the project folder, or that Claude Code runs one after `!`.",
+    "terminal": {
+      "en": "in your terminal, inside the project folder (in Claude Code: type ! and then the command).",
+      "es": "en tu terminal, dentro de la carpeta del proyecto (en Claude Code: escribe ! y luego el comando)."
+    },
+    "confirm": {
+      "en": "It shows what changes and asks before applying: answer y.",
+      "es": "Te muestra qué cambia y te pregunta antes de aplicar: responde s."
+    },
+    "after": {
+      "en": "say «done» here and I continue.",
+      "es": "dime «listo» aquí y sigo."
+    },
+    "sonar_acts": [
+      "approve"
+    ]
   }
 }

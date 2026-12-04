@@ -4244,13 +4244,13 @@ def pending_events(project, tmp):
     proc = subprocess.run(["bash", ".gtt/scripts/gtt-session-context.sh"], cwd=p, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           env=dict(os.environ, GTT_NOW="2026-11-02T10:00:00Z"))
     check(proc.returncode == 0 and not os.path.exists(path("ASK-003.md")) and "@gtt · Needs you (1)" in proc.stdout
-          and "recommend 1 · blocks STORY-066" in proc.stdout, "criterion 6 and 8: the session start deletes what is marked and shows the notice", proc.stdout[-600:] + proc.stderr)
+          and "I recommend option 1 (" in proc.stdout and ") · blocks STORY-066" in proc.stdout, "criterion 6 and 8: the session start deletes what is marked and shows the notice", proc.stdout[-600:] + proc.stderr)
 
     # decisions: ok to all, 7 days
     pend("decide", "--affects", "cost", "--title", "Use the free tier of the mail service", "--what", "Mail goes through the free tier.", "--why", "It covers the volume of v1.", "--where", "src/sync/", "--apply", now="2026-11-02T10:00:00Z")
     pend("decide", "--affects", "scope", "--title", "Drop the export screen from v1", "--what", "Export moves to v1.1.", "--why", "It is not in the launch path.", "--where", "src/sync/", "--apply", now="2026-11-02T10:00:00Z")
     rc, out = pend("notice")
-    check(rc == 0 and "For your information: 5 Use the free tier" in out and "Say «ok»" not in out and "Answer here in the chat, or with gtt answer" in out, "criterion 8: a pending decision appears as a «For your information» line", out)
+    check(rc == 0 and "For your information: 5 Use the free tier" in out and "Say «ok»" not in out and "Answer here in the chat with the number of the option" in out and "or with gtt answer" in out, "criterion 8: a pending decision appears as a «For your information» line", out)
     hook("ok a todas", now="2026-11-02T11:00:00Z")
     rc, out = pend("record", "all", "ok", "--quote", "ok a todas", "--apply", now="2026-11-02T11:00:00Z")
     left = [n for n in os.listdir(pdir) if n.startswith("DEC-")]
@@ -4303,7 +4303,7 @@ def pending_events(project, tmp):
     check("Tipo: dinero · Tema: Cobro en v1 · Bloquea: nada · Creada:" in es and "1. Sí, manual con factura (recomendada)\n   Armo el flujo de factura." in es and "4. Hablarlo en el chat: dime «hablemos»" in es and "Mientras no respondas: opción 1." in es and es.endswith("Respuesta:\n"),
           "a Spanish project gets the format of the order, word for word", es)
     out = pend("notice")[1]
-    check(out.startswith("@gtt · Te necesito (1)\n") and "→ recomiendo 1" in out and "Para que sepas: " in out and "Responde aquí en el chat, o con gtt answer" in out, "the Spanish notice has the shape of the order", out)
+    check(out.startswith("@gtt · Te necesito (1)\n") and "→ recomiendo la opción 1 (" in out and "Para que sepas: " in out and "Responde aquí en el chat con el número de la opción" in out and "o con gtt answer" in out, "the Spanish notice has the shape of the order", out)
     rc, out = pend("answer", "ok", "--confirmed-by-human")
     check(rc == 0 and "Atendida:" in open(path(sorted(n for n in os.listdir(pdir) if n.startswith("DEC"))[0]), encoding="utf-8").read(), "`gtt answer ok` marks the decisions", out)
 

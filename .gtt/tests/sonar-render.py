@@ -242,7 +242,7 @@ def plan_checks(tmp, chrome):
         else:
             check("gtt-observe.sh backlog" in seen, "with an older engine the page says how to list the ids")
     mode = words(dom(static, "plan"))
-    check("read only: this page changes nothing in gtt" in mode.lower() and "to answer from the page" in mode.lower() and "gtt sonar" in mode, "a read-only page says it saves nothing and how to open the editable one")
+    check("read only: this page changes nothing in gtt" in mode.lower() and "to answer here, at this very place" in mode.lower() and "not opened with your session" in mode.lower() and "gtt sonar" in mode, "a read-only page says it saves nothing and how to open the editable one")
     served_page = os.path.join(os.path.dirname(snap_path), "mode-served.html")
     sh(project, "bash", ".gtt/scripts/gtt-sonar.sh", "render", "--served", "--out", served_page, snap_path)
     mode = words(dom(served_page, "plan")).lower()

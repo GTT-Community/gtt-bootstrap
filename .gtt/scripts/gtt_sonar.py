@@ -1424,6 +1424,8 @@ def cmd_render(args):
             repos = []
             for path in args.sources:
                 data = read_json(path)
+                if data and isinstance(data.get("snapshot"), dict) and data["snapshot"].get("schema") == SCHEMA:
+                    data = data["snapshot"]               # the page's own entry (`{"snapshot": ...}`), as a CLI before 1.38 handed it over
                 if data and data.get("schema") == SCHEMA:
                     repos.append({"snapshot": data})
                 elif data and isinstance(data.get("stale"), dict):
