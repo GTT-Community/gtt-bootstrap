@@ -317,6 +317,9 @@ PENDING_OWNED = ("GTT governance (deterministic-first): gtt-domain/pending/ is w
 PENDING_ANSWER = ("GTT governance (human-decision-authority): answering a pending event is the human's act, never an agent's. If they "
                   "answered in the chat, record it with their exact words (`gtt-pending.sh record <n> <answer> --quote \"...\" --apply`); "
                   "if not, tell them `gtt answer <n> <answer>` and continue with the work.")
+SPECIALIST_ACT = ("GTT governance (human-decision-authority): changing how a reviewer works (`gtt-specialists.sh apply`) and closing a Story without its "
+                  "verdicts (`override`) are the person's acts, never an agent's. Stage a draft with `gtt-specialists.sh propose` (the person applies it from Sonar "
+                  "or with `gtt specialist apply`), and ask for the reviewer's verdict instead of closing without it.")
 SETUP_RECORDS = (".gtt/methodology.json", ".gtt/development-method.json", ".gtt/selected-sources.json", ".gtt/delivery.json")
 SETUP_OWNED = ("GTT governance (human-decision-authority): the autonomy profile, the development method and the selected "
                "sources are the human's choices, recorded only through GTT's scripts or the CLI (gtt autonomy, gtt config). "
@@ -582,7 +585,8 @@ def git_subcommand(words):
 CLI_HUMAN_ACTS = {("freeze",), ("approve",), ("promote",), ("undo",), ("clean",), ("init",), ("update",), ("upgrade",), ("change",),
                   ("proposals", "withdraw"), ("design", "reset"), ("answer",), ("idea", "add"), ("idea", "park"), ("idea", "drop"),
                   ("inbox", "park"), ("inbox", "reopen"), ("inbox", "reject"), ("inbox", "drop"), ("inbox", "priority"),
-                  ("adr", "new"), ("adr", "adopt"), ("sonar", "add"), ("sonar", "remove")}
+                  ("adr", "new"), ("adr", "adopt"), ("sonar", "add"), ("sonar", "remove"),
+                  ("specialist", "apply"), ("verdict", "override")}
 CHANGE_ACTS = ("request", "withdraw", "undo")               # gtt-change.sh / gtt_change.py, with --apply
 CLI_READS = {"show", "list", "check", "--help", "-h", "help"}
 CLI_NAME = re.compile(r"(gtt(\.exe)?|gtt-cli([@=].*)?)$")
@@ -730,6 +734,8 @@ def decide_units(root, command):
                 return IDEAS_ACT
             if base(word) in ("gtt-pending.sh", "gtt_pending.py") and follow and follow[0] == "answer" and not syntax_only:
                 return PENDING_ANSWER
+            if base(word) in ("gtt-specialists.sh", "gtt_specialists.py") and follow and follow[0] in ("apply", "override") and not syntax_only:
+                return SPECIALIST_ACT
             if base(word) in ("gtt-backlog.sh", "gtt_backlog.py") and follow and follow[0] == "set" and not syntax_only:
                 return BACKLOG_SET
             if base(word) in ("gtt-disk.sh", "gtt_disk.py") and follow and follow[0] == "set" and not syntax_only:
