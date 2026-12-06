@@ -12,15 +12,15 @@
 /* ===== tokens: dark is the default; light follows gtt-method.org (white, ink, hairlines; blue = the agent, green = done) =====
    Colour has one meaning everywhere: agent = blue, needs = amber (yours), ok = green (done), danger = red (stops). Words always say it too. */
 :root{
-  --bg:#0A0A0B;--surface:#131315;--raised:#1A1A1D;--rail:#0F0F11;--line:#27272B;--line-soft:#1F1F23;--line-strong:#3A3A40;
-  --text:#F4F4F5;--body:#D4D4D8;--muted:#A6A6AF;--dim:#8E8E98;
-  --agent:#82AAFF;--agent-bg:#111A2E;--agent-line:#2B4272;
-  --ok:#46D390;--ok-bg:#0E2118;--ok-line:#1F5139;
-  --needs:#F5B942;--needs-bg:#1E170A;--needs-line:#4D3A12;
-  --danger:#FF7B7B;--danger-bg:#241214;--danger-line:#5A272B;
-  --primary:#F4F4F5;--on-primary:#0A0A0B;--cta:#2C61E8;--on-cta:#FFFFFF;
-  --cmd:#0D0D0F;
-  --shadow:0 1px 2px rgba(0,0,0,.4);--shadow-lg:0 14px 36px rgba(0,0,0,.45);
+  --bg:#0B0E14;--surface:#10151D;--raised:#171D28;--rail:#0D1118;--line:#232B3A;--line-soft:#1A212D;--line-strong:#34415A;
+  --text:#EDF0F7;--body:#CBD2E1;--muted:#9AA6BC;--dim:#8793AA;
+  --agent:#8CAAFF;--agent-bg:#121B33;--agent-line:#2D4B8E;
+  --ok:#4ADE9A;--ok-bg:#0C1F19;--ok-line:#1D5A44;
+  --needs:#F6C453;--needs-bg:#1D1708;--needs-line:#554213;
+  --danger:#FF8A8A;--danger-bg:#231216;--danger-line:#612A31;
+  --primary:#EDF0F7;--on-primary:#0B0E14;--cta:#3563E9;--on-cta:#FFFFFF;
+  --cmd:#090C11;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.18);--shadow-lg:0 16px 40px rgba(0,0,0,.5);
   --sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;
   --r:12px;--r-s:8px;--side:240px;
 }
@@ -446,6 +446,15 @@ details.idle[open] summary{border-bottom:1px solid var(--line)}
 .noteform{display:flex;flex-direction:column;gap:10px;padding:14px 18px}
 .noterow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .noterow input[type=text]{flex:1 1 260px;min-width:0}
+.notefield{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;min-width:0}
+.notefield label{font-size:13px;font-weight:600}
+.notefield .small{color:var(--muted)}
+.notefield input.bad{border-color:var(--danger);outline:0}
+.notetopics{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.notetopics .chip{cursor:pointer}
+.notesaid{font-size:13px;color:var(--muted)}
+.notesaid.ok{color:var(--ok,#3fb27f);font-weight:600}
+.notesaid.bad{color:var(--danger);font-weight:600}
 .notetopic{display:flex;flex-direction:column}
 .notehead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;text-align:left;width:100%;padding:14px 20px;background:transparent;border:0;color:var(--text);font:inherit;cursor:pointer}
 .notehead .notesum{flex:1 1 100%;color:var(--body);overflow-wrap:anywhere}
@@ -632,6 +641,56 @@ main.help{max-width:900px;gap:14px}
 /*SERVED*/
 /*__AGENT_CSS__*/
 /*END-SERVED*/
+
+/* ===== polish: a quiet, layered dark (slate, one indigo accent, hairlines); still, colour keeps its one meaning ===== */
+html{scrollbar-color:var(--line-strong) transparent}
+body{background:radial-gradient(1100px 520px at 72% -12%,rgba(76,110,230,.10),transparent 62%),var(--bg);background-attachment:fixed}
+html[data-theme="light"] body{background:var(--bg)}
+header.bar{background:linear-gradient(180deg,var(--rail),var(--bg))}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 60%),var(--surface);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.035)}
+html[data-theme="light"] .panel{background:var(--surface);box-shadow:var(--shadow)}
+header.bar nav.tabs a[aria-current="page"]{background:linear-gradient(90deg,var(--agent-bg),transparent 85%);box-shadow:inset 2px 0 0 var(--agent),inset 0 0 0 1px var(--line);color:var(--text)}
+header.bar nav.tabs a:hover{background:var(--raised)}
+h1{font-weight:720;letter-spacing:-.035em}
+h2.sec{font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.btn{border-radius:9px;font-weight:560}
+.btn.go,.btn.pri.go{background:linear-gradient(180deg,#4574F3,var(--cta));border-color:#4B78F2;box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 2px 8px rgba(53,99,233,.28)}
+html[data-theme="light"] .btn.go{background:var(--cta);border-color:var(--cta);box-shadow:none}
+.btn.go:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.pri:hover{filter:brightness(.95)}
+.chip.on,.chip[aria-pressed="true"]{background:var(--agent-bg);border-color:var(--agent-line);color:var(--agent)}
+.chip,.tag{letter-spacing:.005em}
+input[type=text],select,textarea{background:var(--cmd);border-color:var(--line)}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--agent);outline:0;box-shadow:0 0 0 3px rgba(140,170,255,.18)}
+.row:hover{background:rgba(255,255,255,.018)}
+code{background:var(--raised);border:1px solid var(--line-soft);border-radius:6px;padding:0 5px}
+pre code,.cmd code{background:transparent;border:0;padding:0}
+details>summary{cursor:pointer}
+.flowbox,.noteentry{border-color:var(--line-soft)}
+::selection{background:rgba(140,170,255,.32)}
+
+/* ----- specialists ----- */
+.spec,.specguide,.specpick,.specstate,.specverdicts{padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.specstate{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:12px 18px}
+.spechead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.spechead h3{margin:0;font-size:17px;font-weight:680;letter-spacing:-.02em;margin-right:auto}
+.specwhen{margin:0;color:var(--body)}
+.specfacts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:13px}
+.specfacts dt{color:var(--muted)}.specfacts dd{margin:0;color:var(--body)}
+.specguide ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.specguide li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line-soft);border-radius:var(--r-s);background:var(--cmd)}
+.specguide li i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--agent-bg);border:1px solid var(--agent-line);color:var(--agent);font-style:normal;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.specguide li p{margin:4px 0 0;color:var(--body);font-size:13px}
+.specguide li p.small{color:var(--muted)}
+.specpick{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.specpick label{font-weight:600}
+.specpick input{width:200px}
+.spec .actions{display:flex;flex-wrap:wrap;gap:10px}
+.spec details{border-top:1px solid var(--line-soft);padding-top:10px}
+.spec details summary{color:var(--muted);font-size:13px}
+.spec pre.diff{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;background:var(--cmd);border:1px solid var(--line-soft);border-radius:var(--r-s);padding:12px 14px;max-height:360px;overflow:auto}
+.specverdicts .row{display:flex;gap:14px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line-soft)}
 </style>
 </head>
 <body>
@@ -1198,9 +1257,11 @@ function postAct(op, args) {
 }
 ACT = postAct;
 var ETAG = null;
+var POLL_FORCE_UNTIL = 0;             /* after an act of the person, the page repaints even with the cursor in a box: the answer must show */
 function poll() {
   var a = document.activeElement;
-  if (readHash().pause === "1" || (a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text")))) return;   /* never repaint under what is being typed */
+  var typing = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"));
+  if (readHash().pause === "1" || (typing && Date.now() > POLL_FORCE_UNTIL)) return;   /* never repaint under what is being typed (render keeps the focus and the draft) */
   var headers = { "X-GTT-Sonar": "1" }; if (ETAG) headers["If-None-Match"] = ETAG;
   fetch("/api/snapshot", { headers: headers }).then(function (r) {
     if (r.status === 304 || !r.ok) return null;
@@ -1779,7 +1840,7 @@ function otherAnswer(snap, n) {
   });
   return h("div", { class: "otro" }, input, go, note);
 }
-function poll2() { if (typeof poll === "function") poll(); }
+function poll2() { if (typeof poll === "function") { POLL_FORCE_UNTIL = Date.now() + 8000; poll(); [700, 1500, 2600].forEach(function (ms) { setTimeout(poll, ms); }); } }      /* a few quick looks after an act: the answer shows in about a second */
 /* One line per request: the question, what it holds and how long ago. Opened, it gives what the person needs to decide, in plain words: what it is
    about, why it matters, what each option makes the agent do, what happens with no answer, and a way out (their own words, or the thread). The agent's
    own line is there too, apart. What was opened or closed is remembered, so a repaint or a reload never undoes it. */
@@ -2443,6 +2504,7 @@ function ideasForm(snap) {
 var NOTE_ARMED = {};                  /* "slug|key" waiting for the second click that creates the idea */
 function noteDraft(name) { return DRAFTS["note|" + name] || ""; }
 function noteField(name, tag, attrs) {
+  attrs.autocomplete = "off";          /* the browser must not fill a box with what it remembers from another form */
   var el = h(tag, attrs);
   el.value = noteDraft(name);
   el.addEventListener("input", function () { DRAFTS["note|" + name] = el.value; });
@@ -2452,32 +2514,68 @@ function noteRefusal(r) {
   var why = (r.body && r.body.error) || "";
   if (/not available from the page/.test(why)) return L("tu gtt todavía no guarda notas: corre `gtt upgrade` y después `gtt sonar stop`", "your gtt does not save notes yet: run `gtt upgrade`, then `gtt sonar stop`");
   if (r.status === 409) return L("esa nota cambió desde que la leíste: recarga y repite", "that note changed since you read it: reload and try again");
-  return why || L("no se pudo", "could not");
+  if (/topic of at most/.test(why)) return L("el tema es demasiado largo: usa pocas palabras", "the topic is too long: use a few words");
+  if (/note is empty/.test(why)) return L("la nota está vacía", "the note is empty");
+  if (/Split it in two/.test(why)) return L("la nota es demasiado larga: pártela en dos", "the note is too long: split it in two");
+  return why || L("no se pudo guardar la nota", "the note could not be saved");
+}
+/* The form is two boxes and one button: what to remember, and the topic it goes under ("General" when left empty). Nothing else to get wrong. */
+var NOTE_FALLBACK_TOPIC = "General";
+/* Paints the state of the note form into the boxes on screen (or into the ones just built, when given). */
+function notePaint(said, save, text) {
+  said = said || document.getElementById("note-said"); save = save || document.getElementById("note-save"); text = text || document.getElementById("note-text");
+  if (said) {
+    said.className = "notesaid" + (BUSY.note ? "" : FORM_MSG.noteok ? " ok" : FORM_MSG.note ? " bad" : "");
+    said.textContent = BUSY.note ? L("guardando…", "saving…") : FORM_MSG.note || "";
+    if (FORM_MSG.note && /^(escribe primero|write the note first)/.test(FORM_MSG.note)) said.className = "notesaid bad";
+  }
+  if (save) save.disabled = !!BUSY.note;
+  if (text && text.value !== noteDraft("text")) text.value = noteDraft("text");
 }
 function noteForm(snap) {
   var notes = snap.notes, max = notes.limits || {};
-  var topic = noteField("topic", "input", { id: "note-topic", type: "text", list: "note-topics", maxlength: max.topic || 80, "aria-label": L("tema", "topic"), placeholder: L("Tema: uno que ya tienes o uno nuevo", "Topic: one you have or a new one") });
+  var text = noteField("text", "textarea", { id: "note-text", rows: "5", maxlength: max.text || 8000, placeholder: L("Escribe aquí lo que quieres recordar: una idea, una duda, algo por hacer…", "Write here what you want to remember: an idea, a doubt, something to do…") });
+  var topic = noteField("topic", "input", { id: "note-topic", type: "text", list: "note-topics", maxlength: max.topic || 80, placeholder: NOTE_FALLBACK_TOPIC });
   var list = h("datalist", { id: "note-topics" }, notes.topics.map(function (t) { return h("option", { value: t.title }); }));
-  var text = noteField("text", "textarea", { id: "note-text", rows: "4", maxlength: max.text || 8000, "aria-label": L("nota", "note"), placeholder: L("Tu nota. La primera línea es lo que se ve en el índice.", "Your note. The first line is what the index shows.") });
-  var doc = noteField("doc", "input", { id: "note-doc", type: "text", "aria-label": L("documento", "document"), placeholder: L("Documento del proyecto (opcional): docs/…/archivo.md", "A document of the project (optional): docs/…/file.md") });
-  var ref = noteField("ref", "input", { id: "note-ref", type: "text", "aria-label": L("referencia", "reference"), placeholder: L("Epic o Story (opcional): EPIC-004", "Epic or Story (optional): EPIC-004") });
-  var said = h("span", { class: "small", role: "status", text: FORM_MSG.note || "" });
+  var chips = notes.topics.length ? h("div", { class: "notetopics" }, h("span", { class: "small", text: L("o elige uno que ya tienes:", "or pick one you have:") }),
+    notes.topics.slice(0, 10).map(function (t) {
+      var c = h("button", { type: "button", class: "chip", text: t.title, title: L("guardar la nota en este tema", "save the note under this topic") });
+      c.addEventListener("click", function () { DRAFTS["note|topic"] = t.title; topic.value = t.title; });
+      return c;
+    })) : null;
+  function field(id, title, help, el) {
+    return h("div", { class: "notefield" }, h("label", { for: id, text: title }), el, help ? h("span", { class: "small", text: help }) : null);
+  }
+  /* The page repaints itself while a note is being saved; whatever is in flight must say its result in the boxes that are on screen NOW, not in
+     the ones that were drawn when the button was pressed. So the state lives in FORM_MSG/DRAFTS/BUSY and is painted by id. */
+  var said = h("span", { id: "note-said", class: "notesaid", role: "status", "aria-live": "polite" });
   var save = h("button", { type: "button", class: "btn go", id: "note-save", text: L("guardar nota", "save note") });
-  save.addEventListener("click", function () {
+  notePaint(said, save, text);
+  function doSave() {
     if (BUSY.note) return;
-    if (!noteDraft("topic").trim() || !noteDraft("text").trim()) { FORM_MSG.note = said.textContent = L("faltan el tema y la nota", "the topic and the note are needed"); return; }
-    BUSY.note = true;
-    ACT("notes.add", { topic: noteDraft("topic").trim(), text: noteDraft("text"), doc: noteDraft("doc").trim(), ref: noteDraft("ref").trim() }).then(function (r) {
+    var body = noteDraft("text");
+    if (!body.trim()) { FORM_MSG.noteok = false; FORM_MSG.note = L("escribe primero la nota", "write the note first"); notePaint(); text.focus(); return; }
+    var name = noteDraft("topic").trim() || NOTE_FALLBACK_TOPIC;
+    BUSY.note = true; FORM_MSG.noteok = false; FORM_MSG.note = ""; notePaint();
+    ACT("notes.add", { topic: name, text: body, doc: "", ref: "" }).then(function (r) {
       BUSY.note = false;
-      if (r.ok) { ["text", "doc", "ref"].forEach(function (k) { DRAFTS["note|" + k] = ""; }); text.value = doc.value = ref.value = ""; FORM_MSG.note = L("guardada en el tema «" + noteDraft("topic").trim() + "»", "saved in the topic “" + noteDraft("topic").trim() + "”"); }
-      else FORM_MSG.note = noteRefusal(r);
-      said.textContent = FORM_MSG.note;
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (r.ok) {
+        if (DRAFTS["note|text"] === body) DRAFTS["note|text"] = "";       /* what was typed meanwhile is the next note: it stays */
+        FORM_MSG.noteok = true; FORM_MSG.notejust = name.toLowerCase();
+        FORM_MSG.note = L("✓ Guardada en «" + name + "». Está abajo, en tus temas.", "✓ Saved under “" + name + "”. It is below, in your topics.");
+      } else { FORM_MSG.noteok = false; FORM_MSG.notejust = ""; FORM_MSG.note = noteRefusal(r); }
+      notePaint();
       poll2();
     });
-  });
+  }
+  save.addEventListener("click", doSave);
+  text.addEventListener("input", function () { if (FORM_MSG.noteok) { FORM_MSG.note = ""; FORM_MSG.noteok = false; notePaint(); } });
+  text.addEventListener("keydown", function (ev) { if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); doSave(); } });
   return h("section", { style: "display:flex;flex-direction:column;gap:12px" }, sec(L("nueva nota", "new note")),
-    h("div", { class: "panel noteform" }, topic, list, text, h("div", { class: "noterow" }, doc, ref), h("div", { class: "noterow" }, save, said)));
+    h("div", { class: "panel noteform" },
+      field("note-text", L("¿Qué quieres dejar anotado?", "What do you want to write down?"), L("Cuanto quieras. La primera línea es la que verás en el índice.", "As much as you like. The first line is what the index shows."), text),
+      field("note-topic", L("Tema (opcional)", "Topic (optional)"), L("Agrupa las notas: las del mismo tema van juntas. Si lo dejas vacío, va a «General».", "Groups the notes: those of one topic stay together. Left empty, it goes to “General”."), topic), list, chips,
+      h("div", { class: "noterow" }, save, said, h("span", { class: "small", text: L("Ctrl+Enter también guarda", "Ctrl+Enter saves too") }))));
 }
 function launchNote(snap, t, e) {
   var key = t.slug + "|" + e.key;
@@ -2583,7 +2681,7 @@ function noteEntry(snap, t, e) {
 function noteTopics(snap) {
   var notes = snap.notes, st = readHash();
   var box = h("section", { style: "display:flex;flex-direction:column;gap:12px" }, sec(L("tus temas", "your topics")));
-  if (!notes.topics.length) { box.appendChild(h("div", { class: "panel empty", text: L("Todavía no hay notas.", "No notes yet.") })); return box; }
+  if (!notes.topics.length) { box.appendChild(h("div", { class: "panel empty", text: L("Todavía no hay notas. Escribe la primera arriba: pulsa «guardar nota» y aparece aquí.", "No notes yet. Write the first one above: press “save note” and it shows up here.") })); return box; }
   var cards = [];
   var find = h("input", { id: "note-q", type: "text", "aria-label": L("buscar en las notas", "search the notes"), placeholder: L("buscar en las notas", "search the notes") });
   find.value = DRAFTS["note|q"] || "";
@@ -2598,8 +2696,9 @@ function noteTopics(snap) {
     var here = st.ns ? t.entries.filter(function (e) { return entryFlows(e)[entryFlows(e).length - 1].step === st.ns; }) : t.entries;
     if (st.ns && !here.length) return;
     shown++;
-    var open = st.note === t.slug, lead = topicFlow(t);
-    var head = h("button", { type: "button", class: "notehead", "aria-expanded": open ? "true" : "false", on: { click: function () { go({ note: open ? "" : t.slug }); } } },
+    var fresh = !st.note && FORM_MSG.notejust && FORM_MSG.notejust === String(t.title).toLowerCase();
+    var open = st.note === t.slug || fresh, lead = topicFlow(t);
+    var head = h("button", { type: "button", class: "notehead", "aria-expanded": open ? "true" : "false", on: { click: function () { FORM_MSG.notejust = ""; go({ note: st.note === t.slug ? "" : t.slug }); } } },
       h("b", { text: t.title }), h("span", { class: "small", text: [(t.latest || "").slice(0, 10), t.count + L(t.count === 1 ? " nota" : " notas", t.count === 1 ? " note" : " notes")].filter(Boolean).join(" · ") }),
       h("span", { class: "tag flowtag " + (lead.turn === "you" ? "amber" : lead.state === "done" ? "ok" : ""), text: flowStepName(lead.step) + (lead.turn === "you" ? " · " + L("te toca", "your move") : "") }),
       h("span", { class: "notesum", text: t.summary }));
@@ -2623,7 +2722,7 @@ function viewNotes() {
   main.appendChild(howTo("notes",
     L("Tu cuaderno de este desarrollo: lo que piensas y quieres dejar escrito antes de que sea una idea que lanzas.", "Your notebook for this development: what you think and want written down before it is an idea you launch."),
     L("Para tener tus notas ordenadas por tema, con un índice, sin que nadie las convierta en trabajo.", "To keep your notes in order by topic, with an index, without anyone turning them into work."),
-    [L("Escribe el tema, tu nota y, si quieres, un documento del proyecto o una Epic.", "Write the topic, your note and, if you like, a document of the project or an Epic."),
+    [L("Escribe tu nota y, si quieres, el tema donde guardarla (si no, va a «General»). Pulsa «guardar nota» o Ctrl+Enter: arriba dice si quedó guardada.", "Write your note and, if you like, the topic to keep it under (otherwise it goes to “General”). Press “save note” or Ctrl+Enter: it says above whether it was saved."),
      L("Cada nota muestra su camino: Nota, Idea, Análisis, Historia y Terminado, con a quién le toca. GTT lo sigue solo desde la Bandeja y el backlog. Arriba, cuántas hay en cada paso; toca uno para ver solo esas.", "Each note shows its way: Note, Idea, Analysis, Story and Finished, and whose move it is. GTT follows it by itself from the Inbox and the backlog. On top, how many are at each step; click one to see only those."),
      L("Cada tema es un archivo en gtt-domain/notes/ y el índice INDEX.md se genera al guardar. Puedes editarlos con tu editor.", "Each topic is a file in gtt-domain/notes/ and the INDEX.md index is generated on save. You can edit them with your editor."),
      L("Cuando una nota madure, «Pasar a la Bandeja» crea una idea. La nota se conserva.", "When a note is ready, “Send to the Inbox” creates an idea. The note stays.")],
@@ -2638,27 +2737,50 @@ function viewNotes() {
 
 /* ---------- Specialists: the project's reviewers, what each one found, and how to adjust them (the person applies; the agent drafts) ---------- */
 var SPEC_MSG = {};
-function specWord(code) {
-  return { pass: L("pasa", "pass"), concerns: L("con reparos", "concerns"), stop: L("detiene", "stop"), override: L("la persona lo autorizó", "the person allowed it") }[code] || code;
-}
+var SPEC_REF = { value: "" };         /* what the person wants reviewed: one box on top serves every reviewer */
+/* A recorded verdict is {word, level, source, holds...}: the word the reviewer said (APPROVED...) and its level (ok, notes, high). */
+function specLevel(v) { return { ok: L("pasa", "pass"), notes: L("con reparos", "concerns"), high: L("detiene", "stop") }[v && v.level] || ""; }
+function specWord(v) { return v && v.role === "override" ? L("la persona lo autorizó", "the person allowed it") : ((v && v.word) || ""); }
+function specTone(v) { return v && v.level === "high" ? "amber" : v && v.level === "notes" ? "" : "ok"; }
 function specVerdictLine(v) {
   var held = v.holds === false ? L(" · de una versión anterior del trabajo", " · of an earlier version of the work") : "";
-  var by = v.source === "relayed" ? L("otro motor", "another engine") : v.source === "hook" ? L("registrado por el motor", "recorded by the engine") : v.source === "human" ? L("persona", "person") : L("lo declara el agente", "the agent says so");
-  return specWord(v.verdict) + " · " + (v.scale ? v.scale + " · " : "") + by + held;
+  var by = v.source === "hook" ? L("registrado por el motor", "recorded by the engine") : v.source === "human" ? L("persona", "person") : v.source === "relayed" ? L("lo transmitió el agente", "relayed by the agent") : L("lo declara el agente", "the agent says so");
+  return specWord(v) + (specLevel(v) && v.role !== "override" ? " (" + specLevel(v) + ")" : "") + (v.findings ? " · " + v.findings + L(v.findings === 1 ? " hallazgo" : " hallazgos", v.findings === 1 ? " finding" : " findings") : "") + " · " + by + (v.t ? " · " + String(v.t).slice(0, 10) : "") + held;
+}
+/* the button that writes a request in the prompt, with its own label (the page's prompt button only knows "ask claude") */
+function specAsk(label, text) {
+  var node = claudeAsk(label, text);
+  if (node && node.tagName === "BUTTON" && /^(pedir a claude|ask claude)$/.test(node.textContent)) node.textContent = label;
+  return node;
+}
+function specSubject(role) { return role.subject === "artifact" ? "EPIC-n" : "STORY-n"; }
+function specSubjectWords(role) {
+  return { story: L("una historia terminada, antes del commit", "a finished Story, before the commit"), "stories-ahead": L("las próximas historias, antes de programarlas", "the next Stories, before they are built"),
+    artifact: L("un plan, un diseño o una propuesta, antes de aprobarlo", "a plan, a design or a proposal, before it is approved"), "story-or-artifact": L("una historia o un diseño", "a Story or a design") }[role.subject] || "";
 }
 function specRoleCard(snap, sp, role) {
-  var card = h("section", { class: "panel spec" }, h("div", { class: "headrow" }, h("h2", { class: "sec", text: role.label || role.id }),
-    h("span", { class: "tag" + (role.project_text ? "" : " hollow"), text: role.project_text ? L("ajustado para este proyecto", "adjusted for this project") : L("texto base", "base text") })));
-  card.appendChild(h("p", { text: (role.when && (role.when[snap.lang === "en" ? "en" : "es"])) || "" }));
+  var es = snap.lang !== "en";
+  var card = h("section", { class: "panel spec" }, h("div", { class: "spechead" }, h("h3", { text: role.label || role.id }),
+    h("span", { class: "tag" + (role.project_text ? " ok" : " hollow"), text: role.project_text ? L("ajustado para este proyecto", "adjusted for this project") : L("texto base de GTT", "GTT base text") }),
+    role.last_verdict ? h("span", { class: "tag " + specTone(role.last_verdict), text: L("último veredicto: ", "last verdict: ") + specWord(role.last_verdict) }) : h("span", { class: "tag hollow", text: L("sin veredictos todavía", "no verdicts yet") })));
+  card.appendChild(h("p", { class: "specwhen", text: (role.when && (role.when[es ? "es" : "en"])) || "" }));
+  var words = role.verdict_words && role.verdict_words[es ? "es" : "en"];
+  var facts = h("dl", { class: "specfacts" });
+  function fact(k, v) { if (v) { facts.appendChild(h("dt", { text: k })); facts.appendChild(h("dd", null, v)); } }
+  fact(L("Revisa", "Reviews"), specSubjectWords(role));
+  fact(L("Puede", "May"), (role.capabilities || []).join(", ") + (role.locked ? " · " + role.locked : ""));
+  fact(L("Dice", "Says"), words ? Object.keys(words).map(function (k) { return words[k]; }).join(" / ") : "");
+  card.appendChild(facts);
   var ades = (role.lands || []).map(function (a) {
     var how = a.restricts_tools === true ? L("subagente con herramientas limitadas", "subagent with limited tools") : a.native ? L("solo instrucción: este motor no limita sus herramientas", "instruction only: this engine does not restrict its tools") : L("solo instrucción", "instruction only");
     return h("span", { class: "tag" + (a.restricts_tools === true ? "" : " hollow"), title: a.path, text: a.name + " · " + how });
   });
   card.appendChild(h("div", { class: "lands" }, ades));
   var acts = h("div", { class: "row actions" });
-  acts.appendChild(claudeAsk(L("Pedir revisión", "Request review"),
-    L("Corre el especialista «" + role.id + "» sobre ", "Run the specialist “" + role.id + "” on ") + "STORY-?" + L(". Usa gtt_specialist_context para leer su contexto y registra el veredicto con verdict.record.", ". Use gtt_specialist_context to read its context and record the verdict with verdict.record.")));
-  acts.appendChild(claudeAsk(L("Ajustar con mi agente", "Adjust with my agent"),
+  var ref = (SPEC_REF.value || "").trim() || specSubject(role);
+  acts.appendChild(specAsk(L("Pedir revisión de ", "Request review of ") + ref,
+    L("Corre el especialista «" + role.id + "» sobre ", "Run the specialist “" + role.id + "” on ") + ref + L(". Usa gtt_specialist_context para leer su contexto y registra el veredicto con gtt_verdict_record.", ". Use gtt_specialist_context to read its context and record the verdict with gtt_verdict_record.")));
+  acts.appendChild(specAsk(L("Ajustar con mi agente", "Adjust with my agent"),
     L("Quiero ajustar al especialista «" + role.id + "» para este proyecto: ", "I want to adjust the specialist “" + role.id + "” for this project: ") +
     L("[escribe aquí lo que quieres cambiar]. Redáctalo como borrador con specialist.propose (no lo apliques: yo lo reviso y lo aplico en Sonar). Solo puede restringir, nunca ampliar lo que puede hacer.", "[write here what you want to change]. Draft it with specialist.propose (do not apply it: I review it and apply it in Sonar). It may only narrow, never widen, what the role can do.")));
   card.appendChild(acts);
@@ -2673,7 +2795,7 @@ function specRoleCard(snap, sp, role) {
         ACT("specialist.apply", { role: role.id, dry_sha: d.sha }).then(function (r) {
           SPEC_MSG[role.id] = r.ok ? L("Aplicado. Queda en gtt-domain/specialists/ y se versiona con el proyecto.", "Applied. It lives in gtt-domain/specialists/ and is versioned with the project.")
             : (r.status === 409 ? L("El borrador cambió mientras lo mirabas: recarga y revísalo otra vez.", "The draft changed while you looked at it: reload and review it again.") : (r.body && r.body.error) || L("No se pudo aplicar.", "Could not apply."));
-          render();
+          render(); poll2();
         });
       } } });
       box.appendChild(go);
@@ -2683,41 +2805,60 @@ function specRoleCard(snap, sp, role) {
     if (msg) box.appendChild(h("p", { class: "small", text: msg }));
     card.appendChild(box);
   } else if (SPEC_MSG[role.id]) card.appendChild(h("p", { class: "small", text: SPEC_MSG[role.id] }));
-  var det = h("details", null, h("summary", { text: L("Ver el texto", "See the text") }));
-  var lang = snap.lang === "en" ? "en" : "es";
+  var det = h("details", null, h("summary", { text: L("Ver las instrucciones completas del especialista", "See the specialist's full instructions") }));
+  var lang = es ? "es" : "en";
   var base = role.base && role.base[lang];
   if (base) det.appendChild(h("pre", { class: "diff", text: base.body }));
   if (role.project_text) { det.appendChild(h("div", { class: "k", text: L("Lo que este proyecto añade", "What this project adds") })); det.appendChild(h("pre", { class: "diff", text: role.project_text })); }
   card.appendChild(det);
   return card;
 }
+/* The four steps, in the words of someone who has never used them. */
+function specGuide(snap, sp) {
+  var n = 0;
+  function step(title, body, extra) { n++; return h("li", null, h("i", { "aria-hidden": "true", text: String(n) }), h("div", null, h("b", { text: title }), h("p", { text: body }), extra || null)); }
+  return h("section", { class: "panel specguide" }, h("h2", { class: "sec", text: L("Cómo se usan, en cuatro pasos", "How to use them, in four steps") }),
+    h("ol", null,
+      step(L("Ya están instalados", "They are installed"), L("Cada especialista es un archivo en tu agente (para Claude Code: .claude/agents/gtt-….md). GTT los escribe solo al correr «gtt update»; no tienes que hacer nada más.", "Each specialist is a file in your agent (for Claude Code: .claude/agents/gtt-….md). GTT writes them by itself when “gtt update” runs; there is nothing else to do."),
+        h("p", { class: "small" }, L("Para comprobarlo, en Claude Code escribe ", "To check, in Claude Code type "), h("code", { text: "/agents" }), L(": aparecen seis que empiezan con gtt-.", ": six starting with gtt- show up."))),
+      step(L("Pídele una revisión", "Ask for a review"), L("Escribe abajo qué quieres revisar (por ejemplo STORY-003) y pulsa «Pedir revisión» en el especialista. Queda escrito en el prompt de abajo: lo lees y lo envías. Claude lo delega al especialista, que lee solo lo que necesita.", "Write below what you want reviewed (for example STORY-003) and press “Request review” on the specialist. It is written in the prompt below: you read it and send it. Claude hands it to the specialist, which reads only what it needs."),
+        h("p", { class: "small" }, L("También puedes escribirlo tú: «usa el inspector sobre STORY-003».", "You can also type it yourself: “use the inspector on STORY-003”."))),
+      step(L("Lee su veredicto", "Read its verdict"), L("El especialista devuelve APROBADO, APROBADO CON OBSERVACIONES o RECHAZADO, con lo que encontró. GTT lo anota en un registro que no se puede editar sin que se note, y lo ves abajo, en «Veredictos». Un veredicto vale solo para esa versión del trabajo: si cambia, se pide otra vez.", "The specialist returns APPROVED, APPROVED WITH NOTES or REJECTED, with what it found. GTT records it in a ledger that cannot be edited unnoticed, and you see it below, in “Verdicts”. A verdict holds only for that version of the work: if it changes, it is asked again.")),
+      step(L("Ajusta lo que quieras, tú decides", "Adjust what you like, you decide"), L("«Ajustar con mi agente» le pide un borrador (por ejemplo «el de seguridad debe revisar el aislamiento entre clientes»). Tú lees lo que cambiaría y lo aplicas aquí. Un ajuste solo puede restringir, nunca dar más permisos. Un veredicto nunca aprueba ni ratifica nada: eso sigue siendo tuyo.", "“Adjust with my agent” asks for a draft (for example “security must check tenant isolation”). You read what would change and apply it here. An adjustment can only narrow, never grant more permissions. A verdict never approves or ratifies anything: that stays yours."))));
+}
 function viewSpecialists() {
   var snap = currentSnap(); if (!snap) return h("main", null, h("div", { class: "empty", text: T.noRepos }));
   var sp = snap.specialists;
   var main = h("main", null, h("div", { class: "headblock" }, h("div", { class: "headrow" }, h("h1", { text: L("Especialistas", "Specialists") }), h("span", { class: "small", text: snap.repo.name }))));
-  main.appendChild(howTo("specialists",
-    L("Los revisores del proyecto: un diseñador adelantado, un retador, un revisor de arquitectura, un probador, un inspector y un revisor de seguridad.", "The project's reviewers: a design-ahead designer, a challenger, an architecture reviewer, a tester, an inspector and a security reviewer."),
-    L("Para que el trabajo lo mire alguien que no lo escribió, con el mismo criterio cada vez, y que ese veredicto quede anotado donde GTT lo pueda comprobar.", "So work is looked at by someone who did not write it, with the same criterion every time, and that verdict is recorded where GTT can check it."),
-    [L("Cada especialista se instala en tu agente (Claude, Codex, Kiro…) con un texto base de GTT y, si quieres, un ajuste de este proyecto.", "Each specialist is installed in your agent (Claude, Codex, Kiro…) with a base text from GTT and, if you want, an adjustment for this project."),
-     L("«Pedir revisión» escribe el pedido en el prompt: lo lees y lo envías.", "“Request review” writes the request in the prompt: you read it and send it."),
-     L("«Ajustar con mi agente» le pide un borrador. Tú lees lo que cambia y lo aplicas aquí; el ajuste solo puede restringir al especialista, nunca darle más permisos.", "“Adjust with my agent” asks for a draft. You read what changes and apply it here; an adjustment can only narrow the specialist, never give it more permissions."),
-     L("Un veredicto nunca aprueba nada: lo que ratifica sigue siendo tuyo.", "A verdict never approves anything: what ratifies is still yours.")],
-    null, [[L("qué no es", "what it is not"), L("No es un permiso ni una aprobación. Si un veredicto frena una historia, solo tú puedes autorizar que siga, con una razón escrita.", "It is not a permission or an approval. If a verdict stops a Story, only you can let it go on, with a written reason.")]]));
-  if (!sp) { main.appendChild(h("div", { class: "panel empty", text: L("Este proyecto todavía no tiene especialistas: actualízalo con `gtt update`.", "This project has no specialists yet: update it with `gtt update`.") })); return main; }
-  var gateWord = { light: L("avisa", "notifies"), standard: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict"), strict: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict") }[sp.gate] || sp.gate;
-  main.appendChild(h("div", { class: "panel", style: "padding:12px 18px" }, h("span", { text: L("Perfil ", "Profile ") + (sp.profile || "-") + " · " + gateWord + " · " + sp.count + L(" veredictos", " verdicts")
-    + (sp.ledger_intact ? "" : L(" · EL REGISTRO NO COINCIDE CONSIGO MISMO: revísalo", " · THE LEDGER DOES NOT MATCH ITSELF: check it")) })));
+  if (!sp) {
+    main.appendChild(h("div", { class: "panel empty" }, h("b", { text: L("Este proyecto todavía no tiene especialistas.", "This project has no specialists yet.") }),
+      h("p", { text: L("Son seis revisores (diseñador, retador, arquitectura, probador, inspector y seguridad) que miran el trabajo que otro escribió. Se instalan solos al actualizar: corre", "They are six reviewers (designer, challenger, architecture, tester, inspector and security) who look at work someone else wrote. They install by themselves on update: run") }), h("code", { text: "gtt update" }),
+      h("p", { class: "small", text: L("Después recarga esta página.", "Then reload this page.") })));
+    return main;
+  }
+  var gateWord = { light: L("avisa si cierras una historia sin revisión", "notifies when a Story closes unreviewed"), standard: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict"), strict: L("no deja cerrar una historia sin su veredicto", "will not close a Story without its verdict") }[sp.gate] || sp.gate;
+  main.appendChild(h("div", { class: "panel specstate" }, h("span", { class: "tag ok", text: L("instalados", "installed") }),
+    h("span", { text: L("Perfil ", "Profile ") + (sp.profile || "-") + " · " + gateWord + " · " + sp.count + L(" veredictos", " verdicts") }),
+    sp.ledger_intact ? null : h("span", { class: "tag amber", text: L("EL REGISTRO NO COINCIDE CONSIGO MISMO: revísalo", "THE LEDGER DOES NOT MATCH ITSELF: check it") })));
+  main.appendChild(specGuide(snap, sp));
+  var stories = (snap.stories || []).filter(function (x) { return x.status === "In Progress" || x.status === "Done"; }).slice(-12).reverse();
+  var pick = h("input", { type: "text", id: "spec-ref", list: "spec-refs", autocomplete: "off", placeholder: L("STORY-003", "STORY-003") });
+  pick.value = SPEC_REF.value;
+  pick.addEventListener("input", function () { SPEC_REF.value = pick.value; });
+  pick.addEventListener("change", function () { render(); });
+  main.appendChild(h("div", { class: "panel specpick" }, h("label", { for: "spec-ref", text: L("¿Qué quieres que revisen?", "What do you want reviewed?") }), pick,
+    h("datalist", { id: "spec-refs" }, stories.map(function (x) { return h("option", { value: x.ref }, x.title || ""); })),
+    h("span", { class: "small", text: L("Una Story o una Epic. Los botones «Pedir revisión» de abajo usan lo que escribas aquí (enter o salir de la caja para fijarlo).", "A Story or an Epic. The “Request review” buttons below use what you write here (press enter or leave the box to set it).") })));
   (sp.roles || []).forEach(function (r) { main.appendChild(specRoleCard(snap, sp, r)); });
   var refs = Object.keys(sp.by_ref || {}).sort();
-  if (refs.length) {
-    var box = h("section", { class: "panel" }, h("h2", { class: "sec", text: L("Veredictos por historia o Epic", "Verdicts by Story or Epic") }));
-    refs.slice(0, 60).forEach(function (ref) {
-      var roles = sp.by_ref[ref];
-      box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=plan&q=" + encodeURIComponent(ref), text: ref }),
-        h("div", { class: "grow2" }, Object.keys(roles).sort().map(function (k) { return h("div", { class: "small", text: k + ": " + specVerdictLine(roles[k]) }); }))));
-    });
-    main.appendChild(box);
-  }
+  var box = h("section", { class: "panel specverdicts" }, h("h2", { class: "sec", text: L("Veredictos por historia o Epic", "Verdicts by Story or Epic") }));
+  if (!refs.length) box.appendChild(h("p", { class: "small", text: L("Todavía no hay veredictos. Cuando un especialista revise algo, aparece aquí.", "No verdicts yet. When a specialist reviews something, it shows up here.") }));
+  refs.slice(0, 60).forEach(function (ref) {
+    var roles = sp.by_ref[ref];
+    box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=plan&q=" + encodeURIComponent(ref), text: ref }),
+      h("div", { class: "grow2" }, Object.keys(roles).sort().map(function (k) { return h("div", { class: "small", text: k + ": " + specVerdictLine(roles[k]) }); }))));
+  });
+  main.appendChild(box);
   return main;
 }
 

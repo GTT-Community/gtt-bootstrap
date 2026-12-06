@@ -84,6 +84,9 @@ def main():
             check("<img" not in body and "<script" not in body, "and created no element")
             check("Apply to this project" not in body and "Aplicar a este proyecto" not in body, "a read-only page offers no apply button")
             check("especialistas" in dom.lower() or "specialists" in dom.lower(), "the tab is in the bar")
+            check("APPROVED" in body and "undefined" not in body, "a recorded verdict is shown with the word the reviewer said, never `undefined`")
+            check("How to use them" in body or "Cómo se usan" in body, "the page explains in four steps how they are used")
+            check(body.count("Request review of") + body.count("Pedir revisión de") >= 6, "every reviewer has its request button, named with what it reviews")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"{COUNT - len(FAILS)}/{COUNT} checks held")

@@ -847,7 +847,8 @@ def summary(role):
     last = (verdicts_of(role=role) or [None])[-1]
     return {"id": role, "label": eff["label"], "enabled": eff["enabled"], "level": eff["level"], "capabilities": eff["capabilities"], "ceiling": eff["ceiling"],
             "when": eff["when"], "locked": eff["locked"], "phases": eff["phases"], "project_rules": bool(eff["project_body"]), "ignored": eff["ignored"], "notes": eff["notes"],
-            "lands": where_lands(role), "last_verdict": row(last) if last else None}
+            "lands": where_lands(role), "last_verdict": row(last) if last else None,
+            "subject": contract()["roles"][role].get("subject"), "verdict_words": contract()["roles"][role].get("words") or {}}
 
 
 def cmd_list(args):
