@@ -248,6 +248,17 @@ report them from the governed artifacts themselves. A project that has adopted n
   `policy: provenance=advisory|required`. Precedence must be unambiguous and is never decided by reading order.
   It orders sources for interpreting a conflict and never erases the conflict. After freeze `SOURCE-BRIEF.*` is
   evidence and history, never an authority; the governed context wins over it.
+  **The documents of the project.** `bash .gtt/scripts/gtt-source.sh map` (also the `source.map` operation) says,
+  for every document of `docs/` and of the folders the project reads, which Epics come from it and by which way
+  (`diseno`: the governed design cites it by id or path; `borrador`: a draft of a design or a staged set; `bandeja`:
+  Origin → PROP → an idea `Sobre: SOURCE:<ID>`; `campo`: the Epic's own field `**Source:** <ID or path>`, `**Sources:**`
+  too; several separated by `·`), and its state: `sin-registrar`, `pendiente` (registered for building, no Epic, nothing alive in
+  the inbox: finding `DEF-SOURCE-PENDING`), `en-revision`, `con-epicas`, `terminado`, `solo-consulta`. A citation by path that
+  fits no document or two is a `cita sin documento` (finding `GOV-SOURCE-CITE`): never assigned. Write `**Source:**` in an Epic
+  you propose, so its origin is not guessed. After the freeze `source add|adopt` (the person's act, through Sonar) registers a
+  document and, if it is for building and no Epic comes from it, opens in the same act the request `Sobre: SOURCE:<ID>` in the
+  inbox; `source use|hide` (the person's) mark a document for reference only or leave it out of the map; the decisions are in
+  `gtt-domain/documents.json`, written only by the engine. Sonar reads one document with `sonar.document`.
 - **Working agreements.** Team agreements live in `gtt-domain/working-agreements.md` (versioned, reviewed);
   a person's own preferences in `.gtt/local/preferences.md` (local, never committed). Both sit below governed
   context, are not Session Memory, never override a governed decision (the gate rejects one that tries), and no
@@ -429,6 +440,15 @@ GTT plans and watches delivery time; it does not launch agents. In `.gtt/docs/de
 - Size is the human's judgement: report it (`gtt-delivery.sh size`), never decide that a project is too big or too small. On `DLV-GROWTH` or `DLV-OVER-TARGET` say it in one line with the numbers and point to `gtt delivery review` (keep, set a cap, one pass, slim down). Cutting or merging an Epic is a proposal (`gtt-propose-change`, form 4), never done on your own.
 - Run `.gtt/scripts/gtt-delivery.sh` for the plan, the forecast and the report; never estimate by judgment what it computes. `gtt-domain/delivery-log.jsonl` is written only by `gtt-delivery.sh log`.
 
+## The order of the Epics
+
+What comes next is ONE function, `gtt_backlog.execution_order`, and everything reads it: `gtt-project.sh next-action`, `gtt plan`, `state.md`, Sonar and the specialists. Read it with `bash .gtt/scripts/gtt-order.sh show` (`order.show`). The order is the person's: first what is under way, then an `urgent` Epic, then their list in `gtt-domain/order.md` (a ```` ```gtt-order ```` block of Epic ids), then the rest by priority and by what unblocks others.
+
+- **Never write `gtt-domain/order.md`** and never run `gtt-order.sh set` or `move` (`order.set`): they are the person's act, written only by the engine with their proof, and the hook denies both. `gtt order` with no argument only reads. The file is outside the index, the freeze and the markdown gate, and an update leaves it.
+- An Epic is skipped, and the message says why, when it is `Proposed`, depends on an Epic not finished, is blocked, has no ready Story or waits for the person (`why_not`). A Story In Progress keeps its front: another front goes on. A closed Epic is never next. Priorities never move an Epic in the file: `reorder` only orders the Stories inside an Epic.
+- With no list and two Epics that could start, the next action says to ask once: `bash .gtt/scripts/gtt-order.sh ask --apply` (`order.ask`). It opens an ordinary ASK of type product with the engine's words and the proposed order; you write no text. The person answers (option 1 writes the whole list and nothing asks again); a stale answer is refused and a new question opens. Until then take the first one and write no list.
+- `DLV-ORDER-DEPENDS` (NOTICE, the person's): the list puts an Epic before one it depends on. Say it in one line; the agent keeps skipping the dependent, so nothing breaks.
+
 ## The gtt tools
 
 `gtt mcp` is the agent's door to GTT (`claude mcp add gtt -- gtt mcp`, or the MCP configuration of your ADE). Its tools read (`gtt_projects`, `gtt_findings`, `gtt_ready`, `gtt_needs_you`, `gtt_epic`, `gtt_activity`, `gtt_code`, `gtt_queue`) and write your own work, each through an operation the Bootstrap declares for the agent's door (`doors: ["mcp"]` in `.gtt/contract/operations.json`):
@@ -554,9 +574,9 @@ searched or invented:
 
 | Ref | Sonar |
 |---|---|
-| `EPIC-n`, `STORY-n` | the Plan, filtered to it |
+| `EPIC-n`, `STORY-n` | the Backlog (`view=backlog&q=`), searched for it; the Plan no longer carries Epics |
 | `PROP-n`, `IDEA-n`, `REV-n` | the Inbox card (a review opens the card of the entry it is about) |
-| `ASK-n`, `DEC-n` | the Plan, filtered to what waits for the person |
+| `ASK-n`, `DEC-n` | the Plan, at what waits for the person (`I need you`) |
 | `ADR-n` | Design, the decisions |
 | `GAP-n`, `OBS-n`, a finding code (`GOV-…`, `DEF-…`, `DLV-…`, `GTT-…`) | Health, searched for it |
 

@@ -107,26 +107,30 @@ def plan_checks(tmp, chrome):
 
     def words(page):
         return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body_of(page)))
-    plan = dom(static, "plan")
+    plan = dom(static, "backlog&by=lane")        # the Epics left the Plan: what the Plan painted per Epic is the Backlog's now
     body = body_of(plan)
     check("<script" not in body and "&lt;script&gt;window.PWNED=7" in plan, "criterion 28: a text with <script> is text, in the Plan", "")
     check("window.PWNED=7" not in re.sub(r'<script type="application/json".*?</script>', "", plan.split('id="app"', 1)[0], flags=re.S), "and it ran nothing")
-    for view in ("plan", "inbox", "activity", "health", "design", "help"):
+    for view in ("plan", "backlog", "inbox", "activity", "health", "design", "help"):
         page = dom(static, view)
         check(len(body_of(page)) > 1500 and 'class="bar"' in body_of(page), f"criterion 28: the view `{view}` is drawn")
     w = words(plan)
-    for needle in ("progress", "estimated date", "I need you", "to define", "alerts", "now", "last events", "plan", "front A", "EPIC-001", "EPIC-002", "STORY-003"):
-        check(needle in w, f"criterion 28: the Plan shows `{needle}`")
+    wplan = words(dom(static, "plan"))
+    for needle in ("progress", "estimated date", "I need you", "to define", "alerts", "now", "last events", "plan"):
+        check(needle in wplan, f"criterion 28: the Plan shows `{needle}`")
+    check("front A" not in wplan and "EPIC-002" not in wplan, "criterion 1: and no Epic or front header: they are in the Backlog")
+    for needle in ("front A", "EPIC-001", "EPIC-002", "STORY-003"):
+        check(needle in w, f"criterion 28: the Backlog shows `{needle}`")
     check(re.search(r"to define \d+", w) and re.search(r"yours \d+", w) and "with alerts" in w and "in progress" in w and "blocked" in w and "done" in w, "criterion 28: the filters are there, with their counts")
     check('class="epic prop"' in body and 'class="srow2 undef' in body, "criterion 28: the proposed Epic is dashed and a Story to define has its own form")
     print("criterion 29 - static mode: commands and text to copy instead of forms")
     check("save to the backlog" not in w and "or ask claude" not in w and 'id="f-STORY-003-Estimate"' not in body, "no form to fill in the static page")
     check("copy for the chat" in w and "gtt idea add --about GAP-004" not in w, "a text for the chat is there for what is the agent's")
-    check("gtt approve EPIC-002" in w or "gtt answer 1 1" in w, "the act that is the human's comes as a command to copy, shown short")
+    check("gtt approve EPIC-002" in w or "gtt answer 1 1" in w or "gtt answer 1 1" in wplan, "the act that is the human's comes as a command to copy, shown short")
     check("cd '" not in w, "and without the `cd`")
     check("This page is read only" in w and "read only" in w, "the page says it is read only")
     print("criterion 29 - served mode: the forms are there")
-    sv = dom(served, "plan")
+    sv = dom(served, "backlog&by=lane")
     svw = words(sv)
     check('id="f-STORY-003-Estimate"' in body_of(sv) and 'id="f-STORY-004-Done_when"' in body_of(sv) and "save to the backlog" in svw and "or ask claude: copy for the chat" in svw, "the Story to define has its fields and its two ways out")
     check('id="f-EPIC-002-Goal"' in body_of(sv) and 'id="f-EPIC-002-Out_of_Scope"' in body_of(sv), "the Proposed Epic has the form of its intent")
@@ -147,9 +151,9 @@ def plan_checks(tmp, chrome):
     json.dump(old, open(old_path, "w"))
     oldhtml = os.path.join(tmp, "old.html")
     sh(project, "bash", ".gtt/scripts/gtt-sonar.sh", "render", "--served", "--out", oldhtml, old_path)
-    ow = words(dom(oldhtml, "plan"))
+    ow = words(dom(oldhtml, "backlog&by=lane"))
     check("no data: update GTT in this repo" in ow and "read only" in ow and "EPIC-001" in ow, "the Plan draws what there is, says `no data: update GTT`, and is read only even when served")
-    check('id="f-STORY-003-Estimate"' not in dom(oldhtml, "plan"), "and offers no form")
+    check('id="f-STORY-003-Estimate"' not in dom(oldhtml, "backlog&by=lane"), "and offers no form")
     print("1.26 - the Code view")
     sh(project, "bash", ".gtt/scripts/gtt-code.sh", "refresh", "--quiet")
     snap2 = os.path.join(tmp, "plan2.json")
@@ -169,7 +173,7 @@ def plan_checks(tmp, chrome):
     check(len(re.findall(r'aria-label="copy ref (?:EPIC|STORY)-\d+"', body)) >= 10, "copy ref on each Epic and Story", str(len(re.findall(r'aria-label="copy ref', body))))
     health = words(dom(static, "health"))
     check("governance" in health and "definition" in health and 'data-code="DEF-STORY-ESTIMATE"' in dom(static, "health&qo=DEF-STORY-ESTIMATE"), "Health shows the findings by plane, the calm ones inside their group")
-    check(re.search(r'href="#/view=plan&amp;q=STORY-003"', dom(static, "health")) is not None, "each finding links to its item")
+    check(re.search(r'href="#/view=backlog&amp;q=STORY-003"', dom(static, "health")) is not None, "each finding links to its item")
     print("Health: filters by level, by whose it is and by text, kept in the address; every finding that has a content links to it")
     hall = dom(static, "health")
     rows_of = lambda page: re.findall(r'<div class="sig">(.*?)</div>(?=<div class="sig"|</div></section>)', body_of(page), flags=re.S)
@@ -247,11 +251,12 @@ def plan_checks(tmp, chrome):
     sh(project, "bash", ".gtt/scripts/gtt-sonar.sh", "render", "--served", "--out", served_page, snap_path)
     mode = words(dom(served_page, "plan")).lower()
     check("editable: what you send here is saved in gtt" in mode and "only in your terminal" in mode, "the editable page says what the form saves and what stays in the terminal")
-    linked = len(re.findall(r'<a class="ref" href="#/view=(?:plan|inbox|design|health|code)', body_of(hall)))
+    linked = len(re.findall(r'<a class="ref" href="#/view=(?:plan|backlog|inbox|design|health|code)', body_of(hall)))
     check(linked >= 3, "the findings that have a content link to it", str(linked))
     designs = [f for f in findings if f.get("where", "").startswith("gtt-domain/context/") and not f.get("epic") and not str(f.get("ref", "")).startswith(("EPIC-", "STORY-"))]
     if designs:
-        check(re.search(r'href="#/view=design&amp;dt=docs&amp;repo=[^"]*&amp;doc=', hall) is not None, "a finding about a governed document links to it in Design", designs[0]["where"])
+        check(re.search(r'href="#/view=design&amp;dt=docs&amp;repo=[^"]*&amp;doc=', hall + body_of(everything)) is not None,
+              "a finding about a governed document links to it in Design (in an alert, or inside its calm group once opened)", designs[0]["where"])
     shutil.rmtree(os.path.dirname(project), ignore_errors=True)
 
 
@@ -386,9 +391,9 @@ def main():
             check("3 new · 1 to review · 3 to ratify" in port and ">inbox<" in port, "[portafolio] with two repos the column `inbox` says what waits", re.sub(r"<[^>]+>", " ", port)[:300])
             single = body_of(dom_of("portfolio"))
             check(">portfolio<" not in single, "[portafolio] with one repo there is no portfolio")
-            plan = body_of(dom_of("plan"))
-            check("origin: PROP-005" in plan and "priority: urgent" in plan, "[plan] each Epic shows its Origin and Priority")
-            check(all(w in plan for w in ("EPIC-030", "STORY-300")), "[plan] the Epic and its Story are drawn")
+            plan = body_of(dom_of("backlog&by=lane"))
+            check("origin: PROP-005" in plan and "priority: urgent" in plan, "[backlog] each Epic shows its Origin and Priority")
+            check(all(w in plan for w in ("EPIC-030", "STORY-300")), "[backlog] the Epic and its Story are drawn")
 
         print("criterion 5 - a story closed by evidence appears at the next reload; the hook is fast")
         many_stories(os.path.join(dest, "gtt-domain", "backlog.md"), 200)

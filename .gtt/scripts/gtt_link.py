@@ -4,8 +4,8 @@
   gtt_link.py REF [REF ...] [--json]     one line per ref that has a place in Sonar: `REF  URL`; a ref with none is left out
 
 A report that says STORY-783, PROP-009 or REV-011 makes the person go and look for it. Sonar already has a place for each of these - the
-Plan for an Epic or a Story, the Inbox for a proposal, an idea or a review, Design for a decision, Health for a gap or a finding code -
-and the page is addressed by its own address (`#/view=plan&q=STORY-783`), so a link costs one call and nothing is searched or invented.
+Backlog for an Epic or a Story, the Inbox for a proposal, an idea or a review, Design for a decision, Health for a gap or a finding code -
+and the page is addressed by its own address (`#/view=backlog&q=STORY-783`), so a link costs one call and nothing is searched or invented.
 
 Sonar is raised only with `gtt sonar`, so the only address ever given is the exact one, with its port, of a server that is running now AND
 says it holds this project: `gtt sonar` runs one server per project, and a port that answers for another project is not this one's. With no such
@@ -56,7 +56,7 @@ def route(ref):
     """The address inside Sonar's page for a ref (`view=...&...`), or None when Sonar has no place for it."""
     r = ref.strip()
     if re.fullmatch(r"(?:EPIC|STORY)-[A-Za-z0-9]+", r):
-        return f"view=plan&q={quote(r)}"
+        return f"view=backlog&q={quote(r)}"        # the Epics left the Plan: a Backlog from before 1.40 answers with the Plan on the same search
     if re.fullmatch(r"(?:PROP|IDEA)-\d+", r):
         return f"view=inbox&card={quote(r)}"
     m = re.fullmatch(r"REV-(\d+)", r)

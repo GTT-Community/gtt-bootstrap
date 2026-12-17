@@ -146,8 +146,8 @@ def tracked_files():
                     continue
                 if base == ".github/instructions" and not name.startswith("gtt"):
                     continue
-                if name in ("session.md", "state.md") and norm(dirpath) == "gtt-domain":
-                    continue                # derived, never an artifact
+                if name in ("session.md", "state.md", "order.md") and norm(dirpath) == "gtt-domain":
+                    continue                # derived (session, state) or the person's own list written by the engine (order): never an artifact
                 if GENERATED_AGENT_RE.match(norm(os.path.join(dirpath, name))):
                     continue                # a specialist's agent file: generated from the base text and the project's layer, never an artifact
                 if EPHEMERAL_RE.match(norm(os.path.join(dirpath, name))):

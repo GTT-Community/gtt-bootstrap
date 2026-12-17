@@ -51,6 +51,15 @@ Before you mark a Story `In Progress`, read what it still lacks: `bash .gtt/scri
 - The human may paste a line from Sonar ("Define STORY-n before starting it: ... My input: ..."). Their words after `My input:` are
   their input for that gap: put it in the Story (or the design, through the change flow if it changes the design) and go on.
 
+## What comes next: the person's order
+
+`gtt-domain/order.md` is the person's list of Epics, written only by their act (Sonar or `gtt order`); you read it with
+`bash .gtt/scripts/gtt-order.sh show` and never write it nor run `set` or `move`. `gtt plan`, the next action and `state.md` follow
+the same order: what is under way, an `urgent` Epic, the list, the rest. An Epic that is `Proposed`, depends on one not finished or
+waits for the person is skipped and the message says why. With no list and two Epics that could start, ask once with
+`bash .gtt/scripts/gtt-order.sh ask --apply` (an ordinary ASK; you write no text) and meanwhile take the first. `DLV-ORDER-DEPENDS`
+means the list puts an Epic before its dependency: say it in one line and let the person decide.
+
 ## At any time (even if planning was never declared)
 
 `bash .gtt/scripts/gtt-delivery.sh check` and `summary` report three signals with or without a declaration: `DLV-NO-PLAN` (many open

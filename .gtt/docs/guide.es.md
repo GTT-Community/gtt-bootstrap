@@ -634,6 +634,12 @@ la brecha — no las ignora y no inventa requisitos de negocio.
 con qué se cerró — commit o PR, tests que pasaron. Una Epic está `Completed`
 solo cuando todas sus Stories están `Done` o `Cancelled`.
 
+**El orden de las Epics es tuyo.** Lo que el agente toma después se decide en un solo lugar: lo que está en curso, una Epic `urgent`, luego
+tu lista (`gtt-domain/order.md`, que fijas en Sonar o con `gtt order`; el agente la lee y nunca la escribe), luego el resto por prioridad.
+Una Epic `Proposed`, que espera a otra de la que depende o que te espera a ti se salta, y el agente dice por qué. Si no hay lista y dos
+Epics podrían empezar, el agente te pregunta una vez; la opción 1 escribe la lista completa y nada vuelve a preguntar. Cambiar el orden
+nunca toca una Story que ya está In Progress.
+
 `.gtt/scripts/gtt-check-backlog.sh` verifica la estructura de forma
 determinista — IDs únicos de Epic/Story, valores de estado válidos, una Epic
 en `Planned`, `In Progress` o `Completed` lleva su `Goal` y su `Approved`, una
@@ -725,7 +731,10 @@ código
 
 - **Las fuentes** se registran con `bash .gtt/scripts/gtt-source.sh add <archivo> --id <ID> --apply`, que copia
   el archivo, registra su hash y lo vuelve inmutable; una versión nueva queda al lado de la anterior. Las citas
-  se pueden verificar: `[FUENTE: D:§3.4]` tiene que coincidir con un encabezado de la fuente.
+  se pueden verificar: `[FUENTE: D:§3.4]` tiene que coincidir con un encabezado de la fuente. `gtt-source.sh map` muestra
+  cada documento del proyecto, las Epics que salen de él (una Epic nombra los suyos con `**Source:** <ID o ruta>`) y lo
+  que está pendiente; después del freeze registrar un documento es tu acto, y un documento para construir sin Epic
+  abre su solicitud en la bandeja en el mismo acto.
 - **El diseño de una Epic** es su especificación completa (datos, reglas, flujos, interfaces y ejemplos),
   traspasada desde las fuentes y citada, nunca resumida. `gtt-design.sh scaffold EPIC-NNN --apply` lo inicia,
   `gtt-check-design.sh` comprueba que esté completo, y tú lo apruebas junto con la Epic:

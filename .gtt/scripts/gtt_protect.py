@@ -77,6 +77,8 @@ PROPOSE = "Draft a proposal (AGENTS.md -> Protected artifacts) instead of editin
 #   local state        .gtt/local/checkpoint.json and last-validation.json: written by GTT's scripts
 #                      only - the review would lie if an agent could forge them
 #   Git hook bypass    only where the GTT pre-commit hook is installed: --no-verify, core.hooksPath
+#   order              gtt-domain/order.md (the person's order of execution) and gtt-domain/documents.json (their registry of documents): written only by the
+#                      engine inside an act of the person; `gtt-order.sh set|move` and `gtt order <Epic> ...` are theirs, before and after the freeze
 #   boundaries         a path the frozen design declares BLOCKING (gtt-boundaries in stack.md)
 #
 # What it cannot see - a write made by an interpreter (python -c "open(...)") or by Git plumbing
@@ -254,6 +256,16 @@ PENDING_ANSWER = ("GTT governance (human-decision-authority): answering a pendin
 SPECIALIST_ACT = ("GTT governance (human-decision-authority): changing how a reviewer works (`gtt-specialists.sh apply`) and closing a Story without its "
                   "verdicts (`override`) are the person's acts, never an agent's. Stage a draft with `gtt-specialists.sh propose` (the person applies it from Sonar "
                   "or with `gtt specialist apply`), and ask for the reviewer's verdict instead of closing without it.")
+PERSON_FILES = ("gtt-domain/order.md", "gtt-domain/documents.json")
+PERSON_OWNED = ("GTT governance (human-decision-authority): gtt-domain/order.md (the order in which the Epics are taken) and gtt-domain/documents.json (which "
+                "documents count and how) are the person's, in every regime. The engine writes them inside their act - Sonar, `gtt order`, the answer to "
+                "the question of the order - and an agent reads them and never writes them. To suggest another order, tell the person; to ask it, "
+                "`bash .gtt/scripts/gtt-order.sh ask --apply`.")
+ORDER_SET = ("GTT governance (human-decision-authority): saving the order of execution (`gtt-order.sh set|move`, `gtt order <Epic> --first ...`, "
+             "`gtt order clear`) is the person's act, never an agent's. Read it with `bash .gtt/scripts/gtt-order.sh show`, tell the person which order "
+             "you would suggest and continue with the work.")
+DOCS_ACT = ("GTT governance (human-decision-authority): marking a document as reference-only or hiding it (`gtt-source.sh use|hide`, `gtt docs use|hide`) "
+            "is the person's act, never an agent's. Tell the person which documents you would mark, and continue with the work.")
 SETUP_RECORDS = (".gtt/methodology.json", ".gtt/development-method.json", ".gtt/selected-sources.json", ".gtt/delivery.json")
 SETUP_OWNED = ("GTT governance (human-decision-authority): the autonomy profile, the development method and the selected "
                "sources are the human's choices, recorded only through GTT's scripts or the CLI (gtt autonomy, gtt config). "
@@ -365,6 +377,8 @@ def protected_token(root, token, shell=False):
         return RUN_OWNED
     if low in SETUP_RECORDS and installed(root):
         return SETUP_OWNED
+    if low in PERSON_FILES:
+        return PERSON_OWNED
     if under(low, SOURCES_DIR) or (shell and low == "docs"):
         return SOURCES_OWNED
     if low == WORKFLOW_FILE and installed(root):
@@ -566,6 +580,8 @@ def cli_act(words):
         return None
     if rest[0] == "run":                    # `gtt run <n>` executes; `gtt run`, `run show` and `run check` only read
         return "run" if len(rest) > 1 and rest[1] not in CLI_READS else None
+    if rest[0] == "order":                  # `gtt order` and `gtt order show` read the order; `gtt order EPIC-n --first`, `--out` and `clear` write it
+        return "order" if len(rest) > 1 and rest[1] not in CLI_READS else None
     if rest[0] == "sonar" and not (len(rest) > 1 and rest[1] in ("list", "idea", "add", "remove")):
         # `gtt sonar` opens the server that lets the human write through the page: the human's act. Only the read-only page (`--static`) is the agent's.
         return None if "--static" in [w.lower() for w in words] else "sonar"
@@ -659,6 +675,10 @@ def decide_units(root, command):
                         (base(word) == "gtt_design.py" and follow[:2] in (["source", "add"], ["source", "adopt"]))
             if registers and "--apply" in follow and frozen(root):
                 return SOURCE_FROZEN
+            if ((base(word) == "gtt-source.sh" and follow[:1] and follow[0] in ("use", "hide")) or
+                    (base(word) == "gtt_design.py" and follow[:2] in (["source", "use"], ["source", "hide"]))) and \
+                    "--apply" in follow and not syntax_only:
+                return DOCS_ACT
             if base(word) in ("gtt-observe.sh", "gtt_observe.py") and follow and follow[0] in OBSERVE_DECISIONS:
                 return HUMAN_ACT
             if base(word) in ("gtt-idea.sh", "gtt_idea.py") and follow and follow[0] in ("add", "park", "drop") and not syntax_only:
@@ -672,6 +692,8 @@ def decide_units(root, command):
                 return SPECIALIST_ACT
             if base(word) in ("gtt-backlog.sh", "gtt_backlog.py") and follow and follow[0] == "set" and not syntax_only:
                 return BACKLOG_SET
+            if base(word) in ("gtt-order.sh", "gtt_order.py") and follow and follow[0] in ("set", "move") and not syntax_only:
+                return ORDER_SET
             if base(word) in ("gtt-disk.sh", "gtt_disk.py") and follow and follow[0] == "set" and not syntax_only:
                 return DISK_SET
             if base(word) in ("gtt-run.sh", "gtt_run.py") and follow and follow[0] == "execute" and not syntax_only:

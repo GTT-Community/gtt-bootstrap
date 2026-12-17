@@ -12,8 +12,8 @@ The backlog has two kinds of entry and they are not governed alike (AGENTS.md ->
   summary [backlog.md]   one line: Stories by status, and the Epics still waiting for approval
   json    [backlog.md]   the same, structured
   set REF --sha SHA --fields JSON [--via sonar] [--apply]   write the fields a person could write by hand (the human's act, from Sonar), refusing a stale block
-  reorder [backlog.md] [--apply]   order Epics (per lane) and Stories (per Epic) by `Priority`: urgent first, then normal, then low;
-                         stable, never past what is In Progress (section 5.7 of the change-flow order). A dry run until --apply.
+  reorder [backlog.md] [--apply]   order the Stories of each Epic by `Priority`: urgent first, then normal, then low;
+                         stable, never past what is In Progress. Never moves an Epic: their order is `execution_order` (gtt-domain/order.md). A dry run until --apply.
 
 What fails (structure that tooling and people rely on, never a judgment):
 
@@ -345,56 +345,48 @@ def _ordered(items, status_of, movable_status, prio_of):
 
 
 def reorder_text(text):
-    """(new text, [(id, moved from, to)]) after ordering Epics by priority inside each lane and Stories inside each
-    Epic. Never moves what is In Progress, Blocked, Done, Completed or Cancelled; stable."""
+    """(new text, [(id, moved from, to)]) after ordering the Stories inside each Epic by priority. It never moves an Epic:
+    the order of the Epics is the person's (gtt-domain/order.md) or is computed by `execution_order`, never written into the file.
+    Never moves what is In Progress, Blocked, Done or Cancelled; stable."""
     lines = text.replace("\r\n", "\n").split("\n")
     moved = []
-    for level in ("epic", "story"):
-        stories, epics = parse_lines(lines)
-        if level == "epic":
-            items, groups = epics, {}
-            for epic in epics:
-                groups.setdefault((epic["fields"].get("Lane") or "main").strip().strip("`") or "main", []).append(epic)
-            stop = re.compile(r"^(#{1,3}\s|---)")
-            status_of = lambda e: e["status"]
-            movable = ("Planned", "Proposed")
-        else:
-            groups = {}
-            for story in stories:
-                groups.setdefault(story["epic"], []).append(story)
-            stop = re.compile(r"^(#|---)")
-            status_of = lambda s: normal(s["status"])
-            movable = ("Planned",)
-        spans = {}
-        for group in groups.values():
-            for item in group:
-                spans[item["id"]] = _span(lines, item["line"] - 1, stop)
-        replace = {}
-        for group in groups.values():
-            slots, order = _ordered(group, status_of, movable, priority_of)
-            if order == slots:
-                continue
-            blocks = []
-            for i in order:
-                start, end = spans[group[i]["id"]]
-                blocks.append(_split_tail(lines[start:end])[0])
-            for slot, body in zip(slots, blocks):
-                start, end = spans[group[slot]["id"]]
-                replace[start] = (end, body + _split_tail(lines[start:end])[1])
-            for slot, i in zip(slots, order):
-                if slot != i:
-                    moved.append((group[i]["id"], group[slot]["id"]))
-        if replace:
-            out, index = [], 0
-            while index < len(lines):
-                if index in replace:
-                    end, block = replace[index]
-                    out.extend(block)
-                    index = end
-                else:
-                    out.append(lines[index])
-                    index += 1
-            lines = out
+    stories, _epics = parse_lines(lines)
+    groups = {}
+    for story in stories:
+        groups.setdefault(story["epic"], []).append(story)
+    stop = re.compile(r"^(#|---)")
+    status_of = lambda s: normal(s["status"])
+    movable = ("Planned",)
+    spans = {}
+    for group in groups.values():
+        for item in group:
+            spans[item["id"]] = _span(lines, item["line"] - 1, stop)
+    replace = {}
+    for group in groups.values():
+        slots, order = _ordered(group, status_of, movable, priority_of)
+        if order == slots:
+            continue
+        blocks = []
+        for i in order:
+            start, end = spans[group[i]["id"]]
+            blocks.append(_split_tail(lines[start:end])[0])
+        for slot, body in zip(slots, blocks):
+            start, end = spans[group[slot]["id"]]
+            replace[start] = (end, body + _split_tail(lines[start:end])[1])
+        for slot, i in zip(slots, order):
+            if slot != i:
+                moved.append((group[i]["id"], group[slot]["id"]))
+    if replace:
+        out, index = [], 0
+        while index < len(lines):
+            if index in replace:
+                end, block = replace[index]
+                out.extend(block)
+                index = end
+            else:
+                out.append(lines[index])
+                index += 1
+        lines = out
     return "\n".join(lines), moved
 
 
@@ -631,29 +623,193 @@ def _placeholder(text):
     return text.lower() in ("", "?", "tbd", "todo")
 
 
-def next_refs(per_front=2):
-    """The Stories that come next: the one In Progress and the first `per_front` Planned of each front (the `Lane` of their Epic,
-    `main` when none), in the order of the plan, plus the Epics that own them."""
-    loaded = load(DEFAULT)
-    if loaded is None:
-        return set()
-    stories, epics = loaded
-    lane = {e["id"]: (_value(e, "Lane") or "main") for e in epics}
-    state = {e["id"]: normal(e["status"]) for e in epics}
-    taken, out = {}, set()
-    for s in stories:
-        st = normal(s["status"])
-        if not s["epic"] or state.get(s["epic"]) in ("Completed", "Cancelled"):
-            continue
-        front = lane.get(s["epic"], "main")
-        if st == "In Progress":
-            out.add(s["id"])
-            out.add(s["epic"])
-        elif st == "Planned" and taken.get(front, 0) < per_front:
-            taken[front] = taken.get(front, 0) + 1
-            out.add(s["id"])
-            out.add(s["epic"])
+# ----------------------------------------------------------------------------------------------- what comes next (one function)
+
+ORDER_FILE = "gtt-domain/order.md"
+ORDER_BLOCK = re.compile(r"```gtt-order[ \t]*\n(.*?)\n?```", re.S)
+ORDER_REF = re.compile(r"^EPIC-\d+$")
+CLOSED_EPIC = ("Completed", "Cancelled")
+EPIC_REF = re.compile(r"\bEPIC-\d+\b")
+
+
+def order_list(path=ORDER_FILE):
+    """The refs of the `gtt-order` block of gtt-domain/order.md, in the person's order, without repeats. [] when there is no file or no list."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read().replace("\r\n", "\n")
+    except OSError:
+        return []
+    found = ORDER_BLOCK.search(text)
+    out = []
+    for line in (found.group(1).split("\n") if found else []):
+        ref = line.strip().strip("`").split("#")[0].strip().upper()
+        if ORDER_REF.match(ref) and ref not in out:
+            out.append(ref)
     return out
+
+
+def order_sha(refs):
+    """The sha the person's list is saved against: what was seen is what is replaced."""
+    import hashlib
+    return hashlib.sha256("\n".join(refs).encode("utf-8")).hexdigest()
+
+
+def execution_order(loaded=None, order=None, hypothetical=None, waits=None):
+    """THE function that says what comes next, for every part of GTT. One entry per open Epic, in the order the work is taken:
+
+      1. the Epics under way that the person did not place (their Stories are being worked), in file order;
+      2. the Epics with `Priority: urgent` that the person did not place (`via` urgent): before the list, and nothing is written;
+      3. the person's list (gtt-domain/order.md), as it is; refs that are closed or do not exist are ignored;
+      4. the rest, by `Priority` (normal, then low), then the Epics that unblock others, then file order, each after the Epics it depends on.
+
+    Entry: ref, pos (1..), via (in_progress | urgent | list | backlog), listed, lane, in_progress, can_start, why_not, next_story, ready_stories,
+    depends. `why_not` is a list: proposed | depends:EPIC-n | blocked | no_ready_story | waits_human:STORY-n (each stops the Epic) and
+    unknown_dep:EPIC-n (says a `Depends on` names an Epic that does not exist, and stops nothing). A dependency that is Completed or
+    Cancelled is satisfied. `loaded` is (stories, epics) already parsed; `order` replaces the file's list; `hypothetical` is
+    {"order": [...], "urgent": [ref...]}: what the plan would be if (it writes nothing); `waits` is {story: why} of Stories that wait for the
+    human (the caller reads the findings: this function does not, because the findings call it)."""
+    if loaded is None:
+        loaded = load(DEFAULT)
+        if loaded is None:
+            return []
+    stories, epics = loaded
+    hypothetical = hypothetical or {}
+    if order is None:
+        order = order_list()
+    if hypothetical.get("order") is not None:
+        order = list(hypothetical["order"])
+    urgent = {r.upper() for r in (hypothetical.get("urgent") or [])}
+    waits = waits or {}
+    known = {e["id"]: e for e in epics}
+    own = {}
+    for s in stories:
+        own.setdefault(s["epic"], []).append(s)
+    openish = [e for e in epics if normal(e["status"]) not in CLOSED_EPIC]
+    rows = {}
+    for index, e in enumerate(openish):
+        mine = [s for s in own.get(e["id"], []) if normal(s["status"]) != "Cancelled"]
+        states = [normal(s["status"]) for s in mine]
+        started = e["status"] == "In Progress" or "In Progress" in states or ("Done" in states and any(x != "Done" for x in states))
+        why = []
+        if e["status"] == "Proposed":
+            why.append("proposed")
+        depends = []
+        for d in EPIC_REF.findall(e["fields"].get("Depends on", "")):
+            if d == e["id"] or d in depends:
+                continue
+            depends.append(d)
+            if d not in known:
+                why.append(f"unknown_dep:{d}")
+            elif normal(known[d]["status"]) not in CLOSED_EPIC:
+                why.append(f"depends:{d}")
+        planned = [s["id"] for s in mine if normal(s["status"]) == "Planned"]
+        ready = [i for i in planned if i not in waits]
+        if not ready:
+            if planned:
+                why.append(f"waits_human:{planned[0]}")
+            elif "Blocked" in states:
+                why.append("blocked")
+            else:
+                why.append("no_ready_story")
+        stops = [w for w in why if not w.startswith("unknown_dep:")]
+        rows[e["id"]] = {"ref": e["id"], "index": index, "lane": _value(e, "Lane") or "main", "in_progress": started or "In Progress" in states,
+                         "working": "In Progress" in states, "priority": priority_of(e) if e["id"] not in urgent else "urgent",
+                         "listed": False, "via": "backlog", "can_start": not stops, "why_not": why,
+                         "next_story": ready[0] if ready and not stops else None, "ready_stories": ready, "depends": depends}
+    placed = []
+    for ref in order:
+        if ref in rows and ref not in placed:
+            placed.append(ref)
+            rows[ref]["listed"] = True
+    rest = [r for r in rows.values() if not r["listed"]]
+    unblocks = {}
+    for r in rows.values():
+        for d in r["depends"]:
+            unblocks[d] = unblocks.get(d, 0) + 1
+    backlog = sorted((r for r in rest if not r["in_progress"] and r["priority"] != "urgent"),
+                     key=lambda r: (RANK[r["priority"]], -unblocks.get(r["ref"], 0), r["index"]))
+    sequence = ([r for r in rest if r["in_progress"]]
+                + [r for r in rest if not r["in_progress"] and r["priority"] == "urgent"]
+                + [rows[ref] for ref in placed]
+                + _deps_first(backlog, rows))
+    for pos, row in enumerate(sequence, 1):
+        row["pos"] = pos
+        if row["listed"]:
+            row["via"] = "list"
+        elif row["in_progress"]:
+            row["via"] = "in_progress"
+        elif row["priority"] == "urgent":
+            row["via"] = "urgent"
+    return sequence
+
+
+def _deps_first(sequence, rows):
+    """`sequence` with every Epic after the Epics it depends on (when those are in it): stable, and a cycle keeps its order."""
+    left, out, seen = list(sequence), [], set()
+    inside = {r["ref"] for r in sequence}
+    while left:
+        pick = next((r for r in left if all(d in seen or d not in inside or d == r["ref"] for d in r["depends"])), left[0])
+        left.remove(pick)
+        out.append(pick)
+        seen.add(pick["ref"])
+    return out
+
+
+def busy_fronts(loaded=None):
+    """The fronts (`Lane`, `main` when none) that have a Story In Progress in an open Epic: each works one Story at a time."""
+    if loaded is None:
+        loaded = load(DEFAULT)
+        if loaded is None:
+            return set()
+    stories, epics = loaded
+    lane = {e["id"]: (_value(e, "Lane") or "main") for e in epics if normal(e["status"]) not in CLOSED_EPIC}
+    return {lane[s["epic"]] for s in stories if s["epic"] in lane and normal(s["status"]) == "In Progress"}
+
+
+def next_story_ref(front=None, loaded=None, waits=None, rows=None):
+    """The Story that comes next: the first of the first Epic that can start, on a front with no Story In Progress (`front` limits it to one front).
+    None when every candidate front is busy or nothing can start."""
+    if loaded is None:
+        loaded = load(DEFAULT)
+        if loaded is None:
+            return None
+    rows = rows if rows is not None else execution_order(loaded, waits=waits)
+    busy = busy_fronts(loaded)
+    for row in rows:
+        if row["can_start"] and row["lane"] not in busy and (front is None or row["lane"] == front):
+            return row["next_story"]
+    return None
+
+
+def next_refs(per_front=2, loaded=None):
+    """The Stories that come next, with the Epics that own them: the ones In Progress and, on each front, the first `per_front` ready ones
+    of the Epics that can start, in `execution_order`."""
+    if loaded is None:
+        loaded = load(DEFAULT)
+        if loaded is None:
+            return set()
+    stories, epics = loaded
+    state = {e["id"]: normal(e["status"]) for e in epics}
+    rows = execution_order(loaded)
+    out, taken = set(), {}
+    for s in stories:
+        if s["epic"] and state.get(s["epic"]) not in CLOSED_EPIC and normal(s["status"]) == "In Progress":
+            out.add(s["id"])
+            out.add(s["epic"])
+    for row in rows:
+        if not row["can_start"]:
+            continue
+        for ref in row["ready_stories"]:
+            if taken.get(row["lane"], 0) < per_front:
+                taken[row["lane"]] = taken.get(row["lane"], 0) + 1
+                out.add(ref)
+                out.add(row["ref"])
+    return out
+
+
+def ready_planned(loaded=None, waits=None):
+    """The Planned Stories that can start, in the order they will be taken (those of the Epics `execution_order` says can start)."""
+    return [ref for row in execution_order(loaded, waits=waits) if row["can_start"] for ref in row["ready_stories"]]
 
 
 def _open_asks():

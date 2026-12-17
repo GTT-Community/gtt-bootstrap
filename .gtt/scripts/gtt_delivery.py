@@ -186,6 +186,20 @@ def fmt_h(value):
 
 # --------------------------------------------------------------------------------------- the backlog
 
+RAW = {}
+
+
+def order_rows(hypothetical=None, order=None):
+    """`gtt_backlog.execution_order` over the backlog `backlog()` read last: the one answer to what comes next (and where each Epic stands)."""
+    import gtt_backlog
+    loaded = RAW.get("loaded")
+    if loaded is None:
+        loaded = gtt_backlog.load(BACKLOG)
+        if loaded is None:
+            return []
+    return gtt_backlog.execution_order(loaded, order=order, hypothetical=hypothetical)
+
+
 def backlog():
     """(stories, epics) with the delivery view of each. Story: id, epic, status, estimate_h, owner. Epic: id, status,
     lane, depends, touches, build, budget, estimate_h, decisions, line. None when there is no backlog."""
@@ -193,6 +207,7 @@ def backlog():
         return None
     import gtt_backlog
     stories, epics = gtt_backlog.parse(BACKLOG)
+    RAW["loaded"] = (stories, epics)
     out_stories, out_epics = [], []
     for story in stories:
         f = story["fields"]
@@ -397,12 +412,15 @@ def calibration(stories, times):
 
 # ------------------------------------------------------------------------------------------- the plan
 
-def schedule(epics, stories, ratio):
-    """Finish time (agent hours from now) of every live Epic: its front works one Epic at a time in backlog order,
-    and an Epic starts after the Epics it depends on. Returns (finish, chain, cycles)."""
-    todo = {e["id"]: e for e in live(epics) if not undated(e)}
-    finish, lane_free, cycles, visiting = {}, {}, [], set()
-    order = [e["id"] for e in live(epics) if e["id"] in todo]
+def schedule(epics, stories, ratio, order=None):
+    """Finish time (agent hours from now) of every live Epic that is approved: its front works one Epic at a time in the order of
+    execution (`order`: Epic ids, by default `gtt_backlog.execution_order`), and an Epic starts after the Epics it depends on.
+    An Epic still `Proposed` has no date until it is approved. Returns (finish, chain, cycles); the chain is the longest, by time, so
+    it never puts an Epic before one it depends on."""
+    todo = {e["id"]: e for e in live(epics) if not undated(e) and e.get("raw_status") != "Proposed"}
+    finish, start, lane_free, cycles, visiting = {}, {}, {}, [], set()
+    sequence = list(order) if order is not None else [r["ref"] for r in order_rows()]
+    order = [i for i in dict.fromkeys(sequence) if i in todo] + [i for i in todo if i not in sequence]
     lane_of = lambda e: e["lane"] or "main"
 
     def run(ident):
@@ -414,22 +432,28 @@ def schedule(epics, stories, ratio):
             return 0.0
         visiting.add(ident)
         ready = max([run(d) for d in epic["depends"] if d in todo] + [0.0])
-        start = max(ready, lane_free.get(lane_of(epic), 0.0))
-        finish[ident] = start + remaining_h(epic, stories) * ratio
+        start[ident] = max(ready, lane_free.get(lane_of(epic), 0.0))
+        finish[ident] = start[ident] + remaining_h(epic, stories) * ratio
         lane_free[lane_of(epic)] = finish[ident]
         visiting.discard(ident)
         return finish[ident]
 
-    for ident in order:
-        run(ident)
-    chain, tail = [], max(finish, key=finish.get) if finish else None
+    # the real order of work: the first of the list whose dependencies are done goes next (what cannot start yet is passed over, as the agent does)
+    left, worked = list(order), []
+    while left:
+        pick = next((i for i in left if all(d in finish or d not in todo or d == i for d in todo[i]["depends"])), left[0])
+        left.remove(pick)
+        run(pick)
+        worked.append(pick)
+    order = worked
+    chain, tail = [], max(finish, key=lambda i: (finish[i], order.index(i))) if finish else None
     while tail:
         chain.append(tail)
         epic = todo[tail]
-        before = [d for d in epic["depends"] if d in finish]
-        same_lane = [i for i in order[:order.index(tail)] if lane_of(todo[i]) == lane_of(epic) and i in finish]
-        pool = before + same_lane[-1:]
-        tail = max(pool, key=lambda i: finish[i]) if pool else None
+        before = [d for d in epic["depends"] if d in finish and d != tail]
+        same_lane = [i for i in order[:order.index(tail)] if i in finish and lane_of(todo[i]) == lane_of(epic) and finish[i] <= start[tail] + 1e-9]
+        pool = before + same_lane
+        tail = max(pool, key=lambda i: (finish[i], order.index(i))) if pool else None
         if tail in chain:
             break
     return finish, list(reversed(chain)), sorted(set(cycles))
@@ -474,7 +498,8 @@ def build_plan():
                                             (today + datetime.timedelta(days=math.ceil(hi_finish.get(ident, 0.0) / th["hours_per_day"]))).isoformat()]
     limit = deadline()
     lanes = {}
-    for epic in live(epics):
+    place = {r["ref"]: r["pos"] for r in order_rows()}
+    for epic in sorted(live(epics), key=lambda e: (finish.get(e["id"], float("inf")), place.get(e["id"], 10 ** 9))):
         lanes.setdefault(epic["lane"] or "main", []).append(epic["id"])
     no_date = [e["id"] for e in live(epics) if undated(e)] + [s["id"] for s in stories if s["priority"] == "low" and s["status"] == "Planned"
                                                                 and s["epic"] in {e["id"] for e in live(epics)}]
@@ -499,10 +524,37 @@ def build_plan():
             "waiting_on_you": human_waits(stories, times)}
 
 
+def effect_of(hypothetical):
+    """What a different order would do to the dates, deterministic and written nowhere: ({epic: days later (+) or sooner (-)}, ETA now,
+    ETA after) over the same schedule. None when there is no backlog."""
+    loaded = backlog()
+    if loaded is None:
+        return None
+    stories, epics = loaded
+    times = timeline()
+    cal = calibration(stories, times)
+    ratio = cal["ratio"] if not cal["uncalibrated"] and cal["ratio"] else 1.0
+    base, _, _ = schedule(epics, stories, ratio)
+    after, _, _ = schedule(epics, stories, ratio, order=[r["ref"] for r in order_rows(hypothetical=hypothetical)])
+    per_day = thresholds()["hours_per_day"]
+    moves = []
+    for ident, finish in after.items():
+        if ident not in base:
+            continue
+        delta = finish - base[ident]
+        days = math.ceil(delta / per_day) if delta > 1e-9 else (-math.ceil(-delta / per_day) if delta < -1e-9 else 0)
+        if days:
+            moves.append({"epic": ident, "days": days})
+    today = moment().date()
+    eta = lambda f: (today + datetime.timedelta(days=math.ceil(max(f.values()) / per_day))).isoformat() if f else None
+    estimated = any(epic_hours(e, stories) is not None for e in live(epics) if e.get("raw_status") != "Proposed")
+    return {"moves": moves, "eta_before": eta(base), "eta_after": eta(after), "estimated": estimated}
+
+
 def urgent_effect(epic_id, c=None):
     """What making an Epic urgent does to the plan, or None when the plan cannot simulate it. {epic, hours, moves:
     [{epic, days}]}: `moves` is empty when there is nothing to simulate (no lane order, no estimate), and the caller then
-    says only the hours. Deterministic: the same schedule, with the Epic first in its lane after what is In Progress."""
+    says only the hours. Deterministic: the same schedule with the Epic placed as `execution_order` places an urgent one."""
     loaded = backlog()
     if loaded is None or not epic_id:
         return None
@@ -513,25 +565,8 @@ def urgent_effect(epic_id, c=None):
     hours = epic_hours(target, stories)
     if hours is None:
         return None
-    times = timeline()
-    cal = calibration(stories, times)
-    ratio = cal["ratio"] if not cal["uncalibrated"] and cal["ratio"] else 1.0
-    base, _, _ = schedule(epics, stories, ratio)
-    lane = target["lane"] or "main"
-    last = max([i for i, e in enumerate(epics) if (e["lane"] or "main") == lane and e["status"] == "In Progress"] + [-1])
-    first = next((i for i, e in enumerate(epics) if i > last and (e["lane"] or "main") == lane and e["status"] in ("Planned", "Proposed")), None)
-    reordered = [e for e in epics if e["id"] != epic_id]
-    spot = next((i for i, e in enumerate(reordered) if first is not None and e["id"] == epics[first]["id"]), len(reordered))
-    reordered.insert(spot, dict(target, priority="urgent"))
-    after, _, _ = schedule(reordered, stories, ratio)
-    per_day = thresholds()["hours_per_day"]
-    moves = []
-    for ident, finish in after.items():
-        if ident == epic_id or ident not in base:
-            continue
-        days = math.ceil((finish - base[ident]) / per_day) if finish - base[ident] > 1e-9 else 0
-        if days:
-            moves.append({"epic": ident, "days": days})
+    found = effect_of({"urgent": [epic_id]}) or {"moves": []}
+    moves = [m for m in found["moves"] if m["epic"] != epic_id and m["days"] > 0]
     return {"epic": epic_id, "hours": round(hours, 1), "moves": sorted(moves, key=lambda m: -m["days"])}
 
 
@@ -612,7 +647,8 @@ def lane_data():
         return None
     stories, epics = loaded
     lanes = {}
-    for epic in live(epics):
+    place = {r["ref"]: r["pos"] for r in order_rows()}
+    for epic in sorted(live(epics), key=lambda e: place.get(e["id"], 10 ** 9)):
         row = lanes.setdefault(epic["lane"] or "main", {"owners": set(), "epics": [], "touches": [], "depends_on": set(), "done_when": []})
         row["epics"].append(epic["id"])
         if epic["owner"]:
@@ -950,6 +986,15 @@ def signals():
     for wait in plan["waiting_on_you"]:
         if wait["waiting_h"] > th["human_wait_h"]:
             add("DLV-HUMAN-WAIT", wait["story"], f"an action for you has waited {wait['waiting_h']:.0f} h (more than {th['human_wait_h']:g} h)")
+    rows = order_rows()
+    place = {r["ref"]: r["pos"] for r in rows}
+    for r in rows:
+        if not r["listed"]:
+            continue
+        for d in r["depends"]:
+            if d in place and place[d] > r["pos"]:
+                add("DLV-ORDER-DEPENDS", r["ref"], f"{r['ref']} is before {d} in your order, and depends on it: put {d} before it "
+                    f"(`gtt order {d} --before {r['ref']}`); until then the agent skips {r['ref']}", state=d)
     for a, b, path in conflicts(epics):
         add("DLV-LANE-CROSS", f"{a}+{b}", f"{a} and {b} are on different fronts and both touch `{path}`: declare an interface between them (Depends on) or move one")
     if has_method() and live(epics) and not any(e["kind"] in ("slice", "skeleton") for e in live(epics)):
@@ -1382,6 +1427,6 @@ def findings():
         found = EPIC_ID.findall(ref) if isinstance(ref, str) else []
         if found and ref.startswith("EPIC-"):
             epic = ref
-        out.append(gf.make(sig["rule"], ref, BACKLOG, "gtt_delivery", epic=epic, level=levels.get(sig["level"], "NOTICE"), what=sig["detail"], owner="agent"))
+        out.append(gf.make(sig["rule"], ref, BACKLOG, "gtt_delivery", epic=epic, level=levels.get(sig["level"], "NOTICE"), what=sig["detail"], owner="human" if sig["rule"] == "DLV-ORDER-DEPENDS" else "agent"))
     return out
 

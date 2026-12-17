@@ -125,7 +125,7 @@ one-line undo. It never stages or commits. **Never write an application script b
 hand, and never run the promotion**: it is the human's act, whatever the file.
 
 After staging, hand it over with `bash .gtt/scripts/gtt-handoff.sh promote <name>` and show its output, nothing
-more: the script builds the message and the command and checks that they work. Nothing was applied; it is the human's decision.
+more: the script builds the message and the command and checks that they work.
 
 Generating a proposal, an ADR draft or a promotion set is never itself approval, and
 approving one change does not carry over to the next.
@@ -315,6 +315,8 @@ Whatever a session's first message says: if `## Next action` in the session cont
 In `.gtt/docs/agents/bootstrap.md` → *Autonomy Profiles* and *Development method*.
 
 ## Delivery planning
+
+The Epics' order is the person's: `gtt-order.sh show`; never write `gtt-domain/order.md`.
 
 In `.gtt/docs/agents/operations.md` → *Delivery planning*.
 

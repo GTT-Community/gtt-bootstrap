@@ -240,7 +240,7 @@ def main():
             open(os.path.join(demo, "snap.json"), "w", encoding="utf-8").write(snapj)
             gpage = os.path.join(tmp, "sonar-gap.html")
             subprocess.run(["bash", ".gtt/scripts/gtt-sonar.sh", "render", "--out", gpage, "snap.json"], cwd=demo, capture_output=True, text=True)
-            html = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=3000", "--dump-dom", f"file://{gpage}#/view=plan&open=EPIC-001"],
+            html = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=3000", "--dump-dom", f"file://{gpage}#/view=backlog&by=lane&open=EPIC-001"],
                                   capture_output=True, text=True).stdout
             check("Sonar draws the gap as a card of the person's colour, with the ask, the context button and Consult in Claude",
                   'class="need me"' in html and "nask" in html and "Show context" in html and "Consult in Claude" in html, str(html.count("need me")))
@@ -265,7 +265,7 @@ def main():
                   all(w in shown for w in ("why ratify", "if you do not", "the development queue", "shortcuts", "gtt inbox park REF", "gtt inbox reject REF", "Accepted is not the same as queued")), "")
             check("and it waits behind the button like the rest of the explanation", "why ratify" not in inbox.split('id="app"', 1)[-1].split("<script", 1)[0], "")
             act = view("activity")
-            check("the Activity references are links to where they live", 'class="refl"' in act and "view=plan&amp;q=STORY-" in act or "view=inbox&amp;card=" in act, str(act.count("refl")))
+            check("the Activity references are links to where they live", 'class="refl"' in act and "view=backlog&amp;q=STORY-" in act or "view=inbox&amp;card=" in act, str(act.count("refl")))
             plan = view("plan&help=1")
             check("the Plan explains its words (Epic, Story, to define, open gap...) and its figures say what they count on hover", "dl class=\"terms\"" in plan and "to define" in plan and "title=\"How much of the work is done" in plan, "")
             check("Health explains the levels and puts Consult in Claude on an open gap", "BLOCKING" in view("health&help=1") and "Consult in Claude" in view("health&qo=WAITING,GOV-GAP"), "")

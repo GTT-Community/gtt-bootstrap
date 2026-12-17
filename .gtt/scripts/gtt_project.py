@@ -830,44 +830,67 @@ def domain_migration_action(session_start=False):
 
 
 def next_story():
-    """The next Story that is ready to start, as a next action; None when one is In Progress, or none waits.
-    A Story whose gaps are the agent's is defined first; one that waits for the human is skipped (and said once) for the next that can start."""
+    """The next Story that is ready to start, as a next action; None when its front is working a Story, or none can start.
+    `gtt_backlog.execution_order` decides it (the person's order, then what is under way, urgent and the backlog) and skips what cannot start:
+    an Epic still `Proposed`, one that depends on an Epic not finished, one with no Story ready. A Story whose gaps are the agent's is defined
+    first; one that waits for the human is skipped (and said once) for the next that can start."""
     if not (os.path.isfile(FROZEN) and os.path.isfile(".gtt/ade.json") and os.path.isfile(".gtt/contract/findings.json")):
         return None
     try:
         import gtt_backlog
         import gtt_findings as gf
-        stories, _epics = gtt_backlog.parse(gtt_backlog.DEFAULT)
-        if any(gtt_backlog.normal(s["status"]) == "In Progress" for s in stories):
-            return None
+        loaded = gtt_backlog.parse(gtt_backlog.DEFAULT)
+        stories, _epics = loaded
         data = gf.report()
     except (Exception, SystemExit):
         return None
     spanish = gf.language() == "es"
-    skipped = []
-    planned = [x["id"] for x in stories if gtt_backlog.normal(x["status"]) == "Planned"]
-    for s in stories:
-        if gtt_backlog.normal(s["status"]) != "Planned":
+    by_id = {x["id"]: x for x in stories}
+    try:
+        import gtt_order
+        waits = {r for r in gtt_order.waits_of(data["findings"]) if r in by_id}
+    except (Exception, SystemExit):
+        waits = set()
+    rows = gtt_backlog.execution_order(loaded, waits=waits)
+    busy = gtt_backlog.busy_fronts(loaded)
+    skipped, passed, chosen = [], [], None
+    for r in rows:
+        if r["lane"] in busy:
             continue
-        own = [f for f in data["findings"] if f["ref"] == s["id"] and f["plane"] == "definition"]
-        if any(f["owner"] == "human" for f in own):
-            skipped.append(s["id"])
-            continue
-        gaps = "; ".join(f["text"] for f in own)
-        told = (f"{', '.join(skipped)} " + ("espera algo tuyo y la salto" if spanish else "waits for the human and is skipped") + ". ") if skipped else ""
-        if own:
-            text = (f"{told}La siguiente historia es {s['id']}; define primero lo suyo ({gaps}) y márcala `In Progress` antes de tocar código." if spanish else
-                    f"{told}The next Story is {s['id']}; define its gaps first ({gaps}) and mark it `In Progress` before you touch code.")
-        else:
-            text = (f"{told}La siguiente historia lista es {s['id']}: márcala `In Progress` antes de tocar código." if spanish else
-                    f"{told}The next ready Story is {s['id']}: mark it `In Progress` before you touch code.")
-        try:
-            import gtt_specialists
-            hint = gtt_specialists.next_hint(s["id"], planned)
-        except (Exception, SystemExit):
-            hint = ""
-        return {"kind": "story", "text": text + (" " + hint if hint else ""), "human": None}
-    return None
+        if r["can_start"]:
+            chosen = r
+            break
+        if r["listed"]:
+            passed.append(r)
+        if any(w.startswith("waits_human:") for w in r["why_not"]):
+            skipped += [x["id"] for x in stories if x["epic"] == r["ref"] and x["id"] in waits and gtt_backlog.normal(x["status"]) == "Planned"]
+    if chosen is None:
+        return None
+    for x in stories:
+        if x["epic"] == chosen["ref"] and x["id"] in waits and gtt_backlog.normal(x["status"]) == "Planned" and x["id"] != chosen["next_story"]:
+            skipped.append(x["id"])
+    sid = chosen["next_story"]
+    own = [f for f in data["findings"] if f["ref"] == sid and f["plane"] == "definition"]
+    gaps = "; ".join(f["text"] for f in own)
+    told = (f"{', '.join(skipped)} " + ("espera algo tuyo y la salto" if spanish else "waits for the human and is skipped") + ". ") if skipped else ""
+    try:
+        import gtt_order
+        told += gtt_order.skipped_text(passed, chosen, spanish)
+        asking = gtt_order.ask_hint(rows, chosen, spanish, loaded)
+    except (Exception, SystemExit):
+        asking = ""
+    if own:
+        text = (f"{told}La siguiente historia es {sid}; define primero lo suyo ({gaps}) y márcala `In Progress` antes de tocar código." if spanish else
+                f"{told}The next Story is {sid}; define its gaps first ({gaps}) and mark it `In Progress` before you touch code.")
+    else:
+        text = (f"{told}La siguiente historia lista es {sid}: márcala `In Progress` antes de tocar código." if spanish else
+                f"{told}The next ready Story is {sid}: mark it `In Progress` before you touch code.")
+    try:
+        import gtt_specialists
+        hint = gtt_specialists.next_hint(sid, gtt_backlog.ready_planned(loaded, waits))
+    except (Exception, SystemExit):
+        hint = ""
+    return {"kind": "story", "text": text + (" " + asking if asking else "") + (" " + hint if hint else ""), "human": None}
 
 
 def cmd_next_action(args):

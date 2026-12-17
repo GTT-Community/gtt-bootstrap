@@ -54,7 +54,7 @@ function agCard(ref) {
   var card = h("div", { class: "agcard" + (mine ? "" : " done") },
     h("div", { class: "ct" }, h("b", { text: ref }), h("span", { text: info.title }), h("span", { class: "cs", text: agStateWord(info) })));
   if (mine) card.appendChild(actNode(snap, info.item, true));
-  else if (info.kind === "epic" || info.kind === "story") card.appendChild(h("a", { class: "small", href: "#/view=plan&at=" + encodeURIComponent(ref), text: L("ver en el Plan", "see in the Plan") }));
+  else if (info.kind === "epic" || info.kind === "story") card.appendChild(h("a", { class: "small", href: "#/view=backlog&q=" + encodeURIComponent(ref), text: L("ver en el Backlog", "see in the Backlog") }));
   return card;
 }
 

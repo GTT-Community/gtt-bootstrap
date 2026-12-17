@@ -300,7 +300,7 @@ def row(ev, c):
             "entry": ev["fields"].get("entry") if is_rev else None, "sha": ev["fields"].get("sha") if is_rev else None,
             "for": ev["fields"].get("for") if is_rev else None, "route": ev["fields"].get("route") if is_rev else None,
             "class": (ev["fields"].get("route") or "") if is_rev else (type_id(raw, table) or raw), "created": created(ev), "state": state_of(ev), "answer": ev["answer"],
-            "blocks": blocks_of(ev, c), "recommended": (ev["recommended"] or [None])[0], "options": [o[1] for o in ev["options"]], "notes": ev["notes"], "why": ev["fields"].get("why_matters"), "context": ev["fields"].get("context"), "terms": [{"term": a, "meaning": b} for a, b in split_terms(ev["fields"].get("terms"), c)], "cites": split_cites(ev["fields"].get("cites")), "until": ev["fields"].get("until"), "topic": ev["fields"].get("topic"), "discuss": ev["discuss"],
+            "blocks": blocks_of(ev, c), "recommended": (ev["recommended"] or [None])[0], "options": [o[1] for o in ev["options"]], "notes": ev["notes"], "why": ev["fields"].get("why_matters"), "context": ev["fields"].get("context"), "terms": [{"term": a, "meaning": b} for a, b in split_terms(ev["fields"].get("terms"), c)], "cites": split_cites(ev["fields"].get("cites")), "until": ev["fields"].get("until"), "topic": ev["fields"].get("topic"), "discuss": ev["discuss"], "order": ev["fields"].get("order") if ev["kind"] == "ASK" else None,
             "closing": [labels(c)["other"], labels(c)["chat"]],
             "path": ev["path"], "problems": [{"rule": r, "message": m} for r, m in ev["problems"]]}
 
@@ -543,7 +543,8 @@ def render_ask(number, a, c):
     kind = type_word(a["type"], c["ask_types"])
     blocks = a.get("blocks") or t["nothing"]
     out = [f"# ASK-{number:03d} · {one_line(a['question'])}", "",
-           f"{t['type']}: {kind} · {t['topic']}: {one_line(a['header'])} · {t['blocks']}: {blocks} · {t['created']}: {today()}",
+           f"{t['type']}: {kind} · {t['topic']}: {one_line(a['header'])} · {t['blocks']}: {blocks} · {t['created']}: {today()}"
+           + (f" · {t['order']}: {a['order']}" if a.get("order") else ""),
            f"{t['context']}: {one_line(a['context'])}"]
     if a.get("terms"):
         out.append(f"{t['terms']}: {c['plain']['term_separator'].join(one_line(x) for x in a['terms'])}")
@@ -772,6 +773,31 @@ def answer_rev(ev, reply, c, how, apply=True):
     return 0
 
 
+def answer_order(ev, reply, c, how, via, apply=True):
+    """The answer to the question of the order (an ASK that carries `Order: sha`, written only by the engine). Option 1 writes gtt-domain/order.md as the
+    engine computes the list NOW, inside the person's act; 2, 3 and any other answer write nothing. A situation that changed since the question was opened is
+    refused, and a new question opens. The agent never writes the list: it records the person's words and this does the rest."""
+    import gtt_order
+    import gtt_inbox
+    text, error = clean_answer(reply, ev, c)
+    if error:
+        print(f"gtt-pending: {ev['kind']}-{ev['number']:03d}: {error}.", file=sys.stderr)
+        return 1
+    found = re.match(r"^\s*(?:option|opci[oó]n)?\s*(\d)\b", text, re.IGNORECASE)
+    chosen = int(found.group(1)) if found else None
+    if not apply:
+        print(f"gtt-pending: dry run - would answer ASK-{ev['number']:03d} <- {text}" + (" (writes gtt-domain/order.md)" if chosen == 1 else ""))
+        return 0
+    ok, message, where = gtt_order.apply_answer(ev, chosen, gtt_inbox.human_name(BY) or "?", via, c)
+    if not ok:
+        print(f"gtt-pending: ASK-{ev['number']:03d}: {message}", file=sys.stderr)
+        return 1
+    write_answer(ev, text, c, f" ({how})" if how.startswith("chat") else "")
+    mark(parse(ev["path"], c), c, where)
+    print(f"ASK-{ev['number']:03d} · {ev['title']}  <-  {text}: {message}")
+    return 0
+
+
 # ----------------------------------------------------------------------------- answering
 
 def find(ref, c):
@@ -905,6 +931,11 @@ def cmd_record(args):
             if code:
                 return code
             continue
+        if ev["kind"] == "ASK" and ev["fields"].get("order"):
+            code = answer_order(ev, text, c, f"chat: «{quote[:60]}»", "chat", apply=args.apply)
+            if code:
+                return code
+            continue
         if args.apply:
             write_answer(ev, text, c, f" (chat: «{quote[:60]}»)")
             settle(ev, c)
@@ -941,6 +972,11 @@ def cmd_answer(args):
                 print(f"gtt-pending: REV-{ev['number']:03d} is already attended.", file=sys.stderr)
                 return 1
             code = answer_rev(ev, reply, c, f"gtt answer {ev['number']} {one_line(reply)}")
+            if code:
+                return code
+            continue
+        if ev["kind"] == "ASK" and ev["fields"].get("order") and not ev["answered"]:
+            code = answer_order(ev, reply, c, f"gtt answer {ev['number']} {one_line(reply)}", getattr(args, "via", None) or "cli")
             if code:
                 return code
             continue

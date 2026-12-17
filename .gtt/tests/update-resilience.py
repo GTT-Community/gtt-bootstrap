@@ -21,6 +21,9 @@
       by the next index instead of leaving a ghost (reconcile MISSING, index refusing, integrity FAIL); a file that really went
       missing is still refused
 
+  U9  the person's order of Epics (gtt-domain/order.md) is state, not an artifact: the index never registers it, integrity never names it, and
+      an update leaves it byte for byte
+
   python3 .gtt/tests/update-resilience.py [--project .] [--keep]
 Exit 0 = every check held, 1 = at least one failed.
 """
@@ -255,6 +258,19 @@ def main():
         os.remove(os.path.join(pend, "gtt-domain/notes.md"))
         rc, out, err = bash(pend, ".gtt/scripts/gtt-index.sh")
         check("a document that really went missing is still refused", rc == 1 and "gtt-domain/notes.md" in err, out + err)
+        print("U9  the order of the Epics survives an update")
+        ordr = make_host(project, tmp, "order")
+        empty_registry(ordr)
+        text = "# Execution order\n\n```gtt-order\nEPIC-002\nEPIC-001\n```\n\nDecided: Ana · 2026-12-17 · gtt\n"
+        write(os.path.join(ordr, "gtt-domain/order.md"), text)
+        rc, out, err = bash(ordr, ".gtt/scripts/gtt-index.sh")
+        manifest = json.load(open(os.path.join(ordr, ".gtt/index/artifacts.json"), encoding="utf-8"))
+        check("the index does not register it", rc == 0 and not any("order.md" in e["path"] for e in manifest["artifacts"]), out + err)
+        rc, out, err = bash(ordr, ".gtt/scripts/gtt-check-integrity.sh")
+        check("integrity never names it", "order.md" not in out + err, out + err)
+        rc, out, err = bash(ordr, ".gtt/scripts/gtt-ade.sh", "install", "--from", project, "--participating", "claude", "--primary", "claude", "--apply")
+        rc2, out2, err2 = bash(ordr, ".gtt/scripts/gtt-ade.sh", "update", "--from", project, "--apply")
+        check("an update leaves it byte for byte", open(os.path.join(ordr, "gtt-domain/order.md"), encoding="utf-8").read() == text, out + err + out2 + err2)
     finally:
         if args.keep:
             print(f"kept: {tmp}")

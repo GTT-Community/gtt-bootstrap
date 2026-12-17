@@ -1008,6 +1008,11 @@ def build(root, docs=False):
     import gtt_delivery as dl
     import gtt_pending
     import gtt_change
+    try:
+        import gtt_documents
+        gtt_documents.reset()          # one document map per snapshot: the findings and the page read the same one
+    except ImportError:
+        pass
 
     release = read_json(RELEASE) or {}
     lang = safe(gtt_pending.language, "en")
@@ -1170,8 +1175,6 @@ def build(root, docs=False):
         key = "freeze" if n["ref"] == "FREEZE" else key
         n["todo"] = safe(lambda: gtt_pending.todo_text(key, ctx)) if key and ctx else None
     needs.sort(key=lambda n: (n["kind"] != "epic-batch", -(n["weight"]["stories"] or 0), -(n["weight"]["hours"] or 0), KIND_RANK.get(n["kind"], 0), n["ref"]))
-    planned = [{"ref": e["id"], "title": e.get("title"), "lane": e["lane"] or "main"} for e in epics if e["status"] == "Planned"][:3]
-
     recent = []
     for entry in reversed((safe(dl.read_log, []) or [])[-RECENT:]):
         recent.append({"at": entry.get("t"), "actor": actor_kind(entry.get("actor")), "action": f"{entry.get('kind')} {entry.get('from') or '-'} -> {entry.get('to')}",
@@ -1250,12 +1253,29 @@ def build(root, docs=False):
     # Every number comes from the script that owns it; this only carries it. A Bootstrap without that script gives null, never a guess.
     findings_data = safe(lambda: __import__("gtt_findings").report()) if os.path.isfile(".gtt/contract/findings.json") else None      # an older Bootstrap has no findings contract: null, never a guess
     delivery_data = safe(lambda: dl.report_data()[0])
+    exec_rows = []        # the one answer to what comes next (gtt_backlog.execution_order), computed once for the whole page
+    order_block = None
+    try:
+        import gtt_order
+        waits = gtt_order.waits_of((findings_data or {}).get("findings"))
+        exec_rows = gtt_backlog.execution_order(dl.RAW.get("loaded"), waits=waits) if dl.RAW.get("loaded") else []
+        shown = gtt_order.view(dl.RAW.get("loaded"), waits=waits) if dl.RAW.get("loaded") else None
+        order_block = {"list": shown["list"], "sha": shown["sha"], "next": shown["next"], "decided_by": shown.get("decided_by"),
+                       "decided_at": shown.get("decided_at")} if shown else None
+    except (Exception, SystemExit):
+        exec_rows, order_block = [], None
+    by_epic = {r["ref"]: r for r in exec_rows}
+    planned = [{"ref": r["ref"], "title": next((e.get("title") for e in epics if e["id"] == r["ref"]), None), "lane": r["lane"]}
+               for r in exec_rows if r["can_start"] and not r["in_progress"]][:3]
+
     ready_of = (findings_data or {}).get("readiness") or {}
     codes_of = collections.defaultdict(list)
     for f in (findings_data or {}).get("findings", []):
         if f["plane"] == "definition":
             codes_of[f["ref"]].append(f["code"])
-    next_set = {f["ref"] for f in (findings_data or {}).get("findings", []) if f.get("next")}
+    next_set = safe(lambda: gtt_backlog.next_refs(__import__("gtt_findings").contract().get("next_per_front", 2))) if findings_data else set()
+    if next_set is None:
+        next_set = {f["ref"] for f in (findings_data or {}).get("findings", []) if f.get("next")}
     epic_rows = {r["epic"]: r for r in (delivery_data or {}).get("epics", [])}
     shas = safe(lambda: gtt_backlog.block_shas(dl.BACKLOG)) or {}
     for e in sorted_epics:
@@ -1266,6 +1286,10 @@ def build(root, docs=False):
         e["real_h"], e["active_h"] = r.get("real_h"), r.get("active_h")
         e["eta"], e["eta_range"] = r.get("eta"), r.get("eta_range")
         e["sha"] = shas.get(e["ref"])
+        row_o = by_epic.get(e["ref"])
+        e["order_pos"] = row_o["pos"] if row_o else None
+        e["can_start"] = row_o["can_start"] if row_o else None
+        e["why_not"] = row_o["why_not"] if row_o else None
     for x in out_stories:
         fields = (raw_stories.get(x["ref"]) or {}).get("fields") or {}
         x["ready"] = (ready_of.get(x["ref"]) or {}).get("situation") if findings_data else None
@@ -1277,6 +1301,14 @@ def build(root, docs=False):
         hours_row = next((s for r in epic_rows.values() for s in r.get("story_hours", []) if s["story"] == x["ref"]), None)
         x["active_h"] = hours_row["active_h"] if hours_row else None
         x["real_h"] = hours_row["real_h"] if hours_row else None
+    docs_list, docs_by_epic = None, {}        # the documents the Epics came from (gtt_documents); null when this Bootstrap has none: never a guess
+    try:
+        import gtt_documents
+        docs_list, docs_by_epic = gtt_documents.snapshot_block(list(raw_epics.values()))
+    except (Exception, SystemExit):
+        docs_list = None
+    for e in sorted_epics:
+        e["documents"] = [{"id": d["id"], "path": d["path"], "via": d["via"]} for d in docs_by_epic.get(e["ref"], [])] if docs_list is not None else None
     activity = safe(lambda: activity_block(recent, root))
     safe(lambda: speak(needs, by_ref, (findings_data or {}).get("findings")))     # every request, in the person's words
 
@@ -1294,6 +1326,7 @@ def build(root, docs=False):
         "adrs": adrs, "proposal_files": safe(proposal_files),
         "columns": COLUMNS, "lanes": lanes, "epics": sorted_epics, "stories": out_stories,
         "next": {"proposals": nxt_props, "epics_to_approve": to_approve, "planned_epics": planned},
+        "order": order_block,
         "needs_you": needs,
         "asked": asked,
         "repo_state": repo_state(root),
@@ -1307,6 +1340,7 @@ def build(root, docs=False):
         "awaiting": safe(lambda: awaiting_agent(pend, inbox)),
         "inbox": inbox, "inbox_counts": inbox_counts, "decisions": safe(lambda: decisions_list(by_ref)), "me": git_user(),
         "docs": safe(collect_docs) if docs else None,
+        "documents": docs_list,
         "mode": os.environ.get("GTT_SONAR_MODE") or "static",
         "sources": {"findings": "gtt_findings" if findings_data else None, "delivery": "gtt_delivery" if delivery_data else None,
                     "activity": (activity or {}).get("sources")},
@@ -1347,6 +1381,18 @@ def cmd_snapshot(args):
         return 2
     print(json.dumps(data, indent=2 if not args.json else None, sort_keys=True, ensure_ascii=False))
     return 0
+
+
+def cmd_document(args):
+    """One document of the map, or a range or a section of it, as one JSON answer (sonar.document). Only what the map lists is read."""
+    import gtt_documents
+    root = repo_root()
+    if os.path.realpath(root) != os.path.realpath(os.getcwd()) and os.path.isdir(os.path.join(root, ".gtt")):
+        os.chdir(root)
+    number = lambda v: int(v) if v is not None and str(v).strip().isdigit() else None
+    answer = gtt_documents.read_document(args.id, number(args.start), number(args.end), args.section)
+    print(json.dumps(answer, ensure_ascii=False, sort_keys=True))
+    return 0 if answer.get("ok") else 1
 
 
 # --------------------------------------------------------------------------------------------- render
@@ -1502,6 +1548,42 @@ def git_path(name):
     return _GIT_PATHS[name]
 
 
+def document_marks():
+    """What tells that a document of the project changed or arrived: documents.json, the originals that are registered (name, size, mtime) and the
+    entries of the root and of docs/ (and the folders under it, never every file): a new document shows, the rest of docs/ is not walked."""
+    marks = []
+    try:
+        st = os.stat("gtt-domain/documents.json")
+        marks.append(("gtt-domain/documents.json", st.st_mtime_ns, st.st_size))
+    except OSError:
+        pass
+    try:
+        import gtt_documents
+        gtt_documents.reset()
+        paths = {e["original"] for e in gtt_documents.registered().values()} | {e["path"] for e in gtt_documents.registered().values()}
+    except (Exception, SystemExit):
+        paths = set()
+    for path in paths:
+        try:
+            st = os.stat(path)
+            marks.append((path, st.st_mtime_ns, st.st_size))
+        except OSError:
+            pass
+    for folder, depth in ((".", 0), ("docs", 1)):
+        try:
+            for entry in os.scandir(folder):
+                st = entry.stat()
+                if entry.is_dir(follow_symlinks=False):
+                    if depth and not entry.name.startswith("."):
+                        for inner in os.scandir(entry.path):
+                            marks.append((inner.path, inner.stat().st_mtime_ns, inner.stat().st_size))
+                elif entry.name.lower().endswith((".md", ".txt", ".docx", ".pdf")):
+                    marks.append((entry.path, st.st_mtime_ns, st.st_size))
+        except OSError:
+            pass
+    return marks
+
+
 def fingerprint():
     """What changes when the page should change: the backlog, the freeze, the delivery log, the governance backlog, the pending events,
     the health files, the proposals, the ideas, every file under `context/` and `adr/` (a design edited by hand shows at once) and git's
@@ -1521,6 +1603,7 @@ def fingerprint():
                 marks.append((entry.path, st.st_mtime_ns, st.st_size))
         except OSError:
             pass
+    marks += document_marks()
     for tree in ("gtt-domain/context", "gtt-domain/adr", "gtt-domain/notes"):   # the whole tree: designs live two levels down
         for here, _dirs, files in os.walk(tree):
             for name in files:
@@ -1716,6 +1799,12 @@ def main(argv):
     s.add_argument("--json", action="store_true")
     s.add_argument("--docs", action="store_true")
     s.set_defaults(func=cmd_snapshot)
+    dc = sub.add_parser("document")
+    dc.add_argument("--id", required=True)
+    dc.add_argument("--from", dest="start")
+    dc.add_argument("--to", dest="end")
+    dc.add_argument("--section")
+    dc.set_defaults(func=cmd_document)
     r = sub.add_parser("render")
     r.add_argument("--quiet", action="store_true")
     r.add_argument("sources", nargs="*")

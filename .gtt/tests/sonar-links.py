@@ -87,7 +87,7 @@ def main():
         print("K1  a place in Sonar for each kind of ref")
         sys.path.insert(0, os.path.join(project, ".gtt", "scripts"))
         import gtt_link
-        cases = {"STORY-783": "view=plan&q=STORY-783", "STORY-ALR22c": "view=plan&q=STORY-ALR22c", "EPIC-032": "view=plan&q=EPIC-032",
+        cases = {"STORY-783": "view=backlog&q=STORY-783", "STORY-ALR22c": "view=backlog&q=STORY-ALR22c", "EPIC-032": "view=backlog&q=EPIC-032",
                  "PROP-009": "view=inbox&card=PROP-009", "IDEA-004": "view=inbox&card=IDEA-004", "ASK-003": "view=plan&n=ASK-003&at=need-ASK-003",
                  "DEC-012": "view=plan&n=DEC-012&at=need-DEC-012", "ADR-013": "view=design&dt=adr", "GAP-006": "view=health&hq=GAP-006",
                  "GOV-GAP": "view=health&hq=GOV-GAP", "DLV-NO-PLAN": "view=health&hq=DLV-NO-PLAN"}
@@ -112,7 +112,7 @@ def main():
         rc, out, err = link(p, "STORY-1", "EPIC-2", "nonsense", "STORY-1", home=home)
         lines = out.strip().splitlines()
         check("with this project's Sonar running: the exact address with its port, naming the project, one line per ref that has a place, without repeats",
-              len(lines) == 2 and lines[0].startswith(f"STORY-1  http://127.0.0.1:{port}/#/view=plan&q=STORY-1&repo=") and "file://" not in out, out + err)
+              len(lines) == 2 and lines[0].startswith(f"STORY-1  http://127.0.0.1:{port}/#/view=backlog&q=STORY-1&repo=") and "file://" not in out, out + err)
         rc, out, err = link(p, "--json", "PROP-1", home=home)
         check("--json is machine readable", json.loads(out)["links"][0]["ref"] == "PROP-1", out)
         stop(server)

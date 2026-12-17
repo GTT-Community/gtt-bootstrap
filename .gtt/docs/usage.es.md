@@ -154,6 +154,10 @@ Story se termina se marca `Done` con `Closed` (fecha, commit o PR, tests que
 pasaron), y una Epic está `Completed` solo cuando todas sus Stories están
 `Done` o `Cancelled`.
 
+**Qué Epic sigue es tu orden.** `gtt-domain/order.md` guarda tu lista de Epics (la fijas en Sonar, o con `gtt order` en la terminal;
+`gtt order` solo la muestra). El agente la sigue después de lo que ya está en curso y de cualquier Epic `urgent`, salta una Epic que está
+`Proposed`, depende de otra sin terminar o te espera a ti (y lo dice), y nunca escribe el archivo. Sin lista y con dos Epics listas, te pregunta una vez.
+
 Ejecuta `.gtt/scripts/gtt-check-backlog.sh` para la integridad estructural
 (IDs únicos, valores de estado válidos, una Epic aprobada lleva su objetivo y
 quién la aprobó); ejecuta `gtt-audit` para reconciliar el backlog contra lo que
@@ -276,6 +280,7 @@ ves qué sale, qué se atrasó y qué te espera, pero desde la pantalla no se de
 - **Se levanta solo con `gtt sonar`:** el chat te da un enlace únicamente cuando el Sonar de ese proyecto está levantado, y es la dirección exacta con su puerto. Si no,
   te dice que corras `gtt sonar`. Nunca te ofrece un archivo. La página estática sigue disponible si la pides (`gtt sonar --static`).
 - **Tres vistas:** portafolio (todos tus proyectos y *te necesito*: solo lo que frena trabajo, ordenado por las stories abiertas que destraba cada cosa. Son las preguntas abiertas, los Epics con trabajo ya construido o en curso y sin aprobar (un comando en lote cuando son varios) y los sets de promoción listos para aplicar. Los Epics sin movimiento esperan en una lista plegada), proyecto (lo que viene, la línea de flujo por Epic, las Stories por estado, las señales) y lo último (lo que hicieron Claude, tú y GTT, por día).
+- **El Backlog:** el Plan tiene las cifras, *te necesito*, lo que el agente hace ahora y qué sigue según tu orden; las épicas y sus historias están en la pestaña **Backlog** (una dirección antigua `view=plan&q=EPIC-n` abre el Backlog en lo mismo). *Ver por* documento (por defecto), orden, frente, release o grupo. Por documento, cada documento de tu proyecto dice su estado (sin registrar, pendiente, en revisión, con épicas, terminado, solo consulta) y ofrece *registrar*, *ocultar*, *solo consulta / para construir*, *pedir a claude* y *leer*; en la página estática están los comandos `gtt docs add|use|hide` para copiar. La elección de *ver por* es tuya y queda en tu navegador.
 - **Solo lectura.** La página no lee ni escribe nada: se dibuja desde un snapshot que GTT calculó (`gtt-sonar.sh snapshot`). Cada acto que es tuyo es un comando con un botón *copiar*; lo corres en la terminal.
 - **Derivada y desechable.** `.gtt/local/sonar.html` y `sonar.json` van fuera de git; si los borras, `gtt sonar` los devuelve. La página del portafolio vive en `~/.gtt/sonar/index.html`.
 - **Casi en vivo.** Se regenera cuando cambia el estado (un hook tras escribir en `gtt-domain/`, el inicio de cada sesión y el final de cada acto tuyo) y la página se recarga cada 5 segundos; un botón la pausa.

@@ -11,9 +11,11 @@
 A Story is built from the Story and its Epic's design; the design cites the source; a source is
 opened only to verify a citation. Everything here is computed from files, never judged:
 
-  gtt_design.py source add FILE --id D [--version N] [--authority A] [--precedence N] [--text EXPORT.md] [--apply]
-  gtt_design.py source adopt PATH --id D [--copy] [--apply]
-  gtt_design.py source verify [--json] | list [--json] | impact ID
+  gtt_design.py source add FILE [--id D] [--version N] [--authority A] [--precedence N] [--text EXPORT.md] [--reference] [--apply]
+  gtt_design.py source adopt PATH [--id D] [--copy] [--reference] [--apply]
+  gtt_design.py source verify [--json] | list [--json] | impact ID | map [--json]
+  gtt_design.py source use ID_OR_PATH --mode build|reference [--apply]        (the person's act)
+  gtt_design.py source hide PATH [--undo] [--apply]                           (the person's act)
   gtt_design.py design scaffold EPIC-NNN [--apply]
   gtt_design.py design check [EPIC-NNN] [--pre-freeze] [--approval] [--json]
   gtt_design.py design coverage [--json]
@@ -26,6 +28,7 @@ violation, 2 = cannot run.
 
 import argparse
 import datetime
+import bisect
 import glob
 import hashlib
 import json
@@ -124,6 +127,11 @@ def sidecars():
             continue
         record["dir"] = os.path.dirname(path).replace("\\", "/")
         out.append(record)
+    try:
+        import gtt_documents
+        out.extend(gtt_documents.registered_records())      # what was registered in place after the freeze (documents.json)
+    except (ImportError, OSError, ValueError):
+        pass
     return out
 
 
@@ -142,7 +150,7 @@ def known_versions(source_id):
     for record in sidecars():
         if record.get("id") == source_id and isinstance(record.get("version"), int):
             entry = out.setdefault(record["version"], {"status": "registered"})
-            entry["path"] = record["dir"] + "/" + record["name"]
+            entry["path"] = record.get("path") or record["dir"] + "/" + record["name"]
             entry["text"] = record["dir"] + "/" + record["text"] if record.get("text") else None
             entry["sha"] = record.get("sha256", "")
     return out
@@ -284,16 +292,34 @@ def masked(text):
     return re.sub(r"`[^`\n]*`", blank, text)
 
 
-def citations(source_id=None):
-    """[(file, line, ref)] of every [FUENTE] in governed files that names a declared source."""
+def masked_cites(text):
+    """`masked`, but it only blanks the code that holds a [FUENTE (the rest of the text is not read as a citation anyway): the same offsets, a fraction of the work."""
+    blank = lambda match: re.sub(r"[^\n]", " ", match.group(0)) if "[FUENTE" in match.group(0) else match.group(0)
+    text = re.sub(r"^```.*?^```", blank, text, flags=re.S | re.M)
+    return re.sub(r"`[^`\n]*`", blank, text)
+
+
+def citations(source_id=None, unresolved=False, files=None):
+    """[(file, line, ref)] of every [FUENTE] in governed files that names a declared source. With `unresolved=True` it returns every
+    [FUENTE] as (file, line, ref, id): the id of the declared source it names, or None when it names none (a path, a name, a loose
+    word: the document map decides what those are). `files` replaces the governed files (the design drafts are read the same way)."""
     ids = {r["id"] for r in source_rows()} | {s.get("id") for s in sidecars()}
     out = []
-    for path in governed_files():
-        text = masked(read(path) or "")
+    for path in (governed_files() if files is None else files):
+        raw = read(path) or ""
+        if "[FUENTE" not in raw:
+            continue
+        text = masked_cites(raw)
+        starts = [m.start() for m in re.finditer(r"\n", text)]
         for found in CITE.finditer(text):
+            ref = found.group(1).strip()
             parsed = parse_ref(found.group(1))
-            if parsed and parsed[0] in ids and (source_id is None or parsed[0] == source_id):
-                out.append((path, text.count("\n", 0, found.start()) + 1, found.group(1).strip()))
+            known = parsed[0] if parsed and parsed[0] in ids else None
+            line = bisect.bisect_left(starts, found.start()) + 1
+            if known is not None and (source_id is None or known == source_id):
+                out.append((path, line, ref, known) if unresolved else (path, line, ref))
+            elif unresolved and known is None and source_id is None:
+                out.append((path, line, ref, None))
     return out
 
 
@@ -319,13 +345,59 @@ def impact(source_id, old, new):
 
 # ------------------------------------------------------------------------- gtt-source.sh
 
+def registrar_name(args):
+    return getattr(args, "by", None) or subprocess.run(["git", "config", "user.name"], capture_output=True, text=True).stdout.strip() or os.environ.get("USER") or "unknown"
+
+
+def open_request(source_id, path, version, previous, affected, args):
+    """The request of the inbox a registration after the freeze opens, in the same act: a document for building that nothing came from
+    (`Sobre: SOURCE:<ID>`), or a new version whose citations need a second look. Returns the reference, or None when none is needed."""
+    import gtt_documents
+    gtt_documents.reset()
+    mapped = gtt_documents.build_map(cache=False)
+    doc = next((x for x in mapped["documents"] if x["id"] == source_id), None)
+    if doc is None or doc["state"] == "solo-consulta":
+        return None
+    if previous is None:
+        if doc["epics"] or doc["entries"]:
+            return None
+        change = f"Build what the registered document {source_id} describes ({path}): read it and propose its Epics"
+        reason = f"{source_id} was registered for building and no Epic comes from it yet"
+        impact = f"the Epics that come from {source_id}"
+        trigger = "A document registered for building"
+    else:
+        if not affected:
+            return None
+        change = f"Adopt version v{version} of source {source_id} ({path}) and re-check the citations of what changed"
+        reason = f"{source_id} changed: {len(affected)} citation(s) that do not pin a version point at sections that changed or are gone"
+        impact = "; ".join(f"{file}:{line} [FUENTE: {ref}]" for _level, file, line, ref, _why in affected[:5])
+        trigger = "A new version of a design source"
+    import gtt_inbox
+    argv = ["add", "--type", "solicitud", "--change", change, "--reason", reason, "--trigger", trigger, "--scope", f"{path}",
+            "--impact", impact, "--priority", "normal", "--about", f"SOURCE:{source_id}", "--apply"]
+    for flag, name in (("--by", "by"), ("--via", "via")):
+        if getattr(args, name, None):
+            argv += [flag, getattr(args, name)]
+    code = gtt_inbox.main(argv)
+    if code != 0:
+        die(f"gtt-source: `{source_id}` is registered, but its request in the inbox was not created. Nothing else was written.", 1)
+    found = [e["ref"] for e in gtt_inbox.entries(gtt_inbox.contract()) if (e.get("about") or "") == f"SOURCE:{source_id}"]
+    return found[-1] if found else "a request"
+
+
 def cmd_source_add(args, adopt=False):
-    source_id = args.id
-    if not re.fullmatch(r"[A-Za-z][\w.-]*", source_id):
-        die("gtt-source: --id must start with a letter and hold letters, digits, dot, dash or underscore.")
+    import gtt_documents
     origin = args.file
     if not os.path.isfile(origin):
         die(f"gtt-source: {origin} is not a file.")
+    gtt_documents.reset()
+    source_id = args.id
+    if not source_id:
+        suggested = next((x["suggested_id"] for x in gtt_documents.build_map(cache=False)["documents"]
+                          if not x["registered"] and x["suggested_id"] and os.path.realpath(x["path"]) == os.path.realpath(origin)), None)
+        source_id = suggested or re.sub(r"[^A-Za-z0-9]+", "-", os.path.splitext(os.path.basename(origin))[0]).strip("-").upper()[:12] or "DOC"
+    if not re.fullmatch(r"[A-Za-z][\w.-]*", source_id):
+        die("gtt-source: --id must start with a letter and hold letters, digits, dot, dash or underscore.")
     existing = known_versions(source_id)
     version = args.version or (max(existing) + 1 if existing else 1)
     if version in existing:
@@ -333,7 +405,7 @@ def cmd_source_add(args, adopt=False):
     copy = not adopt or args.copy
     name = os.path.basename(origin)
     target_dir = f"{SOURCES_DIR}/{source_id}/v{version}"
-    path = f"{target_dir}/{name}" if copy else origin.replace("\\", "/")
+    path = f"{target_dir}/{name}" if copy else (gtt_documents.rel(origin) or origin.replace("\\", "/"))
     digest = sha256(origin)
     rows = [r for r in source_rows() if r["id"] == source_id]
     authority = args.authority or (rows[-1]["authority"] if rows else "primary")
@@ -343,13 +415,21 @@ def cmd_source_add(args, adopt=False):
     if authority in ("reference", "evidence") and not args.precedence and not rows:
         precedence = ""
     print(f"gtt-source: {'adopt' if adopt and not copy else 'add'} `{source_id}` v{version} <- {origin}")
-    print(f"  {'in place' if not copy else 'copy to'} {path}  sha256 {digest[:12]}  authority {authority}  precedence {precedence or '-'}")
+    print(f"  {'in place' if not copy else 'copy to'} {path}  sha256 {digest[:12]}  authority {authority}  precedence {precedence or '-'}"
+          + ("  use: reference only" if getattr(args, "reference", False) else ""))
     previous = active_version(source_id)
-    if frozen():
-        print(f"  the project is frozen: {SOURCES_MD} is not touched; the request that follows lists the citations to re-check")
+    is_frozen = frozen()
+    if is_frozen:
+        print(f"  the project is frozen: {SOURCES_MD} is not touched; "
+              + ("it is recorded in gtt-domain/documents.json; " if not copy else "the copy and its record are the registration; ")
+              + "if it is for building and nothing came from it, a request for the inbox is opened in the same act")
     if not args.apply:
         print("(dry run - nothing written; re-run with --apply)")
         return 0
+    if is_frozen:        # before the freeze the agent registers without stopping; after it, the person proves it and the request is the same act
+        gtt_human.require("source.adopt" if adopt else "source.add", "source.add", "source.adopt", "inbox.add", "idea.add", "change.request",
+                          bind={"id": args.id, "file": origin})
+    who = registrar_name(args)
     text_name = None
     if copy:
         os.makedirs(target_dir, exist_ok=True)
@@ -360,45 +440,113 @@ def cmd_source_add(args, adopt=False):
             text_name = os.path.splitext(name)[0] + ".text.md"
             shutil.copyfile(args.text, f"{target_dir}/{text_name}")
         write(f"{target_dir}/{SIDECAR}", json.dumps({"schema": 1, "id": source_id, "version": version, "name": name, "sha256": digest,
-                                                      "text": text_name, "added": today(), "origin": origin.replace("\\", "/")}, indent=2) + "\n")
+                                                      "text": text_name, "added": today(), "origin": origin.replace("\\", "/"),
+                                                      "authority": authority, "by": who}, indent=2) + "\n")
     affected = impact(source_id, previous, version) if previous and copy else []
-    if frozen():
-        note = f"{PROPOSALS}/CHANGE-REQUEST-source-{source_id}-v{version}.md"
-        body = [f"# Change request - new version of source `{source_id}` (v{version})", "", CANON, "",
-                f"`{path}` was registered on {today()}. The governed context was not changed. Give the block below to",
-                "`gtt idea add --type solicitud` (the inbox) to start the change: THINK, then a specification change or an ADR, then a new freeze.", "",
-                "```text", f"Change: adopt version v{version} of source {source_id} ({path}); declare it in {SOURCES_MD} and re-check the citations below.",
-                f"Reason: the source changed; {len(affected)} citation(s) that do not pin a version point at sections that changed or are gone.",
-                "Trigger: a new version of a design source.", "Scope: the citations listed here, and the parts of the governed context they support.",
-                "Impact: every design and context file listed below.", "Risk: a citation that silently means something else.", "Priority: medium", "```", "",
-                "## Citations to re-check", ""]
-        body += [f"- {level}: `{file}:{line}` [FUENTE: {ref}] - {why}" for level, file, line, ref, why in affected] or ["- none: no citation is affected"]
-        write(note, "\n".join(body) + "\n")
-        print(f"gtt-source: registered. Change request drafted at {note}")
+    if is_frozen and not copy:
+        gtt_documents.register_inplace(source_id, path, version, digest, authority, who, today())
+        print(f"gtt-source: registered in {gtt_documents.DOCS_JSON}.")
+    elif is_frozen:
+        print("gtt-source: registered (the copy and its record in docs/sources/).")
     else:
         write_row(source_id, path, version, authority, precedence, digest)
         print(f"gtt-source: registered in {SOURCES_MD}." + (f" v{previous} is now superseded." if previous else ""))
+    if getattr(args, "reference", False):
+        gtt_documents.set_use(source_id, "reference")
+        print(f"gtt-source: `{source_id}` is for reference only: no work is expected from it.")
     for level, file, line, ref, why in affected:
         print(f"  {level}: {file}:{line} [FUENTE: {ref}] - {why}")
+    if is_frozen:
+        made = open_request(source_id, path, version, previous, affected, args)
+        if made:
+            print(f"gtt-source: {made} opened in the inbox about SOURCE:{source_id}: the agent takes it at its next cut point.")
     return 0
 
 
 def verify_problems():
-    """([(source id, message)], files checked): a registered source whose file changed, vanished or was edited after it was registered."""
+    """([(source id, message)], files checked): a registered source whose file changed, vanished or was edited after it was registered.
+    Of the rows that name one path (a document registered again in place) only the active one is checked: the older version was
+    superseded, and the file is the new one."""
     problems, checked = [], 0
-    for row in source_rows():
+    rows = source_rows()
+    active_paths = {r["path"] for r in rows if r["status"] == "active"}
+    for row in rows:
+        if row["status"] != "active" and row["path"] in active_paths:
+            continue
         if row["sha"] and os.path.isfile(row["path"]):
             checked += 1
             if not (sha256(row["path"]) or "").startswith(row["sha"]):
                 problems.append((row["id"], f"{row['path']} (`{row['id']}` {row['version']}) no longer matches its registered sha256 {row['sha']}"))
         elif row["sha"]:
             problems.append((row["id"], f"{row['path']} (`{row['id']}` {row['version']}) is registered and missing"))
-    for record in sidecars():
-        path = f"{record['dir']}/{record.get('name')}"
+    records = sidecars()
+    newest = {}
+    for record in records:
+        if record.get("inplace"):
+            key = record.get("path")
+            newest[key] = max(newest.get(key, 0), record.get("version") or 0)
+    for record in records:
+        path = record.get("path") or f"{record['dir']}/{record.get('name')}"
+        if record.get("inplace") and (record.get("version") or 0) < newest.get(path, 0):
+            continue                                     # an older registration of the same file
         checked += 1
         if sha256(path) != record.get("sha256"):
             problems.append((record.get("id"), f"{path} (`{record.get('id')}` v{record.get('version')}) was edited or removed after it was registered"))
     return problems, checked
+
+
+def document_key(target):
+    """The ID of a registered document a person names by its ID or by its path; None when it is not registered."""
+    import gtt_documents
+    known = gtt_documents.registered()
+    if target in known:
+        return target
+    path = gtt_documents.rel(target)
+    for source_id, entry in known.items():
+        if path and path in (entry["path"], entry["original"], entry.get("copy")):
+            return source_id
+    return None
+
+
+def cmd_source_map(args):
+    import gtt_documents
+    gtt_documents.reset()
+    mapped = gtt_documents.build_map(cache=False)
+    print(json.dumps(mapped, indent=2, ensure_ascii=False, sort_keys=True) if args.json else gtt_documents.table(mapped))
+    return 0
+
+
+def cmd_source_use(args):
+    import gtt_documents
+    key = document_key(args.target)
+    if key is None:
+        die(f"gtt-source: `{args.target}` is not a registered document (register it first: gtt-source.sh add FILE --id ID --apply).", 1)
+    print(f"gtt-source: use `{key}` {'for reference only (no work is expected from it)' if args.mode == 'reference' else 'to build (work is expected from it)'}")
+    if not args.apply:
+        print("(dry run - nothing written; re-run with --apply)")
+        return 0
+    gtt_human.require("source.use", bind={"target": args.target, "mode": args.mode})
+    gtt_documents.set_use(key, args.mode)
+    print(f"gtt-source: recorded in {gtt_documents.DOCS_JSON}.")
+    return 0
+
+
+def cmd_source_hide(args):
+    import gtt_documents
+    path = gtt_documents.rel(args.path)
+    hidden = gtt_documents.load()["hidden"]
+    if not path or not (args.undo and path in hidden) and not (os.path.isfile(path) and gtt_documents.is_inside(path) and path.lower().endswith(gtt_documents.EXTS)):
+        die("gtt-source: name a document of this project (.md .txt .docx .pdf).", 1)
+    if document_key(path):
+        die(f"gtt-source: {path} is registered: mark it for reference instead (gtt-source.sh use).", 1)
+    print(f"gtt-source: {'show again' if args.undo else 'hide'} {path}")
+    if not args.apply:
+        print("(dry run - nothing written; re-run with --apply)")
+        return 0
+    gtt_human.require("source.hide", bind={"path": args.path})
+    gtt_documents.set_hidden(path, not args.undo)
+    print(f"gtt-source: recorded in {gtt_documents.DOCS_JSON}.")
+    return 0
 
 
 def cmd_source_verify(args):
@@ -416,16 +564,12 @@ def cmd_source_verify(args):
 
 
 def cited_by_epics(source_id):
-    """The Epics whose design cites the source: [FUENTE: id ...] in `context/design/EPIC-n.md`."""
-    out = set()
+    """The Epics that come from the source: the document map joins every way (the design, a draft, the inbox, the Epic's `Source:`)."""
     try:
-        for file, _line, _ref in citations(source_id):
-            found = re.search(r"(EPIC-\d+)\.md$", str(file))
-            if found:
-                out.add(found.group(1))
+        import gtt_documents
+        return set(gtt_documents.epics_citing(source_id))
     except Exception:
-        pass
-    return out
+        return set()
 
 
 def findings():
@@ -456,10 +600,22 @@ def findings():
         elif entry["missing"] and entry["closed"]:
             out.append(gf.make("GOV-COVERAGE", entry["epic"], BACKLOG, src, epic=entry["epic"], level="WARNING", what=brief([f"{k}" for k in entry["missing"]], 6)))
     problems, _ = verify_problems()
+    broken = {i for i, _ in problems}
     for source_id, message in problems:
         epics_citing = sorted(cited_by_epics(source_id)) or [None]
         for epic_id in epics_citing:
             out.append(gf.make("GOV-SOURCE", epic_id or source_id, SOURCES_MD, src, epic=epic_id, what=message))
+    try:
+        import gtt_documents
+        for doc in gtt_documents.build_map()["documents"]:
+            change = doc.get("change") or {}
+            if doc.get("id") and change.get("kind") == "copy" and doc["id"] not in broken:      # in place, the registered sha above already says it
+                what = f"{doc['path']} changed after it was registered as `{doc['id']}` v{doc.get('version')} (the copy is the old text): register the new version"
+                for epic_id in [x["ref"] for x in doc["epics"]] or [None]:
+                    out.append(gf.make("GOV-SOURCE", epic_id or doc["id"], doc["path"], src, epic=epic_id, what=what))
+        out += gtt_documents.findings(gf, src)
+    except (Exception, SystemExit):
+        pass
     return out
 
 
@@ -471,8 +627,9 @@ def cmd_source_list(args):
     declared = {(r["id"], version_number(r["version"])) for r in rows}
     for record in sidecars():
         if (record.get("id"), record.get("version")) not in declared:
-            rows.append({"id": record["id"], "path": f"{record['dir']}/{record['name']}", "version": f"v{record['version']}", "authority": "-",
-                         "precedence": "-", "status": "registered, not declared", "sha": record.get("sha256", "")[:12], "citations": cited.get(record["id"], 0)})
+            rows.append({"id": record["id"], "path": record.get("path") or f"{record['dir']}/{record['name']}", "version": f"v{record['version']}",
+                         "authority": record.get("authority") or "-", "precedence": "-", "status": "registered, not declared",
+                         "sha": record.get("sha256", "")[:12], "citations": cited.get(record["id"], 0)})
     if args.json:
         print(json.dumps({"schema": 1, "kind": "gtt-sources", "sources": rows}, indent=2, sort_keys=True))
     else:
@@ -902,13 +1059,20 @@ def main(argv):
     source = sub.add_parser("source").add_subparsers(dest="action", required=True)
     for name in ("add", "adopt"):
         p = source.add_parser(name)
-        p.add_argument("file"); p.add_argument("--id", required=True); p.add_argument("--version", type=int)
+        p.add_argument("file"); p.add_argument("--id"); p.add_argument("--version", type=int)
         p.add_argument("--authority", choices=AUTHORITIES); p.add_argument("--precedence", type=int); p.add_argument("--text")
+        p.add_argument("--reference", action="store_true", help="for reference only: no work is expected from it")
+        p.add_argument("--by"); p.add_argument("--via")
         p.add_argument("--copy", action="store_true"); p.add_argument("--apply", action="store_true")
         p.set_defaults(func=lambda a, adopt=(name == "adopt"): cmd_source_add(a, adopt))
     sv = source.add_parser("verify"); sv.add_argument("--json", action="store_true"); sv.set_defaults(func=cmd_source_verify)
     p = source.add_parser("list"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_source_list)
     p = source.add_parser("impact"); p.add_argument("id"); p.set_defaults(func=cmd_source_impact)
+    p = source.add_parser("map"); p.add_argument("--json", action="store_true"); p.set_defaults(func=cmd_source_map)
+    p = source.add_parser("use"); p.add_argument("target"); p.add_argument("--mode", choices=("build", "reference"), required=True)
+    p.add_argument("--apply", action="store_true"); p.set_defaults(func=cmd_source_use)
+    p = source.add_parser("hide"); p.add_argument("path"); p.add_argument("--undo", action="store_true")
+    p.add_argument("--apply", action="store_true"); p.set_defaults(func=cmd_source_hide)
     design = sub.add_parser("design").add_subparsers(dest="action", required=True)
     p = design.add_parser("scaffold"); p.add_argument("epic"); p.add_argument("--apply", action="store_true"); p.set_defaults(func=cmd_design_scaffold)
     p = design.add_parser("check"); p.add_argument("epic", nargs="?"); p.add_argument("--pre-freeze", action="store_true")

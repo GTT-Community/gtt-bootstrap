@@ -20,7 +20,7 @@ from http.server import HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-VIEWS = ("plan", "inbox", "activity", "health", "design", "help")
+VIEWS = ("plan", "backlog", "inbox", "activity", "health", "design", "help")
 
 
 def load(name, path):

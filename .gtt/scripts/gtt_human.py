@@ -186,7 +186,8 @@ def require(*ops, bind=None):
     if _token is not None and not all(ratifies(o) for o in ops):
         why = token_problem(ops, bind, record)
         if why is None:
-            _proven[name] = True
+            for each in ops:              # one proof, one act: every operation it reaches is proven (a registration that opens its request)
+                _proven[each] = True
             return
     elif _token is not None:
         why = "this act ratifies: only your passphrase proves it"

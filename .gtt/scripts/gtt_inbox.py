@@ -428,7 +428,7 @@ def load(path, c):
         open_rev = MIRROR.sub("", revs[-1]["value"]).strip() if revs else None
     return {"ref": ref, "kind": kind, "number": number, "path": path.replace("\\", "/"), "name": name, "title": head.group(2).strip() if head else ref,
             "type": etype, "author_kind": author_kind, "author": author_name.group(1) if author_name else "", "created": fields.get("created"),
-            "level": level, "route": route, "origin": origin, "form": fields.get("form"), "request": fields.get("request"),
+            "level": level, "route": route, "origin": origin, "form": fields.get("form"), "request": fields.get("request"), "about": fields.get("about"),
             "now": bool(fields.get("now")), "adopted": fields.get("adopted"), "body": body, "text": text, "trail": trail, "stage": stage,
             "priority": priority_from(trail, c), "rev": open_rev, "since": last_change or fields.get("created"),
             "where": os.path.dirname(path).replace("\\", "/")}
@@ -564,8 +564,8 @@ def cmd_add(args, c):
     ref = f"IDEA-{number:03d}"
     path = os.path.join(c["entries"]["IDEA"]["dirs"][0], f"{ref}.md").replace("\\", "/")
     about = (getattr(args, "about", None) or "").strip()
-    if about and not re.fullmatch(r"(?:EPIC|STORY|GAP|ADR|PROP|IDEA|ASK|DEC|REV|CHANGE)-[A-Za-z0-9-]+", about):
-        die("--about names a reference: EPIC-001, STORY-003, GAP-004...")
+    if about and not re.fullmatch(r"(?:(?:EPIC|STORY|GAP|ADR|PROP|IDEA|ASK|DEC|REV|CHANGE)-[A-Za-z0-9-]+|SOURCE:[A-Za-z][\w.-]*)", about):
+        die("--about names a reference: EPIC-001, STORY-003, GAP-004... or SOURCE:<ID> for a registered document.")
     if about:
         now = True          # an input about something that exists is read at the next cut point
     header = header_line(c, author=author_value(c, "human", human_name(args.by)), created=pend.today(), type=L["type"][kind],

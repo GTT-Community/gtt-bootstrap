@@ -501,6 +501,42 @@
         }
       }
     },
+    "DEF-SOURCE-PENDING": {
+      "plane": "definition",
+      "owner": "agent",
+      "level": "NOTICE",
+      "text": {
+        "en": "document registered for building, with no Epic and nothing in the inbox: {what}",
+        "es": "documento registrado para construir, sin Épicas ni entrada en la Bandeja: {what}"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "Read {path} and propose its Epics (or tell the person it is only for reference).",
+          "es": "Lee {path} y propón sus Épicas (o dile a la persona que es solo de consulta)."
+        }
+      }
+    },
+    "GOV-SOURCE-CITE": {
+      "plane": "governance",
+      "owner": "agent",
+      "level": "NOTICE",
+      "text": {
+        "en": "citation that fits no single document: {what}",
+        "es": "cita sin documento: {what}"
+      },
+      "fix": {
+        "fields": [],
+        "about": false,
+        "command": null,
+        "chat": {
+          "en": "Name the document by its ID or its path in {path}, so the Epic is linked to it.",
+          "es": "Nombra el documento por su ID o su ruta en {path}, para que la Épica quede ligada a él."
+        }
+      }
+    },
     "GOV-COVERAGE": {
       "plane": "governance",
       "owner": "agent",

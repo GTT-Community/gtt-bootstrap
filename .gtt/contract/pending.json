@@ -103,14 +103,14 @@
       "decided": "What I decided", "reason": "Why", "where": "Where it landed", "until": "Until you answer",
       "answer": "Answer", "answer_hint": "(ok, or tell me what to change)", "attended": "Attended", "option": "option",
       "landed": "applied in", "recommended": "recommended", "nothing": "nothing", "option_word": "option",
-      "level": "Level", "route": "Route", "for": "For", "sha": "sha", "recommended_rev": "recommended", "cites": "Sources"
+      "level": "Level", "route": "Route", "for": "For", "sha": "sha", "recommended_rev": "recommended", "cites": "Sources", "order": "Order"
     },
     "es": {
       "type": "Tipo", "topic": "Tema", "other": "Otra respuesta: escríbela en «Respuesta»", "chat": "Hablarlo en el chat: dime «hablemos»", "blocks": "Bloquea", "created": "Creada", "affects": "Afecta", "why_matters": "Por qué importa", "context": "En simple", "terms": "Términos", "todo": "Qué te toca",
       "decided": "Qué decidí", "reason": "Por qué", "where": "Dónde quedó", "until": "Mientras no respondas",
       "answer": "Respuesta", "answer_hint": "(ok, o dime qué cambiar)", "attended": "Atendida", "option": "opción",
       "landed": "quedó en", "recommended": "recomendada", "nothing": "nada", "option_word": "opción",
-      "level": "Nivel", "route": "Ruta", "for": "Para", "sha": "sha", "recommended_rev": "recomendado", "cites": "Fuentes"
+      "level": "Nivel", "route": "Ruta", "for": "Para", "sha": "sha", "recommended_rev": "recomendado", "cites": "Fuentes", "order": "Orden"
     }
   },
   "message": {

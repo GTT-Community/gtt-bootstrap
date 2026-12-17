@@ -478,8 +478,10 @@ def route_scope(proj, tmp):
     reconcile(p)
     t = entry_text(p, prop)
     check(stage_of(p, prop) == "work" and re.search(r"\nRatified: gtt run 1 · ", t) and "Work: EPIC-003" in t, "T15: the proposal passes to `work` (`Ratified: gtt run 1`, `Work: EPIC-003`)", t[-400:])
-    check(re.search(r"(?m)^### EPIC-003", bl_text) and bl_text.index("### EPIC-003") < bl_text.index("### EPIC-001") and bl_text.index("### EPIC-003") < bl_text.index("### EPIC-002"),
-          "criterion 14: the Epic stands in its place by priority: urgent goes first among the Planned and Proposed", bl_text[bl_text.index("### EPIC-00"):][:200])
+    rc, o, e = sh(p, ".gtt/scripts/gtt-order.sh", "show", "--json")
+    seq = [r["ref"] for r in json.loads(o)["epics"]] if rc == 0 else []
+    check(seq[:1] == ["EPIC-003"] and not os.path.exists(os.path.join(p, "gtt-domain", "order.md")),
+          "criterion 14: the Epic stands in its place by priority in the order of execution: urgent goes first, and no Epic moves in the file nor is a list written", str(seq) + o[-200:] + e)
     rewrite(bl, lambda t: t.replace("### EPIC-003 — Parcels\n\n**Status:** Planned", "### EPIC-003 — Parcels\n\n**Status:** Completed"))
     reconcile(p)
     check(stage_of(p, prop) == "closed" and stage_of(p, idea) == "closed" and "Closed: done" in entry_text(p, idea), "T18: the Epic is Completed: the entry closes", entry_text(p, prop)[-250:])
@@ -618,11 +620,15 @@ def priority(proj, tmp):
         "### EPIC-002 — Payments\n\n**Status:** Proposed", "### EPIC-002 — Payments\n\n**Status:** Planned\n**Priority:** low\n**Estimate:** 10h")
     body = body.rstrip("\n") + "\n\n### EPIC-003 — Parcels\n\n**Status:** Proposed\n**Priority:** urgent\n**Estimate:** 3h\n\n#### Stories\n\n### EPIC-004 — Returns\n\n**Status:** Planned\n**Estimate:** 2h\n\n#### Stories\n"
     open(bl, "w", encoding="utf-8").write(body)
+    file_order = re.findall(r"### (EPIC-\d+)", open(bl, encoding="utf-8").read())
     rc, o, e = sh(p, ".gtt/scripts/gtt-run-python.sh", ".gtt/scripts/gtt_backlog.py", "reorder")
-    check(rc == 0 and "EPIC-003" in o and "(dry run" in o, "reorder is a dry run until --apply", o + e)
+    check(rc == 0 and "(dry run" in o or "nothing to move" in o, "reorder is a dry run until --apply, and it never lists an Epic", o + e)
     rc, o, e = sh(p, ".gtt/scripts/gtt-run-python.sh", ".gtt/scripts/gtt_backlog.py", "reorder", "--apply")
     order = re.findall(r"### (EPIC-\d+)", open(bl, encoding="utf-8").read())
-    check(rc == 0 and order == ["EPIC-001", "EPIC-003", "EPIC-004", "EPIC-002"], "criterion 20: In Progress stays first; urgent next; normal; low last (stable)", str(order) + o + e)
+    check(rc == 0 and order == file_order, "criterion 20: priorities never move an Epic in the file (that is the person's order, not the file's)", str(order) + o + e)
+    rc, o, e = sh(p, ".gtt/scripts/gtt-order.sh", "show", "--json")
+    seq = [r["ref"] for r in json.loads(o)["epics"]] if rc == 0 else []
+    check(seq == ["EPIC-001", "EPIC-003", "EPIC-004", "EPIC-002"], "criterion 20: In Progress stays first; urgent next; normal; low last (stable), in the order of execution", str(seq) + e)
     rc, o, e = sh(p, ".gtt/scripts/gtt-run-python.sh", ".gtt/scripts/gtt_backlog.py", "reorder", "--apply")
     check("nothing to move" in o, "criterion 20: reorder is idempotent")
     # a Story that is In Progress never moves

@@ -23,8 +23,10 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 from gtt_bash import bash_executable
 
@@ -41,6 +43,14 @@ EXIT_REFUSED, EXIT_HUMAN, EXIT_ARGS = 3, 4, 5
 WHO, EFFECTS, DOORS = ("human", "agent", "any"), ("read", "write", "ratify"), ("sonar", "mcp")
 # The acts that ratify. Declared in the catalog; named here so that a catalog cannot quietly turn one into a plain write.
 RATIFICATIONS = ("epic.approve", "promotion.apply", "promotion.undo", "run.execute", "adr.adopt", "freeze")
+
+
+def needs_human(op, root="."):
+    """True when running the operation needs the person: it has human authority and, for an act the catalog marks `human_when: frozen`
+    (registering a document), only once the project is frozen: before the freeze the agent registers without stopping."""
+    if not op.get("human_authority"):
+        return False
+    return op.get("human_when") != "frozen" or os.path.isfile(os.path.join(root, "gtt-domain", ".frozen"))
 
 
 def input_schema(op):
@@ -184,7 +194,7 @@ def cmd_operations(args):
         emit(data)
     else:
         for op_id, op in sorted(data["operations"].items()):
-            flags = ("mutates " if op["mutates"] else "") + ("human-authority" if op["human_authority"] else "")
+            flags = ("mutates " if op["mutates"] else "") + ("human-authority" if op["human_authority"] else "") + (" (once frozen)" if op.get("human_when") == "frozen" else "")
             print(f"{op_id:26} v{op['version']}  {op['implementation']}  {flags}".rstrip())
     return 0
 
@@ -333,7 +343,7 @@ def cmd_run(args):
             return EXIT_ARGS
         name, value = item.split("=", 1)
         supplied[name] = value
-    if op["human_authority"] and supplied.get("confirmed_by_human") != "true":
+    if needs_human(op) and supplied.get("confirmed_by_human") != "true":
         print(f"gtt-contract: `{args.operation}` needs a human decision; pass confirmed_by_human=true only after the human "
               "confirmed it. Nothing was run.", file=sys.stderr)
         return EXIT_HUMAN
@@ -343,7 +353,7 @@ def cmd_run(args):
         print(f"gtt-contract: invalid arguments for `{args.operation}`: {exc}. Nothing was run.", file=sys.stderr)
         return EXIT_ARGS
     token = os.environ.get("GTT_HUMAN_PROOF")
-    if op["human_authority"] and token:
+    if needs_human(op) and token:
         # A proof is for one act with its arguments: what runs is what was signed, every argument of it.
         said = proof_says(token) or {}
         wanted = {k: v for k, v in supplied.items() if k != "confirmed_by_human"}
@@ -459,6 +469,8 @@ def check_contracts():
             add(f"operation `{op_id}`: effect `{effect}` does not agree with mutates and human_authority")
         if op.get("human_authority") and who != "human":
             add(f"operation `{op_id}`: an act with human authority is only the human's (who: human)")
+        if op.get("human_when") not in (None, "frozen") or (op.get("human_when") and not op.get("human_authority")):
+            add(f"operation `{op_id}`: human_when is `frozen` and only for an operation with human authority")
         if effect == "ratify" and not op.get("human_authority"):
             add(f"operation `{op_id}`: what ratifies has human authority")
         if (op_id in RATIFICATIONS) != (effect == "ratify"):
@@ -488,7 +500,18 @@ def check_contracts():
                 add(f"operation `{op_id}`: only an act of the human may be `attach` (true) - it takes the person's terminal")
             if op.get("human_authority"):
                 command = "bash " + op["implementation"] + " " + " ".join(op["argv"]) + " X --apply"
-                if gtt_protect.decide_units(os.getcwd(), command) is None:
+                where, scratch = os.getcwd(), None
+                if op.get("human_when") == "frozen":          # the hook asks nothing of the agent before the freeze: prove it on a frozen root
+                    scratch = tempfile.mkdtemp(prefix="gtt-frozen-")
+                    os.makedirs(os.path.join(scratch, "gtt-domain"))
+                    open(os.path.join(scratch, "gtt-domain", ".frozen"), "w").close()
+                    where = scratch
+                try:
+                    denied = gtt_protect.decide_units(where, command) is not None
+                finally:
+                    if scratch:
+                        shutil.rmtree(scratch, ignore_errors=True)
+                if not denied:
                     add(f"operation `{op_id}` is a human act but the protection hook (.claude/hooks/protect-l0.py, .gtt/scripts/gtt_protect.py) does not deny an agent running it")
     # capabilities
     seen = set()

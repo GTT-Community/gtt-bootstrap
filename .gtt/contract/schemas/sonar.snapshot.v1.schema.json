@@ -184,6 +184,39 @@
        "number",
        "null"
       ]
+     },
+     "documents": {
+      "description": "The documents this Epic came from, each with the way the link was found (diseno, borrador, bandeja, campo). Null when this Bootstrap has no document map.",
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "path": {
+         "type": "string"
+        },
+        "via": {
+         "enum": [
+          "diseno",
+          "borrador",
+          "bandeja",
+          "campo"
+         ]
+        }
+       },
+       "required": [
+        "path",
+        "via"
+       ]
+      }
      }
     },
     "required": [
@@ -539,6 +572,110 @@
     "object",
     "null"
    ]
+  },
+  "documents": {
+   "description": "The original documents of the project and the Epics that came from them (not `docs`, the governed documents of the Design view). One entry per document; a citation that fits no single document is an entry with id null and state cita-sin-documento. Null when this Bootstrap has no document map: the page says so.",
+   "type": [
+    "array",
+    "null"
+   ],
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "path": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "sin-registrar",
+       "pendiente",
+       "en-revision",
+       "con-epicas",
+       "terminado",
+       "solo-consulta",
+       "cita-sin-documento"
+      ]
+     },
+     "changed": {
+      "type": "boolean"
+     },
+     "epics": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "ref": {
+         "type": "string"
+        },
+        "via": {
+         "enum": [
+          "diseno",
+          "borrador",
+          "bandeja",
+          "campo"
+         ]
+        },
+        "vias": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "ref",
+        "via"
+       ]
+      }
+     },
+     "bytes": {
+      "type": "integer"
+     },
+     "kind": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "use": {
+      "enum": [
+       "build",
+       "reference"
+      ]
+     },
+     "version": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "suggested_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "path",
+     "title",
+     "state",
+     "changed",
+     "epics",
+     "bytes",
+     "kind"
+    ]
+   }
   },
   "health": {
    "type": [

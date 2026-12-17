@@ -368,6 +368,64 @@ details[open]>.nline::before,.nfold[open]>summary::before{content:"\25BE"}
 .aporte{display:inline-flex;flex-direction:column;gap:8px;min-width:260px;max-width:520px}
 .aporte textarea{min-height:36px}
 .aporte .btn{align-self:flex-start}
+/* ===== the Backlog: documents, their Epics, the place in the person's order ===== */
+.bkbar{display:flex;gap:8px 8px;flex-wrap:wrap;align-items:center}
+.bkbar .lbl{font-size:12.5px;color:var(--muted);margin-right:4px}
+.bkrow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.bkn{font:600 13px var(--mono);color:var(--muted);text-align:right;padding-top:19px;font-variant-numeric:tabular-nums}
+.bkn.none{color:var(--dim)}
+.bkdoc{background:var(--rail);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.bkdoc.raw{border-style:dashed;border-color:var(--line-strong)}
+.dhead{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:12px 16px}
+.dname{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:baseline;min-width:240px;max-width:100%;cursor:pointer;border-radius:var(--r-s)}
+.dname.plain{cursor:default}
+.dname:focus-visible{outline:2px solid var(--agent);outline-offset:3px}
+.dname .chev{margin-top:0;align-self:center}
+.dfile{font-weight:650;color:var(--text);overflow-wrap:anywhere}
+.dir{overflow-wrap:anywhere}
+.dacts{display:inline-flex;gap:6px 8px;flex-wrap:wrap;align-items:center}
+.dmsg{padding:0 16px 8px}
+.dbody{display:flex;flex-direction:column;gap:12px;padding:4px 14px 16px}
+.bkelse{padding:8px 14px 8px 44px;border:1px dashed var(--line-strong);border-radius:var(--r-s)}
+.bkline{border-top:1px solid var(--line-soft)}
+.bkline:first-child{border-top:0}
+.bkline.sel{display:flex;align-items:center;gap:6px;padding-left:14px}
+.bkline.sel>div{flex:1;min-width:0}
+.bkfoldbody{display:flex;flex-direction:column}
+.bkselbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-soft)}
+.bkcite{padding:10px 16px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:2px}
+.docread{margin:0 16px 14px;display:flex;flex-direction:column;gap:8px}
+.doctext{margin:0;max-height:420px;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--cmd);color:var(--body);font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.sigue{margin-top:6px}
+.sigue .small{display:inline}
+/* ===== ordering the Backlog: the list the person keeps, row by row ===== */
+.ordbtn{margin-left:auto}
+.ordp{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.ordhead{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.ordhead h2{margin:0}
+.ordsec{display:flex;gap:8px;align-items:baseline;margin:6px 0 0;font-size:13px;font-weight:650;color:var(--text)}
+.ordlist{display:flex;flex-direction:column;gap:6px}
+.ordrow{display:grid;grid-template-columns:34px 16px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.ordrow[draggable="true"]{cursor:grab}
+.ordrow.dragging{opacity:.5;border-style:dashed}
+.ordrow.over-before{border-top:3px solid var(--agent)}
+.ordrow.over-after{border-bottom:3px solid var(--agent)}
+.ordn{font:600 13px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.ordgrip{color:var(--muted);font-size:14px;line-height:1}
+.ordmain{display:flex;gap:2px 10px;flex-wrap:wrap;align-items:baseline;min-width:0}
+.ordmain .t{color:var(--text);overflow-wrap:anywhere}
+.ordacts{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ordacts .btn,.ordhead .btn{min-height:28px;padding:3px 10px}
+.btn[aria-disabled="true"]{opacity:.5;cursor:default}
+.orddrop{padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-s);color:var(--muted);font-size:12.5px;text-align:center}
+.orddrop.over,.ordrow.over{border-color:var(--agent);background:var(--agent-bg)}
+.ordfx{display:flex;flex-direction:column;gap:6px}
+.ordfx .line{font-size:13px;color:var(--body)}
+.ordwarn{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.okline{border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:var(--r-s);padding:10px 16px;font-size:13px}
+.ordsearch{max-width:420px;width:100%}
+.shadow.approve{justify-content:space-between}
+.shadow.approve a{color:var(--needs);font-weight:600}
 .form{margin:4px 20px 14px 134px;padding:14px 16px;border:1px dashed var(--needs);border-radius:10px;background:var(--rail);display:grid;grid-template-columns:120px minmax(0,1fr);gap:9px 14px;align-items:center}
 .form.agent{border-color:var(--agent)}
 .form label{font-size:12px;font-weight:600;color:var(--muted)}
@@ -866,6 +924,7 @@ function hashWith(patch) {
   var st = readHash(), x = {};
   Object.keys(st).forEach(function (k) { if (k !== "at") x[k] = st[k]; });
   Object.keys(patch).forEach(function (k) { x[k] = patch[k]; });
+  if (patch.view === "plan") ["q", "f", "g", "by", "tl", "open", "shut", "qe"].forEach(function (k) { if (!(k in patch)) delete x[k]; });     /* the Plan has none of them: carrying them would send the link back to the Backlog */
   return "#/" + Object.keys(x).filter(function (k) { return x[k] !== "" && x[k] !== undefined && x[k] !== null; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&");
 }
 function go(patch) { var st = readHash(); Object.keys(patch).forEach(function (k) { st[k] = patch[k]; }); writeHash(st); }
@@ -892,6 +951,7 @@ function themeToggle() {
 var ICONS = {
   portfolio: "M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z",
   plan: "M10 6h10M10 12h10M10 18h10M3.5 6l1.4 1.4L7.5 4.8M3.5 12l1.4 1.4 2.6-2.6M3.5 18l1.4 1.4 2.6-2.6",
+  backlog: "M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4zM18 17v3",
   inbox: "M4 13l2.6-8h10.8L20 13v6H4zM4 13h4.5a3.5 3.5 0 0 0 7 0H20",
   notes: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   specialists: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4",
@@ -1243,32 +1303,47 @@ function backlogAdr(snap, st) {
 function L(es, en) { return LANG === "es" ? es : en; }
 var SERVED = (DATA.mode === "served");
 var ACT = null;                       /* in served mode the block below gives it a body; the static page never talks to anything */
+var DOC_FETCH = null;                 /* the same for reading a document on demand ("leer") */
 var DRAFTS = {};                      /* what is being typed, by "ref|field": a repaint never loses it */
+var ORDER_DRAFT = null;                /* the order being arranged: {list, base, seen sha, search, effect...}. Null = not arranging. A repaint and the live refresh never lose it */
+var ORDER_DRAG = null;                 /* the Epic being dragged: the live refresh waits until it is dropped */
+var ORDER_NOTE = null;                 /* what the last save said */
 var FORM_MSG = {};                    /* the answer of the last save, by ref */
 var BUSY = {};
 
 /*SERVED*/
-function postAct(op, args) {
+function postAct(op, args, dry) {       /* dry: what the act would do, written nowhere (an order shows its effect before it is saved) */
   var snap = currentSnap();
+  var body = { repo: snap ? snap.repo.path : null, op: op, args: args }; if (dry) body.dry = true;
   return fetch("/api/act", { method: "POST", headers: { "Content-Type": "application/json", "X-GTT-Sonar": "1" },
-    body: JSON.stringify({ repo: snap ? snap.repo.path : null, op: op, args: args }) })
+    body: JSON.stringify(body) })
     .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }, function () { return { ok: r.ok, status: r.status, body: {} }; }); })
     .catch(function () { return { ok: false, status: 0, body: { error: "no connection" } }; });
 }
 ACT = postAct;
+DOC_FETCH = function (id, from) {         /* "read": one window of a document of the map; the server reads only what its map lists */
+  var snap = currentSnap();
+  var url = "/api/doc?id=" + encodeURIComponent(id) + (snap ? "&repo=" + encodeURIComponent(snap.repo.path) : "") + (from ? "&from=" + from + "&to=" + (from + 1999) : "");
+  return fetch(url, { headers: { "X-GTT-Sonar": "1" } })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }, function () { return { ok: r.ok, status: r.status, body: {} }; }); })
+    .catch(function () { return { ok: false, status: 0, body: {} }; });
+};
 var ETAG = null;
 var POLL_FORCE_UNTIL = 0;             /* after an act of the person, the page repaints even with the cursor in a box: the answer must show */
 function poll() {
   var a = document.activeElement;
-  var typing = a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"));
+  var typing = a && a.id !== "ord-q" && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"));      /* the search of the order keeps its text in the draft: a repaint loses nothing of it */
+  if (ORDER_DRAG) return;                                                      /* a drag in progress: a repaint would take the row from under the hand */
   if (readHash().pause === "1" || (typing && Date.now() > POLL_FORCE_UNTIL)) return;   /* never repaint under what is being typed (render keeps the focus and the draft) */
   var headers = { "X-GTT-Sonar": "1" }; if (ETAG) headers["If-None-Match"] = ETAG;
   fetch("/api/snapshot", { headers: headers }).then(function (r) {
     if (r.status === 304 || !r.ok) return null;
-    ETAG = r.headers.get("ETag");
-    return r.json();
-  }).then(function (page) {
-    if (!page || !page.repos) return;
+    var tag = r.headers.get("ETag");
+    return r.json().then(function (j) { return { page: j, tag: tag }; });
+  }).then(function (got) {
+    if (!got || !got.page || !got.page.repos) return;
+    if (ORDER_DRAG) return;                  /* a look that began before the drag: it is not applied, and the tag is not kept, so the next look brings it */
+    ETAG = got.tag; var page = got.page;
     DATA = page; REPOS = DATA.repos || [];
     OK = REPOS.filter(function (r) { return r && r.snapshot && r.snapshot.schema === "sonar.v1"; }).map(function (r) { return r.snapshot; });
     setLang();
@@ -1348,9 +1423,10 @@ function healthN(snap) { var a = attention(snap).alerts; return { n: a.n, amber:
 function topBar2(view, snap) {
   var st = readHash();
   function tab(id, label, count, amber) {
-    var x = {}; Object.keys(st).forEach(function (k) { x[k] = st[k]; }); x.view = id; if (id !== "plan") { delete x.q; }
+    var x = {}; Object.keys(st).forEach(function (k) { x[k] = st[k]; }); x.view = id; if (id !== "backlog") { delete x.q; } if (id === "plan") { ["f", "g", "by", "tl", "open", "shut", "qe"].forEach(function (k) { delete x[k]; }); }
     var href = "#/" + Object.keys(x).filter(function (k) { return x[k]; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&");
-    var tabHelp = { portfolio: L("Todos tus proyectos de un vistazo", "All your projects at a glance"), plan: L("Épicas e historias: cuánto falta y qué te espera", "Epics and Stories: how much is left and what waits for you"),
+    var tabHelp = { portfolio: L("Todos tus proyectos de un vistazo", "All your projects at a glance"), plan: L("Cuánto falta, qué te espera y qué pasa ahora", "How much is left, what waits for you and what happens now"),
+      backlog: L("Las épicas con sus historias, por documento y en tu orden", "The Epics with their Stories, by document and in your order"),
       inbox: L("Por donde entran los cambios al diseño", "Where changes to the design come in"), activity: L("Quién hizo qué y en qué trabaja el agente ahora", "Who did what and what the agent works on now"),
       notes: L("Tu cuaderno: lo que anotas antes de lanzarlo como idea", "Your notebook: what you write down before launching it as an idea"),
       specialists: L("Los revisores del proyecto, sus veredictos y cómo ajustarlos", "The project's reviewers, their verdicts and how to adjust them"),
@@ -1364,7 +1440,7 @@ function topBar2(view, snap) {
   var tabs = [];
   if (OK.length > 1) tabs.push(tab("portfolio", L("portafolio", "portfolio")));
   var nf = snap ? freshItems(snap).length : 0;
-  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), snap && snap.notes ? tab("notes", L("notas", "notes")) : null,
+  tabs.push(tab("plan", L("plan", "plan"), nf ? nf + " " + L(nf > 1 ? "nuevos" : "nuevo", "new") : 0, true), tab("backlog", L("backlog", "backlog")), tab("inbox", L("bandeja", "inbox"), snap ? inboxN(snap) : 0, false), snap && snap.notes ? tab("notes", L("notas", "notes")) : null,
     snap && snap.specialists ? tab("specialists", L("especialistas", "specialists")) : null, tab("activity", L("actividad", "activity")), snap && snap.code && snap.code.modules && snap.code.modules.length ? tab("code", L("código", "code")) : null,
     tab("health", L("salud", "health"), hn.n, hn.amber), tab("design", L("diseño", "design")), tab("help", L("guía", "guide")));
   var paused = st.pause === "1";
@@ -1701,6 +1777,8 @@ var QUIET = {
   "DEF-WORK-NO-STORY": { a: 1, t: ["Código cambiando sin una historia en curso", "Code changing with no Story in progress"], w: ["Recién empezó; si sigue, pasa a alerta.", "It just started; if it goes on, it becomes an alert."], g: ["Se va cuando una historia queda en curso o el código deja de cambiar.", "It leaves when a Story is in progress or the code stops changing."] },
   "GOV-COVERAGE": { a: 1, t: ["Partes del diseño que ninguna historia construye todavía", "Design parts no Story builds yet"], w: ["La épica sigue abierta: aún se pueden agregar historias.", "The Epic is still open: Stories can still be added."], g: ["Se va cuando el agente agrega las historias que faltan.", "It leaves when the agent adds the missing Stories."] },
   "GOV-SOURCE": { a: 1, t: ["Fuentes que cambiaron", "Sources that changed"], w: ["Lo corrige el agente registrando la nueva versión.", "The agent fixes it by registering the new version."], g: ["Se va cuando la fuente vuelve a coincidir con su registro.", "It leaves when the source matches its record again."] },
+  "DEF-SOURCE-PENDING": { a: 1, t: ["Documentos registrados que aún no producen Épicas", "Registered documents that produce no Epics yet"], w: ["Es una tarea del agente: nada espera de ti.", "It is the agent's task: nothing waits for you."], g: ["Se va cuando el agente propone sus Épicas, o cuando lo marcas «solo consulta».", "It leaves when the agent proposes its Epics, or when you mark it for reference only."] },
+  "GOV-SOURCE-CITE": { a: 1, t: ["Citas que no calzan con un solo documento", "Citations that fit no single document"], w: ["No bloquea nada: la cita queda sin asignar.", "It blocks nothing: the citation stays unassigned."], g: ["Se va cuando la cita nombra un solo documento.", "It leaves when the citation names a single document."] },
   "GOV-VALIDATION": { a: 1, t: ["Chequeos con aviso o vencidos", "Checks that warned or are out of date"], w: ["No fallaron; un chequeo que falla aparece como alerta.", "They did not fail; a failing check shows as an alert."], g: ["Se va cuando el chequeo se vuelve a correr y pasa.", "It leaves when the check runs again and passes."] },
   "GOV-DEC": { a: 0, t: ["Decisiones del agente que debes saber", "Decisions of the agent you should know"], w: ["Se muestran en «te necesito».", "They show in “I need you”."], g: ["Se va cuando queda atendida.", "It leaves once attended."] },
   "GOV-RUN": { a: 0, t: ["Planes listos para ejecutar", "Plans ready to run"], w: ["Se muestran en «te necesito».", "They show in “I need you”."], g: ["Se va cuando lo ejecutas (`gtt run n`).", "It leaves when you run it (`gtt run n`)."] },
@@ -1748,10 +1826,10 @@ function figures(snap) {
     alerts: L("Lo que GTT detectó y conviene atender pronto (BLOCKING detiene lo afectado). Es el mismo número que ves en el menú y en Salud.", "What GTT detected and should be attended soon (BLOCKING stops what it affects). The same number as in the menu and in Health.") };
   /* each figure leads to the content it counts: the click lands on it, never on the top of a view */
   var goes = {
-    progress: [{ view: "plan", f: "", q: "", tl: "", at: "plan-list" }, L("ver el plan", "see the plan")],
-    eta: [{ view: "plan", f: "", q: "", tl: "1", at: "plan-list" }, L("ver la línea de tiempo", "see the timeline")],
+    progress: [{ view: "backlog", f: "", q: "", tl: "", at: "bk-list" }, L("ver el backlog", "see the backlog")],
+    eta: [{ view: "backlog", f: "", q: "", tl: "1", at: "bk-list" }, L("ver la línea de tiempo", "see the timeline")],
     needs: [{ view: "plan", na: "1", at: "needs-h" }, L("ver lo que te espera", "see what waits for you")],
-    define: [{ view: "plan", f: "define", q: "", at: "plan-list" }, L("ver las historias por definir", "see the Stories to define")],
+    define: [{ view: "backlog", f: "define", q: "", at: "bk-list" }, L("ver las historias por definir", "see the Stories to define")],
     alerts: [{ view: "health", hl: "", ho: "", hq: "", at: "alerts" }, L("ver las alertas en Salud", "see the alerts in Health")] };
   function cell(k, v, sub, cls, key) {
     var to = goes[key];
@@ -1795,6 +1873,7 @@ function nowBlock(snap) {
   var last = a && a.last ? a.last : (snap.recent || []).slice(0, 3);
   if (!last.length) right.appendChild(h("span", { class: "small", text: L("nada todavía", "nothing yet") }));
   last.forEach(function (e) { right.appendChild(h("span", { class: "small" }, h("span", { class: "mono", text: hhmm(e.at) + " " }), (e.actor === "human" ? L("tú", "you") + " · " : "") + (e.text || ""))); });
+  left.appendChild(planNextLine(snap));
   return h("section", { class: "now", "aria-label": L("ahora y lo último", "now and last") }, left, right);
 }
 function actNode(snap, n, small) {
@@ -1955,9 +2034,9 @@ function shadowStrip(snap) {
     claudeAsk(L("copiar pedido de migración", "copy the migration request"), chat));
 }
 
-/* ---------- the Plan ---------- */
-var FILTERS = ["all", "define", "mine", "alerts", "doing", "blocked", "done"];
-function filterLabel(k) { return { all: L("todas", "all"), define: L("por definir", "to define"), mine: L("tuyas", "yours"), alerts: L("con alertas", "with alerts"), doing: L("en curso", "in progress"), blocked: L("bloqueadas", "blocked"), done: L("hechas", "done") }[k]; }
+/* ---------- the filters of the Backlog (they were the Plan's) ---------- */
+var FILTERS = ["all", "define", "mine", "alerts", "doing", "blocked", "done", "approve"];
+function filterLabel(k) { return { all: L("todas", "all"), define: L("por definir", "to define"), mine: L("tuyas", "yours"), alerts: L("con alertas", "with alerts"), doing: L("en curso", "in progress"), blocked: L("bloqueadas", "blocked"), done: L("hechas", "done"), approve: L("por aprobar", "to approve") }[k]; }
 function storyMatches(snap, s, k) {
   var fs = findingsOf(snap, s.ref);
   if (k === "all") return true;
@@ -1967,6 +2046,7 @@ function storyMatches(snap, s, k) {
   if (k === "doing") return s.status === "In Progress";
   if (k === "blocked") return s.status === "Blocked" || s.ready === "blocked";
   if (k === "done") return s.status === "Done";
+  if (k === "approve") return false;                        /* a Story is never approved: the filter is of Epics */
   return true;
 }
 function epicMatches(snap, e, k) {
@@ -1977,31 +2057,27 @@ function epicMatches(snap, e, k) {
   if (k === "doing") return e.state === "in_progress";
   if (k === "blocked") return e.ready === "blocked";
   if (k === "done") return e.state === "done";
+  if (k === "approve") return e.raw_status === "Proposed";
   return false;
 }
 function filterCounts(snap) {
   var c = {}; FILTERS.forEach(function (k) { c[k] = (snap.stories || []).filter(function (s) { return storyMatches(snap, s, k); }).length; });
   var rc = snap.readiness ? snap.readiness.counts : null;
   if (rc) c.define = rc.to_define;
+  c.approve = (snap.epics || []).filter(function (e) { return e.raw_status === "Proposed"; }).length;
   return c;
 }
-function planFilters(snap) {
+function backlogFilters(snap) {
   var st = readHash(); var cur = FILTERS.indexOf(st.f) >= 0 ? st.f : "all"; var counts = filterCounts(snap);
   var row = h("div", { class: "filters", role: "group", "aria-label": L("filtros", "filters") });
   FILTERS.forEach(function (k) {
+    if (k === "approve" && !counts.approve && cur !== "approve") return;       /* nothing to approve: no chip for it */
     row.appendChild(h("button", { type: "button", class: "chip" + (cur === k ? " on" : ""), "aria-pressed": cur === k ? "true" : "false", on: { click: function () { go({ f: k === "all" ? "" : k }); } } }, filterLabel(k), h("b", { text: counts[k] })));
   });
-  var q = h("input", { type: "text", id: "plan-q", placeholder: L("buscar por id o título", "search by id or title"), "aria-label": L("buscar", "search"), value: st.q || "" });
+  var q = h("input", { type: "text", id: "bk-q", placeholder: L("buscar por id, título o documento", "search by id, title or document"), "aria-label": L("buscar", "search"), value: st.q || "" });
   q.value = st.q || "";
   q.addEventListener("input", debounced(function (ev) { go({ q: ev.target.value }); }, 250));
   row.appendChild(q);
-  var releases = distinct(snap.stories || [], "release"), groups = distinct(snap.epics || [], "group");
-  var g = st.g || "lane";
-  var sel = h("select", { id: "plan-g", "aria-label": L("agrupar por", "group by"), on: { change: function (ev) { go({ g: ev.target.value === "lane" ? "" : ev.target.value }); } } },
-    h("option", { value: "lane", text: L("agrupar por: frente", "group by: front"), selected: g === "lane" }),
-    releases.length > 0 ? h("option", { value: "release", text: L("agrupar por: release", "group by: release"), selected: g === "release" }) : null,
-    groups.length > 0 ? h("option", { value: "group", text: L("agrupar por: grupo", "group by: group"), selected: g === "group" }) : null);
-  row.appendChild(sel);
   var timeline = (snap.epics || []).some(function (e) { return e.start || e.end || e.eta; });
   if (timeline) row.appendChild(h("button", { type: "button", class: "chip", "aria-pressed": st.tl === "1" ? "true" : "false", on: { click: function () { go({ tl: st.tl === "1" ? "" : "1" }); } }, text: L("línea de tiempo", "timeline") }));
   return row;
@@ -2034,6 +2110,13 @@ function epicTags(snap, e) {
   var gaps = (snap.findings || []).filter(function (f) { return f.code === "GOV-GAP" && f.epic === e.ref && attention(snap).gaps[f.ref]; }).length;
   if (gaps) tags.push(h("span", { class: "tag amber", title: L("Decisiones abiertas que frenan una historia y solo tú puedes cerrar: ábrelas más abajo, cada una con su contexto.", "Open decisions that hold a Story and only you can close: open them below, each with its context."), text: gaps + " " + L(gaps > 1 ? "vacíos que frenan" : "vacío que frena", gaps > 1 ? "gaps holding work" : "gap holding work") }));
   if (e.stories.blocked) tags.push(h("span", { class: "tag red", title: L("Historias que no pueden avanzar hasta que se resuelva algo.", "Stories that cannot move until something is resolved."), text: e.stories.blocked + " " + L(e.stories.blocked > 1 ? "bloqueadas" : "bloqueada", "blocked") }));
+  var why = e.state === "done" ? null : (e.why_not || [])[0];                 /* why the agent does not take it yet: the engine's word, said in plain ones */
+  if (why) {
+    var whyText = why === "proposed" ? L("espera tu aprobación", "waits for your approval") : why.indexOf("depends:") === 0 ? L("espera a ", "waits for ") + why.slice(8)
+      : why === "no_ready_story" ? L("sin historia lista", "no Story ready") : why.indexOf("waits_human:") === 0 ? L("espera tu respuesta (", "waits for your answer (") + why.slice(12) + ")"
+      : why.indexOf("unknown_dep:") === 0 ? L("depende de una épica que no existe: ", "depends on an Epic that does not exist: ") + why.slice(12) : null;
+    if (whyText) tags.push(h("span", { class: "tag " + (why === "proposed" || why.indexOf("waits_human:") === 0 ? "amber" : ""), title: L("Por qué el agente no la toma todavía, según tu orden.", "Why the agent does not take it yet, by your order."), text: whyText }));
+  }
   if (e.origin) tags.push(h("span", { class: "tag", text: T.bkOrigin + ": " + e.origin }));
   if (e.priority && e.priority !== "normal") tags.push(h("span", { class: "tag " + (e.priority === "urgent" ? "amber" : ""), text: T.bkPriority + ": " + e.priority }));
   return h("div", { class: "tags" }, tags);
@@ -2074,6 +2157,8 @@ function TERMS() {
   return {
     epic: [L("Épica", "Epic"), L("Un objetivo grande del proyecto. Tiene objetivo, alcance y diseño; la apruebas tú.", "A big goal of the project. It has a goal, a scope and a design; you approve it.")],
     story: [L("Historia", "Story"), L("Un paso pequeño que construye parte de una épica. El agente las crea, las hace y las cierra sin pedirte permiso.", "A small step that builds part of an Epic. The agent creates, does and closes them without asking you.")],
+    doc: [L("documento", "document"), L("Un archivo original (un .md, un .docx, un .pdf) que describe lo que se quiere construir. Cada épica sale de uno o más de ellos. «Sin registrar» es un archivo que GTT todavía no conoce.", "An original file (a .md, a .docx, a .pdf) that describes what is to be built. Each Epic comes out of one or more of them. “Not registered” is a file GTT does not know yet.")],
+    place: [L("lugar en tu orden", "place in your order"), L("El número a la izquierda de una épica es el turno en que el agente la toma. «—» es sin ubicar: va después de lo que pusiste en tu lista.", "The number to the left of an Epic is the turn in which the agent takes it. “—” is not placed: it goes after what you put in your list.")],
     states: [L("planeada · en curso · hecha · propuesta", "planned · in progress · done · proposed"), L("Estado de una épica. «Propuesta» espera tu aprobación.", "State of an Epic. “Proposed” waits for your approval.")],
     todefine: [L("por definir", "to define"), L("A la historia le falta información antes de empezar (cuánto toma, qué parte del diseño construye, cuándo está hecha).", "The Story lacks information before it can start (how long it takes, which part of the design it builds, when it is done).")],
     gap: [L("vacío abierto (GAP)", "open gap (GAP)"), L("Una decisión que el diseño dejó pendiente y que solo tú puedes cerrar. Te espera cuando frena una historia; si no, queda en «sin urgencia».", "A decision the design left open and only you can close. It waits for you when it holds a Story; otherwise it sits in “no urgency”.")],
@@ -2106,13 +2191,13 @@ function howTo(view, what, forWhat, steps, termKeys, asks) {
   wrap.appendChild(tog);
   return wrap;
 }
-/* A reference in a text becomes a link to where it lives: Epics and Stories in the Plan, proposals and ideas in the Inbox. */
+/* A reference in a text becomes a link to where it lives: Epics and Stories in the Backlog, proposals and ideas in the Inbox. */
 function linkRefs(text) {
   var s = String(text || ""), out = [], last = 0, re = /\b(STORY|EPIC|PROP|IDEA)-\d+\b/g, m;
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(s.slice(last, m.index));
     var ref = m[0];
-    out.push(h("a", { class: "refl", href: (m[1] === "STORY" || m[1] === "EPIC" ? "#/view=plan&q=" : "#/view=inbox&card=") + encodeURIComponent(ref), text: ref }));
+    out.push(h("a", { class: "refl", href: (m[1] === "STORY" || m[1] === "EPIC" ? "#/view=backlog&q=" : "#/view=inbox&card=") + encodeURIComponent(ref), text: ref }));
     last = m.index + ref.length;
   }
   if (last < s.length) out.push(s.slice(last));
@@ -2390,6 +2475,26 @@ function timelinePanel(snap) {
   });
   return box;
 }
+/* ---------- the Plan: how it goes, what waits for you and what happens now. It paints no Epic: they live in the Backlog ---------- */
+var BK_WAY = { list: ["según tu orden", "by your order"], in_progress: ["en curso", "in progress"], urgent: ["urgente", "urgent"], backlog: ["según el orden del backlog", "by the backlog's order"] };
+function planNextLine(snap) {                 /* `sigue: STORY-n · EPIC-n, según tu orden → Backlog`: the engine's one answer to what comes next */
+  var o = snap.order, line = h("div", { class: "sigue", id: "next-line" });
+  line.appendChild(h("span", { class: "k2", text: L("sigue", "next") + ": " }));
+  if (o === null || o === undefined) { line.appendChild(h("span", { class: "small", text: L("sin dato: actualiza GTT", "no data: update GTT") })); return line; }
+  var n = o.next;
+  if (!n || !n.epic) { line.appendChild(h("span", { class: "small", text: L("nada que se pueda empezar por ahora", "nothing that can start for now") })); line.appendChild(h("a", { class: "small", href: hashWith({ view: "backlog", q: "", f: "", at: "bk-list" }), text: " → Backlog" })); return line; }
+  var way = BK_WAY[n.via] ? L(BK_WAY[n.via][0], BK_WAY[n.via][1]) : "";
+  line.appendChild(h("span", { class: "mono", text: (n.story ? n.story + " · " : "") + n.epic }));
+  line.appendChild(h("span", { class: "small", text: way ? ", " + way : "" }));
+  line.appendChild(h("a", { class: "small", href: hashWith({ view: "backlog", q: n.story || n.epic, f: "", at: n.story ? "s-" + n.story : "e-" + n.epic }), text: " → Backlog" }));
+  return line;
+}
+function planApproveLine(snap) {              /* nothing is hidden: the Epics that wait for the person are counted here and the link goes to them */
+  var n = (snap.epics || []).filter(function (e) { return e.raw_status === "Proposed"; }).length;
+  if (!n) return null;
+  return h("div", { class: "shadow approve", id: "approve-line" }, h("span", { text: n + " " + L(n > 1 ? "épicas por aprobar" : "épica por aprobar", n > 1 ? "Epics to approve" : "Epic to approve") }),
+    h("a", { href: hashWith({ view: "backlog", f: "approve", q: "", at: "bk-list" }), text: L("verlas en Backlog →", "see them in the Backlog →") }));
+}
 function viewPlan() {
   var st = readHash(); var snap = currentSnap();
   if (!snap) return h("main", null, h("div", { class: "empty", text: T.noRepos }));
@@ -2405,46 +2510,629 @@ function viewPlan() {
   var main = h("main", { id: "plan" }, head);
   var dn = degradedNote(snap); if (dn) main.appendChild(dn);
   main.appendChild(howTo("plan",
-    L("El plan de construcción: cada épica (un objetivo grande) con sus historias (los pasos pequeños que la construyen), en el orden en que se construyen.", "The build plan: each Epic (a big goal) with its Stories (the small steps that build it), in the order they are built."),
-    L("Para saber cuánto falta, qué está en curso, qué te espera a ti y qué está bloqueado, sin leer el backlog.", "To know how much is left, what is in progress, what waits for you and what is blocked, without reading the backlog."),
-    [L("Arriba están las cifras: avance, fecha estimada, lo que te espera y lo que falta definir. Haz clic en una y llegas a su contenido.", "At the top are the figures: progress, estimated date, what waits for you and what is left to define. Click one and you land on its content."),
+    L("Cómo va el proyecto: cuánto falta, qué te espera a ti y qué pasa ahora.", "How the project goes: how much is left, what waits for you and what happens now."),
+    L("Para saber cuánto falta, qué está en curso y qué te espera, sin leer el backlog. Las épicas y sus historias están en Backlog.", "To know how much is left, what is in progress and what waits for you, without reading the backlog. The Epics and their Stories are in the Backlog."),
+    [L("Arriba están las cifras: avance, fecha estimada, lo que te espera y lo que falta definir. Haz clic en una y llegas a su contenido, en Backlog si es de épicas o historias.", "At the top are the figures: progress, estimated date, what waits for you and what is left to define. Click one and you land on its content, in the Backlog when it is about Epics or Stories."),
      L("«te necesito» es lo único que espera una decisión tuya: respóndelo ahí, o usa «Consultar en Claude» si necesitas pensarlo. Cada pedido es una línea: ábrela para ver de qué se trata. Arriba va lo que GTT te pide, lo más nuevo primero.", "“I need you” is the only thing waiting for a decision of yours: answer it there, or use “Consult in Claude” if you need to think it through. Each request is one line: open it to see what it is about. What GTT asks goes first, the newest on top."),
-     L("Abre una épica con un clic: verás su objetivo, alcance y sus historias. Los vacíos abiertos traen su contexto y un botón para consultarlos.", "Open an Epic with a click: you will see its goal, scope and Stories. Open gaps come with their context and a button to consult them."),
-     L("Con los filtros y la búsqueda acotas; pasa el mouse sobre una cifra o una etiqueta para ver qué significa.", "Narrow with the filters and the search; hover a figure or a tag to see what it means.")],
-    ["epic", "story", "states", "todefine", "gap", "blocked", "uncal", "whose"]));
+     L("«ahora» dice quién trabaja en qué, y qué sigue según tu orden. Haz clic en «Backlog» para ver esa épica con sus historias.", "“now” says who works on what, and what comes next by your order. Click “Backlog” to see that Epic with its Stories."),
+     L("Pasa el mouse sobre una cifra o una etiqueta para ver qué significa.", "Hover a figure or a tag to see what it means.")],
+    ["epic", "story", "todefine", "gap", "uncal", "whose"]));
   main.appendChild(figures(snap));
   var nb = needsBlock(snap); if (nb) main.appendChild(nb);
   main.appendChild(nowBlock(snap));
+  var ap = planApproveLine(snap); if (ap) main.appendChild(ap);
   var sh = shadowStrip(snap); if (sh) main.appendChild(sh);
-  main.appendChild(h("div", { class: "secline", id: "plan-list" }, h("h2", { class: "sec", title: L("En el orden en que se construye.", "In the order it is built."), text: "plan" })));
-  main.appendChild(planFilters(snap));
-  if (st.tl === "1") main.appendChild(timelinePanel(snap));
-  var g = st.g === "release" || st.g === "group" ? st.g : "lane"; var k = FILTERS.indexOf(st.f) >= 0 ? st.f : "all"; var q = (st.q || "").toLowerCase();
-  var opened = {}; (st.open || "").split(",").filter(Boolean).forEach(function (r) { opened[r] = true; });
-  var shut = {}; (st.shut || "").split(",").filter(Boolean).forEach(function (r) { shut[r] = true; });
-  var order = [], buckets = {};
-  (snap.epics || []).forEach(function (e) {
-    var visibleStories = (snap.stories || []).filter(function (s) { return s.epic === e.ref && storyMatches(snap, s, k) && (!q || (s.ref + " " + (s.title || "")).toLowerCase().indexOf(q) >= 0); });
-    var epicHit = (k === "all" ? true : epicMatches(snap, e, k)) && (!q || (e.ref + " " + (e.title || "")).toLowerCase().indexOf(q) >= 0);
-    if (k === "all" && !q) epicHit = true;
-    if (!visibleStories.length && !epicHit) return;
-    var key = epicGroupKey(snap, e, g); if (!buckets[key]) { buckets[key] = []; order.push(key); }
-    buckets[key].push(e);
+  return main;
+}
+
+/* ---------- the Backlog: the Epics with their Stories, by the document each came from, in the person's order, by front, release or group.
+   Not another Epic component: it is epicBlock, storyRow, itemForm and the filters of the Plan, moved here. ---------- */
+var BK_BY = ["doc", "order", "lane", "release", "group"];
+var BK_KEY = "gtt-sonar-backlog-by";                          /* the choice is the viewer's, kept in the browser like the theme: it also serves the static page */
+var BK_OPEN_MAX = 12;                                         /* a project of a hundred Epics must not paint a hundred Epics open */
+var BK_SORT_HOOK = function (snap) { return viewBacklogSortButton(snap); };       /* the button that starts arranging the order (a function that returns a node) hangs here */
+var DOC_READ = {};                                            /* the documents being read, by key: what the server said */
+var BK_SEL = {};                                              /* the documents marked to be registered together */
+function viewBacklogBy(snap) {
+  var v = readHash().by;
+  if (BK_BY.indexOf(v) < 0) { try { v = localStorage.getItem(BK_KEY); } catch (e) { v = null; } }
+  v = BK_BY.indexOf(v) >= 0 ? v : "doc";
+  return v === "doc" && (snap.documents === null || snap.documents === undefined) ? "lane" : v;       /* with no map of documents it cannot be by document */
+}
+function viewBacklogSetBy(v) {
+  try { localStorage.setItem(BK_KEY, v); } catch (e) { /* storage may be blocked: the choice holds until the page reloads */ }
+  var before = location.hash; go({ by: "" }); if (location.hash === before) render();
+}
+function viewBacklogByLabel(k) { return { doc: L("documento", "document"), order: L("orden", "order"), lane: L("frente", "front"), release: "release", group: L("grupo", "group") }[k]; }
+function viewBacklogKey(d) { return d.id || d.path; }
+function viewBacklogDomId(prefix, key) { return prefix + String(key).replace(/[^A-Za-z0-9_-]/g, "_"); }
+function viewBacklogSplit(path) { var p = String(path || ""), i = p.lastIndexOf("/"); return i < 0 ? [p, ""] : [p.slice(i + 1), p.slice(0, i)]; }
+function viewBacklogStateWord(state) {
+  return { "sin-registrar": L("sin registrar", "not registered"), pendiente: L("pendiente", "pending"), "en-revision": L("en revisión", "in review"), "con-epicas": L("con épicas", "with Epics"),
+    terminado: L("terminado", "finished"), "solo-consulta": L("solo consulta", "reference only"), "cita-sin-documento": L("cita sin documento", "citation without a document") }[state] || state;
+}
+function viewBacklogPos(snap, e) {            /* the place in the person's order: a number, or null = not placed */
+  if (e.order_pos === null || e.order_pos === undefined) return null;
+  var list = (snap.order && snap.order.list) || [];
+  return list.indexOf(e.ref) >= 0 || e.state === "in_progress" ? e.order_pos : null;
+}
+function viewBacklogOpenEpics(snap) { return (snap.epics || []).filter(function (e) { return e.state !== "done" && e.state !== "cancelled"; }); }
+function viewBacklogHits(snap) {              /* the Epics that pass the filter and the search: the same rule the Plan had */
+  var st = readHash(), k = FILTERS.indexOf(st.f) >= 0 ? st.f : "all", q = (st.q || "").toLowerCase();
+  return (snap.epics || []).filter(function (e) {
+    var vis = (snap.stories || []).filter(function (s) { return s.epic === e.ref && storyMatches(snap, s, k) && (!q || (s.ref + " " + (s.title || "")).toLowerCase().indexOf(q) >= 0); });
+    var hit = (k === "all" ? true : epicMatches(snap, e, k)) && (!q || (e.ref + " " + (e.title || "")).toLowerCase().indexOf(q) >= 0);
+    return vis.length > 0 || hit;
   });
-  if (!order.length) main.appendChild(h("div", { class: "empty", text: nEpics ? L("Nada coincide con el filtro.", "Nothing matches the filter.") : T.noplan }));
-  order.forEach(function (key) {
-    var stat = null;
-    if (g === "release") stat = ((snap.summary && snap.summary.releases) || []).filter(function (r) { return r.name === key; })[0];
-    else if (g === "group") stat = ((snap.summary && snap.summary.groups) || []).filter(function (r) { return r.id === key; })[0];
-    var statText = stat ? (g === "release" ? stat.done + "/" + stat.total + " " + L("historias", "Stories") + (stat.hours_total ? " · " + fmtH(stat.hours_done) + "/" + fmtH(stat.hours_total) + " h" : "") + (stat.scope === "out" ? " · " + L("fuera de alcance", "out of scope") : "")
-      : stat.stories_done + "/" + stat.stories_total + " " + L("historias", "Stories") + " · " + stat.epics + " " + L("épicas", "Epics") + (stat.pct !== null && stat.pct !== undefined ? " · " + stat.pct + "%" : "")) : null;
-    main.appendChild(h("div", { class: "lane" }, groupLabel(g, key), statText ? h("span", { class: "gs", text: statText }) : null));
-    buckets[key].forEach(function (e) {
-      var needsOpen = e.state === "in_progress" || e.ready === "to_define" || e.ready === "blocked" || e.raw_status === "Proposed" || k !== "all" || !!q;
-      var open = shut[e.ref] ? false : (opened[e.ref] || needsOpen);
-      main.appendChild(epicBlock(snap, e, open));
+}
+function viewBacklogOpenMap(snap, hits) {     /* which Epics come open: the ones that need a look, while they are few; always the one a link names */
+  var st = readHash(), k = FILTERS.indexOf(st.f) >= 0 ? st.f : "all", q = (st.q || "").toLowerCase();
+  var opened = {}, shut = {}, out = {};
+  (st.open || "").split(",").filter(Boolean).forEach(function (r) { opened[r] = true; });
+  (st.shut || "").split(",").filter(Boolean).forEach(function (r) { shut[r] = true; });
+  var wants = hits.filter(function (e) { return e.state === "in_progress" || e.ready === "to_define" || e.ready === "blocked" || e.raw_status === "Proposed" || k !== "all" || !!q; });
+  if (wants.length > BK_OPEN_MAX) wants = hits.filter(function (e) { return e.state === "in_progress"; }).slice(0, BK_OPEN_MAX);
+  var auto = {}; wants.forEach(function (e) { auto[e.ref] = true; });
+  var direct = /^(EPIC|STORY)-\d+$/i.exec(st.q || "");
+  hits.forEach(function (e) {
+    var named = !!direct && (e.ref.toLowerCase() === (st.q || "").toLowerCase() || (snap.stories || []).some(function (s) { return s.ref.toLowerCase() === (st.q || "").toLowerCase() && s.epic === e.ref; }));
+    out[e.ref] = shut[e.ref] ? false : !!(opened[e.ref] || auto[e.ref] || named);
+  });
+  return out;
+}
+function viewBacklogRow(snap, e, open) {      /* the Epic, with its place in the order on the left */
+  var blk = epicBlock(snap, e, open);
+  if (snap.order === null || snap.order === undefined) return blk;
+  var pos = viewBacklogPos(snap, e);
+  return h("div", { class: "bkrow" }, h("div", { class: "bkn" + (pos === null ? " none" : ""), title: pos === null ? L("sin ubicar en tu orden", "not placed in your order") : L("lugar ", "place ") + pos + L(" en tu orden", " in your order"),
+    text: pos === null ? "—" : String(pos) }), blk);
+}
+function viewBacklogFold(key, label, nodes, openNow) {
+  var el = h("details", { class: "nfold bk", "data-fold": key }, h("summary", null, label), h("div", { class: "bkfoldbody" }, nodes));
+  if (remembered("@" + key, openNow)) el.open = true;
+  return fold(el, "@" + key);
+}
+function viewBacklogCmd(snap, text) { return cmdLine("cd '" + String(snap.repo.path).replace(/'/g, "'\\''") + "' && " + text); }
+function viewBacklogQ(x) { return "'" + String(x).replace(/'/g, "'\\''") + "'"; }
+/* A document of the map: what is said of it, and what the person may do. The acts are the catalogue's (source.adopt, source.use, source.hide); the page
+   is read only without a session, and then it brings the command to copy. */
+function viewBacklogAct(d, label, op, args, cls) {
+  var key = "doc|" + viewBacklogKey(d);
+  var b = h("button", { type: "button", class: "btn " + (cls || ""), id: viewBacklogDomId("bk-" + op.replace(".", "-") + "-", viewBacklogKey(d)), text: label });
+  b.addEventListener("click", function () {
+    if (BUSY[key]) return; BUSY[key] = true; b.textContent = "…";
+    ACT(op, args).then(function (r) {
+      BUSY[key] = false;
+      FORM_MSG[key] = r.ok ? L("hecho", "done") : (r.body && r.body.error) || L("no se pudo", "could not");
+      poll2(); render();
     });
   });
+  return b;
+}
+function viewBacklogAskText(d) {
+  return L("Lee el documento " + d.path + (d.id ? " (" + d.id + ")" : "") + " y dime qué épicas salen de él: propónlas por la Bandeja, sin inventar ninguna.", "Read the document " + d.path + (d.id ? " (" + d.id + ")" : "") + " and tell me which Epics come out of it: propose them through the Inbox, inventing none.");
+}
+function viewBacklogDocActs(snap, d) {
+  var box = h("span", { class: "dacts" }), edit = editable(snap), p = d.path;
+  var useCmd = function (mode) { return "gtt docs use " + viewBacklogQ(d.id || p) + " " + mode; };
+  if (d.state === "sin-registrar") {
+    if (edit) { box.appendChild(viewBacklogAct(d, L("registrar", "register"), "source.adopt", d.suggested_id ? { file: p, id: d.suggested_id } : { file: p }, "go")); box.appendChild(viewBacklogAct(d, L("ocultar", "hide"), "source.hide", { path: p }, "ghost")); }
+    else { box.appendChild(viewBacklogCmd(snap, "gtt docs add " + viewBacklogQ(p) + (d.suggested_id ? " --id " + d.suggested_id : ""))); box.appendChild(viewBacklogCmd(snap, "gtt docs hide " + viewBacklogQ(p))); }
+  } else if (d.state === "pendiente") {
+    box.appendChild(claudeAsk(L("pedir a claude", "ask claude"), viewBacklogAskText(d)));
+    if (edit) box.appendChild(viewBacklogAct(d, L("solo consulta", "reference only"), "source.use", { target: d.id || p, mode: "reference" }, "ghost")); else box.appendChild(viewBacklogCmd(snap, useCmd("reference")));
+  } else if (d.state === "en-revision") {
+    var card = (d.entries || [])[0];
+    if (card) box.appendChild(h("a", { class: "btn ghost", href: "#/view=inbox&card=" + encodeURIComponent(card), text: L("ir a la propuesta ", "go to the proposal ") + card }));
+  } else if (d.state === "solo-consulta") {
+    if (edit) box.appendChild(viewBacklogAct(d, L("para construir", "for building"), "source.use", { target: d.id || p, mode: "build" }, "ghost")); else box.appendChild(viewBacklogCmd(snap, useCmd("build")));
+  }
+  if (d.changed && d.id) {
+    if (edit) box.appendChild(viewBacklogAct(d, L("registrar la versión nueva", "register the new version"), "source.adopt", { file: p, id: d.id }, "go"));
+    else box.appendChild(viewBacklogCmd(snap, "gtt docs add " + viewBacklogQ(p) + " --id " + d.id));
+  }
+  if (d.id && typeof DOC_FETCH === "function") {
+    var r = DOC_READ[d.id], opened = !!(r && r.open);
+    box.appendChild(h("button", { type: "button", class: "btn ghost", id: viewBacklogDomId("bk-read-", d.id), "aria-expanded": opened ? "true" : "false", text: opened ? L("cerrar la lectura", "close reading") : L("leer", "read"),
+      on: { click: function () { viewBacklogRead(d, 0); } } }));
+  }
+  return box;
+}
+/* "leer": the document on demand, from the server, a window at a time. Its text never travels inside the snapshot. */
+function viewBacklogRead(d, from) {
+  var key = d.id, cur = DOC_READ[key];
+  if (cur && cur.open && !from) { cur.open = false; render(); return; }
+  var keep0 = from && cur && cur.text ? cur : null;
+  DOC_READ[key] = { open: true, busy: true, text: keep0 ? keep0.text : null, last: keep0 ? keep0.last : 0, error: null, info: keep0 ? keep0.info : null };
+  render();
+  if (typeof DOC_FETCH !== "function") { DOC_READ[key].busy = false; DOC_READ[key].error = L("no disponible aquí", "not available here"); render(); return; }
+  DOC_FETCH(d.id, from || 0).then(function (r) {
+    var s = DOC_READ[key]; if (!s) return; s.busy = false;
+    var b = r.body || {};
+    if (r.ok && b.ok) {
+      s.info = { lines: b.lines, bytes: b.bytes, sha: b.sha256, from: b.from, to: b.to, next: b.next_from || null };
+      s.text = (keep0 && b.from === s.last + 1 ? s.text + "\n" : "") + (b.text || ""); s.last = b.to;
+    } else if (r.status === 404 || r.status === 0) s.error = L("no disponible aquí", "not available here");
+    else if (r.status === 403) s.error = L("solo lectura: abre Sonar con «gtt sonar» para leer el documento", "read only: open Sonar with `gtt sonar` to read the document");
+    else if (r.status === 501) s.error = b.error || L("este proyecto necesita actualizar GTT para leer documentos", "this project needs a GTT update to read documents");
+    else s.error = (b.message || b.error || L("no se pudo leer", "could not be read")) + (b.path ? " · " + b.path : "") + (b.bytes !== undefined ? " · " + b.bytes + " bytes" : "") + (b.sha256 ? " · sha256 " + String(b.sha256).slice(0, 12) : "");
+    render();
+  });
+}
+function viewBacklogReader(d) {
+  var s = d.id ? DOC_READ[d.id] : null; if (!s || !s.open) return null;
+  var box = h("div", { class: "docread", id: viewBacklogDomId("read-", d.id), role: "region", "aria-label": L("lectura de ", "reading of ") + d.path });
+  if (s.busy && !s.text) { box.appendChild(h("span", { class: "small", text: L("leyendo…", "reading…") })); return box; }
+  if (s.error) { box.appendChild(h("span", { class: "small", role: "status", text: s.error })); return box; }
+  var i = s.info || {};
+  box.appendChild(h("div", { class: "small", text: d.path + " · " + L("líneas ", "lines ") + 1 + "–" + (s.last || i.to) + " " + L("de ", "of ") + i.lines + " · " + i.bytes + " bytes" }));
+  box.appendChild(h("pre", { class: "doctext", tabindex: "0", "aria-label": L("texto del documento", "text of the document") }, s.text || ""));
+  if (i.next) box.appendChild(h("button", { type: "button", class: "btn ghost", id: viewBacklogDomId("bk-more-", d.id), text: s.busy ? "…" : L("seguir leyendo", "keep reading"), on: { click: function () { viewBacklogRead(d, i.next + 40); } } }));
+  return box;
+}
+function viewBacklogDocHead(snap, d, open, nOwn, onToggle) {
+  var key = viewBacklogKey(d), nm = viewBacklogSplit(d.path);
+  var epics = (d.epics || []);
+  var head = h("div", { class: "dhead" },
+    onToggle ? h("button", { type: "button", class: "dname", "aria-expanded": open ? "true" : "false", "aria-label": (open ? L("cerrar ", "close ") : L("abrir ", "open ")) + d.path, on: { click: onToggle } },
+      h("span", { class: "chev" + (open ? " open" : ""), "aria-hidden": "true" }), h("span", { class: "dfile mono", text: nm[0] }), nm[1] ? h("span", { class: "small dir", text: nm[1] }) : null)
+      : h("span", { class: "dname plain" }, h("span", { class: "dfile mono", text: nm[0] }), nm[1] ? h("span", { class: "small dir", text: nm[1] }) : null),
+    d.id ? h("span", { class: "tag", text: d.id }) : null,
+    h("span", { class: "tag " + (d.state === "con-epicas" ? "ok" : d.state === "pendiente" || d.state === "sin-registrar" ? "hollow" : d.state === "en-revision" ? "hollowa" : ""), text: viewBacklogStateWord(d.state) }),
+    d.changed ? h("span", { class: "tag amber", title: L("El original es distinto de la copia registrada.", "The original differs from the registered copy."), text: L("cambió", "changed") }) : null,
+    d.missing ? h("span", { class: "tag red", text: L("falta el archivo", "the file is missing") }) : null,
+    h("span", { class: "small", text: epics.length ? epics.length + " " + L(epics.length > 1 ? "épicas" : "épica", epics.length > 1 ? "Epics" : "Epic") : "" }),
+    h("span", { class: "grow" }), ordDocButton(snap, d), viewBacklogDocActs(snap, d));
+  var wrap = h("div", null, head);
+  if (FORM_MSG["doc|" + key]) wrap.appendChild(h("div", { class: "small dmsg", role: "status", text: FORM_MSG["doc|" + key] }));
+  var rd = viewBacklogReader(d); if (rd) wrap.appendChild(rd);
+  return wrap;
+}
+function viewBacklogDocMatches(d, q) { return !!q && (String(d.path) + " " + (d.id || "") + " " + (d.title || "")).toLowerCase().indexOf(q) >= 0; }
+function viewBacklogByDoc(snap, hits, openMap) {
+  var st = readHash(), k = FILTERS.indexOf(st.f) >= 0 ? st.f : "all", q = (st.q || "").toLowerCase(), filtering = k !== "all" || !!q;
+  var docs = snap.documents || [], real = docs.filter(function (d) { return d.state !== "cita-sin-documento"; }), cites = docs.filter(function (d) { return d.state === "cita-sin-documento"; });
+  var hitSet = {}; hits.forEach(function (e) { hitSet[e.ref] = e; });
+  var prim = {};                              /* the document that opens an Epic: the one that cites it the most, then the first the engine lists */
+  real.forEach(function (d) {
+    (d.epics || []).forEach(function (l) {
+      var n = (l.vias && l.vias.length) || 1, e = epicOf(snap, l.ref), idx = e && e.documents ? e.documents.map(function (x) { return x.path; }).indexOf(d.path) : -1; idx = idx < 0 ? 99 : idx;
+      var cur = prim[l.ref]; if (!cur || n > cur.n || (n === cur.n && idx < cur.idx)) prim[l.ref] = { n: n, idx: idx, key: viewBacklogKey(d) };
+    });
+  });
+  var byPos = function (a, b) { var pa = a.order_pos === null || a.order_pos === undefined ? 1e9 : a.order_pos, pb = b.order_pos === null || b.order_pos === undefined ? 1e9 : b.order_pos; return pa - pb || (a.ref < b.ref ? -1 : 1); };
+  var main = real.filter(function (d) { return (d.epics || []).length > 0 || d.state === "solo-consulta" || d.state === "terminado"; });
+  var pend = real.filter(function (d) { return !(d.epics || []).length && (d.state === "pendiente" || d.state === "en-revision"); });
+  var unknown = real.filter(function (d) { return !(d.epics || []).length && d.state === "sin-registrar"; });
+  var rows = main.map(function (d) {
+    var key = viewBacklogKey(d), all = (d.epics || []).map(function (l) { return epicOf(snap, l.ref); }).filter(Boolean);
+    var own = all.filter(function (e) { return prim[e.ref] && prim[e.ref].key === key; }).sort(byPos), other = all.filter(function (e) { return !(prim[e.ref] && prim[e.ref].key === key); }).sort(byPos);
+    var named = viewBacklogDocMatches(d, q);
+    var ownShown = own.filter(function (e) { return named || hitSet[e.ref]; }), otherShown = other.filter(function (e) { return named || hitSet[e.ref]; });
+    var show = !filtering ? true : (ownShown.length > 0 || otherShown.length > 0 || named);
+    var rank = own.filter(function (e) { return e.state !== "done"; }).reduce(function (m, e) { return Math.min(m, e.order_pos === null || e.order_pos === undefined ? 1e8 : e.order_pos); }, 1e9);
+    return { d: d, key: key, own: ownShown, other: otherShown, show: show, rank: rank, doing: own.some(function (e) { return e.state === "in_progress"; }) };
+  }).filter(function (r) { return r.show; }).sort(function (a, b) { return a.rank - b.rank || (a.d.path < b.d.path ? -1 : 1); });
+  var nodes = [];
+  rows.forEach(function (r) {
+    var wantsOpen = r.own.some(function (e) { return openMap[e.ref]; }) || (filtering && r.own.length > 0 && r.own.length <= BK_OPEN_MAX);
+    var forced = r.own.some(function (e) { return openMap[e.ref] && ((st.q || "").toLowerCase() === e.ref.toLowerCase() || (snap.stories || []).some(function (s) { return s.epic === e.ref && s.ref.toLowerCase() === (st.q || "").toLowerCase(); })); });
+    var mem = "bk|" + r.key, open = forced ? true : remembered(mem, wantsOpen);
+    var body = h("div", { class: "dbody" });
+    if (open) {
+      r.own.forEach(function (e) { body.appendChild(viewBacklogRow(snap, e, !!openMap[e.ref])); });
+      r.other.forEach(function (e) {
+        body.appendChild(h("div", { class: "bkelse small" }, h("span", { class: "mono", text: e.ref }), " " + (e.title || ""), " · " + L("se abre en ", "opens in "),
+          h("a", { href: hashWith({ q: e.ref, f: "", at: "e-" + e.ref }), text: prim[e.ref] ? (docs.filter(function (x) { return viewBacklogKey(x) === prim[e.ref].key; })[0] || { path: prim[e.ref].key }).path : "" }), " →"));
+      });
+      if (!r.own.length && !r.other.length) body.appendChild(h("div", { class: "small empty", text: r.d.state === "solo-consulta" ? L("Es referencia: no se espera que genere épicas.", "It is a reference: no Epics are expected from it.") : L("Sin épicas abiertas.", "No open Epics.") }));
+    }
+    var box = h("section", { class: "bkdoc" + (r.d.state === "sin-registrar" ? " raw" : ""), id: viewBacklogDomId("d-", r.key) }, viewBacklogDocHead(snap, r.d, open, r.own.length + r.other.length, function () { keep(mem, !open); render(); }));
+    if (open) box.appendChild(body);
+    nodes.push(box);
+  });
+  var out = nodes.slice();
+  if (!nodes.length && filtering) out.push(h("div", { class: "empty", text: L("Nada coincide con el filtro.", "Nothing matches the filter.") }));
+  if (!filtering || q) {                       /* the groups of what has no Epics: shown when nothing narrows the list, or what is searched is a document */
+    var pendShown = pend.filter(function (d) { return !q || viewBacklogDocMatches(d, q); }), unkShown = unknown.filter(function (d) { return !q || viewBacklogDocMatches(d, q); });
+    if (pendShown.length) out.push(viewBacklogFold("bk-pend", L("pendientes: sin épicas todavía", "pending: no Epics yet") + " · " + pendShown.length, pendShown.map(function (d) { return viewBacklogLine(snap, d); }), !!q));
+    if (unkShown.length) out.push(viewBacklogUnknown(snap, unkShown, !!q));
+  }
+  var orphans = hits.filter(function (e) { return !prim[e.ref]; }).sort(byPos);
+  if (orphans.length) out.push(viewBacklogFold("bk-orphan", L("épicas sin documento", "Epics without a document") + " (" + orphans.length + ")", orphans.map(function (e) { return viewBacklogRow(snap, e, !!openMap[e.ref]); }), filtering && orphans.length <= BK_OPEN_MAX));
+  if (cites.length && !filtering) out.push(viewBacklogFold("bk-cites", L("cita sin documento", "citation without a document") + " (" + cites.length + ")", cites.map(function (d) { return viewBacklogCite(snap, d); }), false));
+  return out;
+}
+function viewBacklogLine(snap, d) {            /* a document with no Epics: one line, its state and its acts */
+  var nm = viewBacklogSplit(d.path), key = viewBacklogKey(d);
+  return h("div", { class: "bkline", id: viewBacklogDomId("d-", key) }, viewBacklogDocHead(snap, d, false, 0, null));
+}
+function viewBacklogUnknown(snap, docs, openNow) {
+  var edit = editable(snap), nodes = [];
+  var marked = function () { return docs.filter(function (d) { return BK_SEL[d.path]; }); };
+  var bar = h("div", { class: "bkselbar" });
+  function paintBar() {
+    while (bar.firstChild) bar.removeChild(bar.firstChild);
+    var n = marked().length;
+    if (!edit) { bar.appendChild(h("span", { class: "small", text: L("Esta página es de solo lectura: registra con el comando de cada línea.", "This page is read only: register with the command on each line.") })); return; }
+    var go1 = h("button", { type: "button", class: "btn go", id: "bk-reg-marked", text: L("registrar los marcados", "register the marked") + " (" + n + ")" });
+    if (!n) go1.setAttribute("disabled", "");
+    go1.addEventListener("click", function () {
+      var list = marked(), i = 0; if (!list.length) return;
+      go1.textContent = "…"; go1.setAttribute("disabled", "");
+      (function next() {
+        if (i >= list.length) { poll2(); render(); return; }
+        var d = list[i++], key = "doc|" + viewBacklogKey(d);
+        ACT("source.adopt", d.suggested_id ? { file: d.path, id: d.suggested_id } : { file: d.path }).then(function (r) { FORM_MSG[key] = r.ok ? L("hecho", "done") : (r.body && r.body.error) || L("no se pudo", "could not"); if (r.ok) delete BK_SEL[d.path]; next(); });
+      })();
+    });
+    var hide1 = h("button", { type: "button", class: "btn ghost", id: "bk-hide-marked", text: L("ocultar los marcados", "hide the marked") });
+    if (!n) hide1.setAttribute("disabled", "");
+    hide1.addEventListener("click", function () {
+      var list = marked(), i = 0; if (!list.length) return;
+      (function next() {
+        if (i >= list.length) { poll2(); render(); return; }
+        var d = list[i++], key = "doc|" + viewBacklogKey(d);
+        ACT("source.hide", { path: d.path }).then(function (r) { FORM_MSG[key] = r.ok ? L("oculto", "hidden") : (r.body && r.body.error) || L("no se pudo", "could not"); if (r.ok) delete BK_SEL[d.path]; next(); });
+      })();
+    });
+    bar.appendChild(go1); bar.appendChild(hide1);
+  }
+  paintBar(); nodes.push(bar);
+  docs.forEach(function (d) {
+    var line = viewBacklogLine(snap, d);
+    if (edit) {
+      var cb = h("input", { type: "checkbox", id: viewBacklogDomId("bk-sel-", d.path), "aria-label": L("marcar ", "mark ") + d.path });
+      cb.checked = !!BK_SEL[d.path];
+      cb.addEventListener("change", function () { if (cb.checked) BK_SEL[d.path] = true; else delete BK_SEL[d.path]; paintBar(); });
+      line.insertBefore(cb, line.firstChild); line.classList.add("sel");
+    }
+    nodes.push(line);
+  });
+  return viewBacklogFold("bk-unknown", L("GTT no los conoce", "GTT does not know them") + " (" + docs.length + ")", nodes, openNow);
+}
+function viewBacklogCite(snap, d) {            /* a citation that fits no single document: said, never assigned to one */
+  var why = d.reason === "ambiguous" ? L("coincide con más de un documento: ", "matches more than one document: ") + (d.candidates || []).join(", ") : L("no coincide con ningún documento", "matches no document");
+  var epics = (d.epics || []);
+  return h("div", { class: "bkcite" }, h("span", { class: "mono", text: d.path }), h("span", { class: "small", text: " · " + why + (d.count ? " · " + d.count + "×" : "") }),
+    (d.where || []).length ? h("div", { class: "small", text: L("en ", "in ") + d.where.slice(0, 3).join(", ") }) : null,
+    epics.length ? h("div", { class: "small" }, L("épicas: ", "Epics: "), epics.map(function (l, i) { return [i ? ", " : "", h("a", { href: hashWith({ q: l.ref, f: "", at: "e-" + l.ref }), text: l.ref })]; })) : null);
+}
+function viewBacklogFlat(snap, hits, openMap, by) {
+  var out = [];
+  if (by === "order") {
+    var sorted = hits.slice().sort(function (a, b) { var pa = a.order_pos === null || a.order_pos === undefined ? 1e9 : a.order_pos, pb = b.order_pos === null || b.order_pos === undefined ? 1e9 : b.order_pos; return pa - pb || (a.ref < b.ref ? -1 : 1); });
+    var closed = function (e) { return e.order_pos === null || e.order_pos === undefined; };   /* done or cancelled: they have no turn */
+    var phase = null;
+    sorted.forEach(function (e) {
+      var ph = closed(e) ? "closed" : "turn";
+      if (ph !== phase) {
+        phase = ph;
+        var n = sorted.filter(function (x) { return (closed(x) ? "closed" : "turn") === ph; }).length;
+        out.push(h("div", { class: "lane", id: "bk-ph-" + ph }, ph === "turn" ? L("en el orden en que el agente las toma", "in the order the agent takes them") : L("cerradas", "closed"), h("span", { class: "gs", text: n })));
+      }
+      out.push(viewBacklogRow(snap, e, !!openMap[e.ref]));
+    });
+    return out;
+  }
+  var order = [], buckets = {};
+  hits.forEach(function (e) { var key = epicGroupKey(snap, e, by); if (!buckets[key]) { buckets[key] = []; order.push(key); } buckets[key].push(e); });
+  order.forEach(function (key) {
+    var stat = null;
+    if (by === "release") stat = ((snap.summary && snap.summary.releases) || []).filter(function (r) { return r.name === key; })[0];
+    else if (by === "group") stat = ((snap.summary && snap.summary.groups) || []).filter(function (r) { return r.id === key; })[0];
+    var statText = stat ? (by === "release" ? stat.done + "/" + stat.total + " " + L("historias", "Stories") + (stat.hours_total ? " · " + fmtH(stat.hours_done) + "/" + fmtH(stat.hours_total) + " h" : "") + (stat.scope === "out" ? " · " + L("fuera de alcance", "out of scope") : "")
+      : stat.stories_done + "/" + stat.stories_total + " " + L("historias", "Stories") + " · " + stat.epics + " " + L("épicas", "Epics") + (stat.pct !== null && stat.pct !== undefined ? " · " + stat.pct + "%" : "")) : null;
+    out.push(h("div", { class: "lane" }, groupLabel(by, key), statText ? h("span", { class: "gs", text: statText }) : null));
+    buckets[key].forEach(function (e) { out.push(viewBacklogRow(snap, e, !!openMap[e.ref])); });
+  });
+  return out;
+}
+/* ---------- arranging the order: "ordenar". The page keeps a DRAFT of the list (ORDER_DRAFT) and sends nothing until [guardar]; the effect it shows is what GTT
+   calculates for that list (order.set, rehearsed: nothing is written). The draft is a module variable: a repaint and the live refresh never lose it. ---------- */
+function ordOpenRefs(snap) { var m = {}; viewBacklogOpenEpics(snap).forEach(function (e) { m[e.ref] = true; }); return m; }
+function ordSavedList(snap) { var open = ordOpenRefs(snap); return ((snap.order && snap.order.list) || []).filter(function (r) { return open[r]; }); }
+function ordSame(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+function ordDirty() { return !!ORDER_DRAFT && !ordSame(ORDER_DRAFT.list, ORDER_DRAFT.base); }
+function ordEnter(snap) {
+  var l = ordSavedList(snap);
+  ORDER_NOTE = null;
+  ORDER_DRAFT = { list: l.slice(), base: l.slice(), seen: snap.order.sha, q: "", more: 25, fx: null, fxState: "", fxSeq: 0, timer: null, stale: false, msg: "", ask: "", saving: false, ro: !(editable(snap) && typeof ACT === "function") };
+}
+/* What the engine says now against what the person saw: if their list was not touched they get the new one; if it was, they are told, and nothing is overwritten. */
+function ordSync(snap) {
+  var d = ORDER_DRAFT; if (!d) return;
+  if (snap.order === null || snap.order === undefined) { ORDER_DRAFT = null; return; }
+  if (snap.order.sha === d.seen) return;
+  if (!ordDirty()) { var now = ordSavedList(snap); d.list = now.slice(); d.base = now.slice(); d.seen = snap.order.sha; d.fx = null; d.fxState = ""; d.stale = false; }
+  else d.stale = true;
+}
+function ordFocus(id) { var el = document.getElementById(id); if (el) el.focus(); }
+function ordLeave(focusId) { var d = ORDER_DRAFT; if (d && d.timer) clearTimeout(d.timer); ORDER_DRAFT = null; render(); if (focusId) ordFocus(focusId); }
+function ordRebase() {                 /* drops the draft: with nothing of the person's in it, the next look at the server brings GTT's list in */
+  var d = ORDER_DRAFT; if (!d) return;
+  d.list = d.base.slice(); d.fx = null; d.fxState = ""; d.stale = false; d.msg = ""; d.ask = "";
+  poll2(); render(); ordFocus("ord-q");
+}
+function ordChange(fn, focusId, msg) {
+  var d = ORDER_DRAFT; if (!d || d.ro || d.saving) return;
+  fn(d.list); d.msg = msg || ""; d.ask = "";
+  ordFx(); render();
+  if (focusId) ordFocus(focusId);
+}
+/* The effect of saving this list, from GTT: asked a moment after the last change, and an answer to an older list is dropped. */
+function ordFx() {
+  var d = ORDER_DRAFT; if (!d) return;
+  d.fxSeq++; var seq = d.fxSeq; if (d.timer) clearTimeout(d.timer);
+  if (!ordDirty()) { d.fx = null; d.fxState = ""; return; }
+  if (d.ro || typeof ACT !== "function") { d.fxState = "na"; return; }
+  d.fxState = "busy";
+  d.timer = setTimeout(function () {
+    var args = d.list.length ? { sha: d.seen, list: d.list.slice() } : { sha: d.seen, clear: true };
+    ACT("order.set", args, true).then(function (r) {
+      if (ORDER_DRAFT !== d || d.fxSeq !== seq) return;
+      if (r.ok && r.body && r.body.effect) { d.fx = r.body.effect; d.fxState = "ok"; }
+      else if (r.status === 409) { d.stale = true; d.fx = null; d.fxState = ""; }
+      else { d.fx = null; d.fxState = "na"; }                 /* a GTT that cannot rehearse it: the order alone is shown */
+      if (!ORDER_DRAG) render();
+    });
+  }, 180);
+}
+function ordSave(confirmed) {
+  var d = ORDER_DRAFT; if (!d || d.ro || d.saving || d.stale || !ordDirty()) return;
+  if (!d.list.length && !confirmed) { d.ask = "clear"; render(); ordFocus("ord-confirm-clear"); return; }
+  d.saving = true; d.ask = ""; d.msg = ""; render();
+  var args = d.list.length ? { sha: d.seen, list: d.list.slice() } : { sha: d.seen, clear: true };
+  ACT("order.set", args).then(function (r) {
+    if (ORDER_DRAFT !== d) return;
+    d.saving = false;
+    if (r.ok) {
+      var saved = (r.body && r.body.list) || d.list, snap = currentSnap();
+      if (snap && snap.order) { snap.order.list = saved.slice(); if (r.body && r.body.sha) snap.order.sha = r.body.sha; }     /* until the next look at the server says the same */
+      ORDER_NOTE = saved.length ? L("orden guardado: ", "order saved: ") + saved.slice(0, 8).join(" → ") + (saved.length > 8 ? " … (" + saved.length + ")" : "") : L("lista borrada: el agente volverá a preguntar el orden cuando lo necesite.", "list cleared: the agent will ask for the order again when it needs one.");
+      if (d.timer) clearTimeout(d.timer);
+      ORDER_DRAFT = null; poll2(); render(); ordFocus("bk-sort");
+    } else if (r.status === 409) { d.stale = true; render(); ordFocus("ord-rebase"); }
+    else { d.msg = (r.body && r.body.error) || L("no se pudo guardar", "could not be saved"); render(); }
+  });
+}
+function ordPlace(list, ref, where, anchor) {         /* take `ref` out of the list and put it back first, last, or before/after `anchor` */
+  var i = list.indexOf(ref); if (i >= 0) list.splice(i, 1);
+  if (where === "first") list.unshift(ref);
+  else if (where === "last") list.push(ref);
+  else if (where === "out") return;
+  else { var at = list.indexOf(anchor); if (at < 0) list.push(ref); else list.splice(where === "after" ? at + 1 : at, 0, ref); }
+}
+function ordStateWord(e) {
+  var w = e.why_not || [];
+  if (e.state === "in_progress") return L("en curso", "in progress");
+  if (e.raw_status === "Proposed" || e.state === "proposed") return L("espera tu aprobación", "waits for your approval");
+  for (var i = 0; i < w.length; i++) { var m = /^depends:(.+)$/.exec(w[i]); if (m) return L("espera a ", "waits for ") + m[1]; }
+  if (w.indexOf("blocked") >= 0) return L("bloqueada", "blocked");
+  for (var j = 0; j < w.length; j++) if (/^waits_human:/.test(w[j])) return L("espera tu respuesta", "waits for your answer");
+  if (w.indexOf("no_ready_story") >= 0) return L("sin historia lista", "no ready Story");
+  return L("planeada", "planned");
+}
+function ordDocWord(e) { var d = (e.documents || [])[0]; if (!d) return ""; return d.id || viewBacklogSplit(d.path)[0].replace(/\.[A-Za-z0-9]+$/, ""); }
+function ordDropOn(el, handler, rowOf) {
+  el.addEventListener("dragover", function (ev) {
+    if (!ORDER_DRAG) return;
+    ev.preventDefault(); try { ev.dataTransfer.dropEffect = "move"; } catch (e) { /* not every engine lets it be set */ }
+    if (rowOf) { var r = el.getBoundingClientRect(), after = ev.clientY > r.top + r.height / 2; el.classList.toggle("over-after", after); el.classList.toggle("over-before", !after); } else el.classList.add("over");
+  });
+  el.addEventListener("dragleave", function () { el.classList.remove("over", "over-before", "over-after"); });
+  el.addEventListener("drop", function (ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    var ref = ORDER_DRAG || (ev.dataTransfer && ev.dataTransfer.getData("text/plain")) || "";
+    var r = el.getBoundingClientRect(), after = ev.clientY > r.top + r.height / 2;
+    el.classList.remove("over", "over-before", "over-after"); ORDER_DRAG = null;
+    if (/^EPIC-\d+$/.test(ref)) handler(ref, after);
+  });
+}
+function ordRow(snap, e, where, idx, brk) {
+  var d = ORDER_DRAFT, ro = d.ro, ref = e.ref, last = d.list.length - 1;
+  var row = h("div", { class: "ordrow", id: "ord-row-" + ref, role: "listitem", "data-ref": ref },
+    h("span", { class: "ordn", text: where === "list" ? String(idx + 1) : "—" }),
+    h("span", { class: "ordgrip", "aria-hidden": "true", text: ro ? "" : "⠿" }),
+    h("span", { class: "ordmain" }, h("b", { class: "mono", text: ref }), h("span", { class: "t", text: e.title || "" }),
+      ordDocWord(e) ? h("span", { class: "tag", title: L("documento", "document"), text: ordDocWord(e) }) : null,
+      h("span", { class: "small", text: ordStateWord(e) + (where === "free" && e.state === "in_progress" ? " · " + L("va primero", "goes first") : "") }),
+      brk ? h("span", { class: "tag amber", text: L("depende de ", "depends on ") + brk.depends_on + L(", que va después", ", which comes later") }) : null));
+  var acts = h("span", { class: "ordacts" });
+  var btn = function (suffix, label, aria, fn, off) {
+    var b = h("button", { type: "button", class: "btn ghost", id: "ord-" + ref + "-" + suffix, "aria-label": aria + " " + ref, text: label });
+    if (off) b.setAttribute("aria-disabled", "true");
+    b.addEventListener("click", function () { if (!off) fn(); });
+    return b;
+  };
+  if (!ro && where === "list") {
+    acts.appendChild(btn("up", "↑", L("subir", "move up"), function () { ordChange(function (l) { var i = l.indexOf(ref); l.splice(i, 1); l.splice(i - 1, 0, ref); }, "ord-" + ref + "-up"); }, idx === 0));
+    acts.appendChild(btn("down", "↓", L("bajar", "move down"), function () { ordChange(function (l) { var i = l.indexOf(ref); l.splice(i, 1); l.splice(i + 1, 0, ref); }, "ord-" + ref + "-down"); }, idx === last));
+    acts.appendChild(btn("first", L("primera", "first"), L("poner primera", "put first"), function () { ordChange(function (l) { ordPlace(l, ref, "first"); }, "ord-" + ref + "-first"); }, idx === 0));
+    acts.appendChild(btn("out", L("quitar", "remove"), L("quitar de tu orden a", "take out of your order"), function () { ordChange(function (l) { ordPlace(l, ref, "out"); }, "ord-" + ref + "-add"); }));
+  } else if (!ro) {
+    acts.appendChild(btn("add", L("agregar", "add"), L("agregar al final de tu orden a", "add to the end of your order:"), function () { ordChange(function (l) { ordPlace(l, ref, "last"); }, "ord-" + ref + "-up"); }));
+    acts.appendChild(btn("first", L("primera", "first"), L("poner primera", "put first"), function () { ordChange(function (l) { ordPlace(l, ref, "first"); }, "ord-" + ref + "-first"); }));
+  }
+  row.appendChild(acts);
+  if (!ro) {
+    row.setAttribute("draggable", "true");
+    row.addEventListener("dragstart", function (ev) {
+      ORDER_DRAG = ref;
+      try { ev.dataTransfer.setData("text/plain", ref); ev.dataTransfer.effectAllowed = "move"; } catch (x) { /* an engine that refuses it still drags with the module variable */ }
+      setTimeout(function () { row.classList.add("dragging"); }, 0);
+    });
+    row.addEventListener("dragend", function () { ORDER_DRAG = null; row.classList.remove("dragging"); });
+    ordDropOn(row, function (dragged, after) { if (dragged !== ref) ordChange(function (l) { ordPlace(l, dragged, after ? "after" : "before", ref); }, "ord-" + dragged + "-" + (where === "list" ? "up" : "up")); }, true);
+  }
+  return row;
+}
+function ordEffectBlock(snap) {
+  var d = ORDER_DRAFT, box = h("div", { class: "ordfx", id: "ord-fx", role: "status" });
+  if (!ordDirty()) { box.appendChild(h("span", { class: "small", text: L("Sin cambios todavía: mueve una épica para ver qué pasa antes de guardar.", "No changes yet: move an Epic to see what happens before you save.") })); return box; }
+  if (!d.list.length) box.appendChild(h("div", { class: "line", text: L("Tu lista queda vacía: guardar la borra, y el agente vuelve a preguntar el orden.", "Your list ends up empty: saving clears it, and the agent asks for the order again.") }));
+  if (d.fxState === "busy") box.appendChild(h("span", { class: "small", id: "ord-fx-busy", text: L("calculando el efecto…", "working out the effect…") }));
+  if (d.fxState === "na") box.appendChild(h("span", { class: "small", id: "ord-fx-na", text: L("El efecto en las fechas no está disponible aquí: se guarda solo el orden.", "The effect on the dates is not available here: only the order is saved.") }));
+  var fx = d.fxState === "ok" ? d.fx : null;
+  if (fx) {
+    var moves = fx.moves || [];
+    if (fx.has_dates && moves.length) {
+      var txt = moves.slice(0, 6).map(function (m) { var n = Math.abs(m.days); return m.epic + L(" termina ", " finishes ") + n + " " + L(n === 1 ? "día" : "días", n === 1 ? "day" : "days") + (m.days < 0 ? L(" antes", " earlier") : L(" después", " later")); }).join(" · ");
+      box.appendChild(h("div", { class: "line", id: "ord-fx-moves", text: L("si guardas: ", "if you save: ") + txt + (moves.length > 6 ? " · " + L("y ", "and ") + (moves.length - 6) + L(" más", " more") : "") }));
+    } else if (fx.has_dates) box.appendChild(h("div", { class: "line", id: "ord-fx-moves", text: L("si guardas, ninguna fecha cambia.", "if you save, no date changes.") }));
+    else box.appendChild(h("div", { class: "line small", id: "ord-fx-moves", text: L("Sin estimaciones no hay fechas que mover: se muestra solo el orden.", "With no estimates there are no dates to move: only the order is shown.") }));
+    if (fx.has_dates && fx.eta_before && fx.eta_after && fx.eta_before !== fx.eta_after) box.appendChild(h("div", { class: "line", id: "ord-fx-eta", text: L("fecha estimada del proyecto: ", "the project's estimated date: ") + fmtDate(fx.eta_before) + " → " + fmtDate(fx.eta_after) }));
+    var nb = fx.next_before, na = fx.next_after;
+    if (na && (!nb || nb.epic !== na.epic || nb.story !== na.story)) box.appendChild(h("div", { class: "line", id: "ord-fx-next", text: L("el agente tomará primero ", "the agent will take first ") + na.epic + (na.story ? " · " + na.story : "") + (nb ? " (" + L("ahora: ", "now: ") + nb.epic + ")" : "") }));
+    (fx.breaks || []).forEach(function (b) {
+      var w = h("div", { class: "stale ordwarn", role: "alert", id: "ord-warn-" + b.epic + "-" + b.depends_on },
+        h("span", { text: "⚠ " + b.epic + L(" depende de ", " depends on ") + b.depends_on + L(", que va después", ", which comes later") }),
+        h("button", { type: "button", class: "btn", id: "ord-dep-" + b.epic + "-" + b.depends_on, text: L("poner ", "put ") + b.depends_on + L(" antes", " before"),
+          on: { click: function () { ordChange(function (l) { ordPlace(l, b.depends_on, "before", b.epic); }, "ord-" + b.depends_on + "-up", b.depends_on + L(" quedó antes de ", " now comes before ") + b.epic); } } }));
+      box.appendChild(w);
+    });
+  }
+  return box;
+}
+function viewBacklogOrderPanel(snap) {
+  var d = ORDER_DRAFT, ro = d.ro, open = viewBacklogOpenEpics(snap), byRef = {}; open.forEach(function (e) { byRef[e.ref] = e; });
+  var dirty = ordDirty(), q = (d.q || "").trim().toLowerCase();
+  var brk = {}; if (d.fxState === "ok" && d.fx) (d.fx.breaks || []).forEach(function (b) { if (!brk[b.epic]) brk[b.epic] = b; });
+  var matches = function (e) { return !q || (e.ref + " " + (e.title || "") + " " + (e.documents || []).map(function (x) { return (x.id || "") + " " + x.path; }).join(" ")).toLowerCase().indexOf(q) >= 0; };
+  var panel = h("section", { class: "panel ordp", id: "ord", "aria-label": L("ordenar el backlog", "arrange the backlog") });
+  var head = h("div", { class: "ordhead" }, h("h2", { class: "sec", text: L("ordenar", "arrange") }),
+    h("span", { class: "small", id: "ord-state", role: "status", text: ro ? L("solo lectura", "read only") : d.saving ? L("guardando…", "saving…") : dirty ? L("cambios sin guardar", "unsaved changes") : L("sin cambios", "no changes") }), h("span", { class: "grow" }));
+  if (ro) head.appendChild(h("button", { type: "button", class: "btn ghost", id: "ord-close", text: L("cerrar", "close"), on: { click: function () { ordLeave("bk-sort"); } } }));
+  else {
+    var save = h("button", { type: "button", class: "btn go", id: "ord-save", text: L("guardar", "save"), on: { click: function () { ordSave(false); } } });
+    if (!dirty || d.stale || d.saving) save.setAttribute("aria-disabled", "true");
+    head.appendChild(save);
+    head.appendChild(h("button", { type: "button", class: "btn ghost", id: "ord-cancel", text: L("cancelar", "cancel"), on: { click: function () { ordLeave("bk-sort"); } } }));
+  }
+  panel.appendChild(head);
+  panel.appendChild(h("div", { class: "small", text: ro
+    ? L("Esta página es de solo lectura: ordena con los comandos de abajo, en tu terminal.", "This page is read only: arrange with the commands below, in your terminal.")
+    : L("Arrastra una épica o usa los botones (↑ ↓ «primera» «quitar»): todo funciona con el teclado. Las épicas en curso van primero, estén o no en tu lista. Guardas una sola vez.", "Drag an Epic or use the buttons (↑ ↓ “first” “remove”): everything works with the keyboard. Epics in progress go first, listed or not. You save once.") }));
+  if (d.stale) {
+    panel.appendChild(h("div", { class: "stale", role: "alert", id: "ord-stale" }, h("span", { text: L("Tu orden cambió mientras ordenabas: no se guardó nada. Lo que ves ya no es la lista de GTT.", "Your order changed while you were arranging: nothing was saved. What you see is no longer GTT's list.") + " " }),
+      h("button", { type: "button", class: "btn", id: "ord-rebase", text: L("tomar la lista nueva", "take the new list"), on: { click: ordRebase } })));
+  }
+  if (d.ask === "clear") {
+    panel.appendChild(h("div", { class: "stale", role: "alertdialog", "aria-label": L("borrar la lista", "clear the list"), id: "ord-ask-clear" },
+      h("span", { text: L("Vas a borrar tu lista. El agente volverá a preguntar el orden cuando lo necesite. ¿La borro? ", "You are about to clear your list. The agent will ask for the order again when it needs one. Clear it? ") }),
+      h("button", { type: "button", class: "btn go", id: "ord-confirm-clear", text: L("sí, borrar la lista", "yes, clear the list"), on: { click: function () { ordSave(true); } } }),
+      h("button", { type: "button", class: "btn ghost", id: "ord-keep", text: L("no, volver", "no, go back"), on: { click: function () { d.ask = ""; render(); ordFocus("ord-save"); } } })));
+  }
+  if (d.msg) panel.appendChild(h("div", { class: "small", id: "ord-msg", role: "status", text: d.msg }));
+  if (!ro) panel.appendChild(ordEffectBlock(snap));
+  var search = h("input", { type: "text", id: "ord-q", class: "ordsearch", autocomplete: "off", placeholder: L("buscar una épica, su título o su documento", "search an Epic, its title or its document"), "aria-label": L("buscar entre las épicas", "search among the Epics") });
+  search.value = d.q || "";
+  search.addEventListener("input", function () { d.q = search.value; d.more = 25; render(); });
+  panel.appendChild(search);
+  var listed = d.list.map(function (r, i) { return { e: byRef[r], i: i }; }).filter(function (x) { return x.e && matches(x.e); });
+  panel.appendChild(h("div", { class: "ordsec", id: "ord-h-list" }, L("tu orden", "your order"), h("span", { class: "small", text: "(" + d.list.length + ")" })));
+  var lst = h("div", { class: "ordlist", id: "ord-list", role: "list", "aria-label": L("tu orden", "your order") });
+  listed.forEach(function (x) { lst.appendChild(ordRow(snap, x.e, "list", x.i, brk[x.e.ref])); });
+  if (!d.list.length) lst.appendChild(h("div", { class: "small empty", id: "ord-empty", text: L("Tu lista está vacía: el agente sigue el orden del backlog y te pregunta cuando haya dos candidatas.", "Your list is empty: the agent follows the backlog's order and asks you when there are two candidates.") }));
+  else if (!listed.length) lst.appendChild(h("div", { class: "small empty", text: L("Nada de tu orden coincide con la búsqueda.", "Nothing in your order matches the search.") }));
+  if (!ro) {
+    var tail = h("div", { class: "orddrop", id: "ord-tail", text: L("suelta aquí para ponerla al final", "drop here to put it last") });
+    ordDropOn(tail, function (ref) { ordChange(function (l) { ordPlace(l, ref, "last"); }, "ord-" + ref + "-up"); }, false);
+    lst.appendChild(tail);
+  }
+  panel.appendChild(lst);
+  var inList = {}; d.list.forEach(function (r) { inList[r] = true; });
+  var free = open.filter(function (e) { return !inList[e.ref]; }).sort(function (a, b) { var pa = a.order_pos === null || a.order_pos === undefined ? 1e9 : a.order_pos, pb = b.order_pos === null || b.order_pos === undefined ? 1e9 : b.order_pos; return pa - pb || (a.ref < b.ref ? -1 : 1); });
+  var shown = free.filter(matches);
+  panel.appendChild(h("div", { class: "ordsec", id: "ord-h-free" }, L("sin ubicar", "not placed"), h("span", { class: "small", text: "(" + free.length + ")" })));
+  var fr = h("div", { class: "ordlist", id: "ord-free", role: "list", "aria-label": L("sin ubicar", "not placed") });
+  shown.slice(0, d.more).forEach(function (e) { fr.appendChild(ordRow(snap, e, "free", 0, null)); });
+  if (shown.length > d.more) fr.appendChild(h("button", { type: "button", class: "btn ghost", id: "ord-more", text: L("ver más", "show more") + " (" + (shown.length - d.more) + ")", on: { click: function () { d.more += 25; render(); ordFocus("ord-more"); } } }));
+  if (!free.length) fr.appendChild(h("div", { class: "small empty", text: L("Todas las épicas abiertas están en tu orden.", "Every open Epic is in your order.") }));
+  else if (!shown.length) fr.appendChild(h("div", { class: "small empty", text: L("Nada sin ubicar coincide con la búsqueda.", "Nothing not placed matches the search.") }));
+  if (!ro) ordDropOn(fr, function (ref) { ordChange(function (l) { ordPlace(l, ref, "out"); }, "ord-" + ref + "-add"); }, false);
+  panel.appendChild(fr);
+  if (ro) {
+    var ex = (free[0] || open[0] || {}).ref || "EPIC-001", anchor = (d.list[0] && d.list[0] !== ex ? d.list[0] : null) || (open.filter(function (e) { return e.ref !== ex; })[0] || {}).ref || "EPIC-002";
+    panel.appendChild(h("div", { class: "ordsec" }, L("comandos para copiar", "commands to copy")));
+    panel.appendChild(h("div", { class: "ordlist", id: "ord-cmds" }, [
+      viewBacklogCmd(snap, "gtt order " + ex + " --first"), viewBacklogCmd(snap, "gtt order " + ex + " --last"), viewBacklogCmd(snap, "gtt order " + ex + " --before " + anchor),
+      viewBacklogCmd(snap, "gtt order " + ex + " --out"), viewBacklogCmd(snap, "gtt order clear")]));
+    panel.appendChild(h("div", { class: "small", text: L("Cambia " + ex + " por la épica que quieras mover. `gtt order` a secas muestra tu orden y qué sigue.", "Change " + ex + " for the Epic you want to move. `gtt order` alone shows your order and what follows.") }));
+  }
+  return panel;
+}
+function viewBacklogSortButton(snap) {
+  if (snap.order === null || snap.order === undefined) return null;      /* an older GTT has no order to arrange */
+  var on = !!ORDER_DRAFT;
+  var b = h("button", { type: "button", class: "chip ordbtn", id: "bk-sort", "aria-pressed": on ? "true" : "false", "aria-controls": "ord", text: L("ordenar", "arrange") });
+  b.addEventListener("click", function () {
+    if (!ORDER_DRAFT) { ordEnter(snap); render(); ordFocus("ord-q"); }
+    else if (!ordDirty()) ordLeave("bk-sort");
+    else { ORDER_DRAFT.msg = L("Hay cambios sin guardar: guarda o cancela.", "There are unsaved changes: save or cancel."); render(); ordFocus("ord-save"); }
+  });
+  return b;
+}
+/* "poner primero" of a document: all its open Epics, together, at the head of the list, in the order they already have */
+function ordDocFirst(snap, d, focusId) {
+  var open = ordOpenRefs(snap), dr = ORDER_DRAFT; if (!dr) return;
+  var refs = (d.epics || []).map(function (l) { return l.ref; }).filter(function (r) { return open[r]; });
+  if (!refs.length) return;
+  var rank = function (r) { var i = dr.list.indexOf(r); if (i >= 0) return i; var e = epicOf(snap, r); return 1000 + (e && e.order_pos !== null && e.order_pos !== undefined ? e.order_pos : 9999); };
+  refs.sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); });
+  ordChange(function (l) { var rest = l.filter(function (r) { return refs.indexOf(r) < 0; }); l.length = 0; refs.concat(rest).forEach(function (r) { l.push(r); }); }, focusId,
+    L("Puestas primero, juntas: ", "Put first, together: ") + refs.join(", "));
+}
+function ordDocButton(snap, d) {
+  if (!ORDER_DRAFT || ORDER_DRAFT.ro || d.state === "cita-sin-documento") return null;
+  var open = ordOpenRefs(snap), n = (d.epics || []).filter(function (l) { return open[l.ref]; }).length;
+  if (!n) return null;
+  var id = viewBacklogDomId("ord-doc-first-", viewBacklogKey(d));
+  return h("button", { type: "button", class: "btn ghost", id: id, "aria-label": L("poner primero las épicas abiertas de ", "put first the open Epics of ") + d.path, text: L("poner primero", "put first") + " (" + n + ")",
+    on: { click: function () { ordDocFirst(snap, d, id); } } });
+}
+function viewBacklog() {
+  var st = readHash(); var snap = currentSnap();
+  if (!snap) return h("main", null, h("div", { class: "empty", text: T.noRepos }));
+  ordSync(snap);
+  var by = viewBacklogBy(snap), docs = snap.documents, noDocs = docs === null || docs === undefined, noOrder = snap.order === null || snap.order === undefined;
+  var openEpics = viewBacklogOpenEpics(snap).length;
+  var real = noDocs ? [] : docs.filter(function (d) { return d.state !== "cita-sin-documento" && (d.state !== "sin-registrar" || (d.epics || []).length > 0); });
+  var pend = noDocs ? 0 : docs.filter(function (d) { return d.state === "pendiente"; }).length;
+  var counts = (noDocs ? "" : real.length + " " + L(real.length === 1 ? "documento" : "documentos", real.length === 1 ? "document" : "documents") + " · " + pend + " " + L(pend === 1 ? "pendiente" : "pendientes", "pending") + " · ")
+    + openEpics + " " + L(openEpics === 1 ? "épica abierta" : "épicas abiertas", openEpics === 1 ? "open Epic" : "open Epics");
+  var head = h("div", { class: "headblock" }, h("div", { class: "headrow" }, h("h1", { text: "Backlog" }), h("span", { class: "small", id: "bk-counts", text: counts })));
+  var main = h("main", { id: "backlog" }, head);
+  var dn = degradedNote(snap); if (dn) main.appendChild(dn);
+  if (noDocs) main.appendChild(h("div", { class: "stale", role: "status", id: "bk-nodocs", text: L("sin dato: actualiza GTT en este repo (gtt update) para ver los documentos de los que salió cada épica.", "no data: update GTT in this repo (gtt update) to see the documents each Epic came from.") }));
+  else if (noOrder) main.appendChild(h("div", { class: "stale", role: "status", id: "bk-noorder", text: L("sin dato del orden: actualiza GTT en este repo (gtt update) para ver tu orden de ejecución.", "no data on the order: update GTT in this repo (gtt update) to see your order of execution.") }));
+  main.appendChild(howTo("backlog",
+    L("Las épicas con sus historias, agrupadas por el documento del que salieron, en el orden en que el agente las toma.", "The Epics with their Stories, grouped by the document each came from, in the order the agent takes them."),
+    L("Para ver qué sale de cada documento, qué documentos esperan épicas, qué se construye después y qué te toca aprobar o definir.", "To see what comes out of each document, which documents wait for Epics, what is built next and what you must approve or define."),
+    [L("«ver por» cambia cómo se agrupa: por documento (lo que parte), por orden, por frente, por release o por grupo. Recuerda tu última elección.", "“view by” changes how it is grouped: by document (the start), by order, by front, by release or by group. It remembers your last choice."),
+     L("Cada documento dice en qué está: sin registrar, pendiente, con épicas, terminado o solo consulta. Registrarlo, ocultarlo o marcarlo «solo consulta» es tu acto; «pedir a claude» le pide que lo lea.", "Each document says where it stands: not registered, pending, with Epics, finished or reference only. Registering it, hiding it or marking it “reference only” is your act; “ask claude” asks it to read it."),
+     L("El número de la izquierda es el lugar de la épica en tu orden; «—» es sin ubicar. Abre una épica con un clic: es la misma de siempre, con sus historias, formularios y aprobación.", "The number on the left is the Epic's place in your order; “—” is not placed. Open an Epic with a click: it is the usual one, with its Stories, forms and approval."),
+     L("«ordenar» abre tu lista: arrastra o usa los botones, y mira el efecto en las fechas antes de guardar. Guardas una sola vez.", "“arrange” opens your list: drag or use the buttons, and see the effect on the dates before you save. You save once."),
+     L("«leer» abre el documento aquí mismo, un tramo a la vez, solo con tu sesión. Con los filtros y la búsqueda acotas.", "“read” opens the document right here, a stretch at a time, only with your session. Narrow with the filters and the search.")],
+    ["epic", "story", "doc", "place", "states", "todefine", "blocked"]));
+  var bar = h("div", { class: "bkbar", role: "group", "aria-label": L("ver por", "view by") }, h("span", { class: "lbl", text: L("ver por:", "view by:") }));
+  BK_BY.forEach(function (k) {
+    bar.appendChild(h("button", { type: "button", class: "chip" + (by === k ? " on" : ""), id: "bk-by-" + k, "aria-pressed": by === k ? "true" : "false", on: { click: function () { viewBacklogSetBy(k); } }, text: viewBacklogByLabel(k) }));
+  });
+  if (typeof BK_SORT_HOOK === "function") { var sortNode = BK_SORT_HOOK(snap); if (sortNode) bar.appendChild(sortNode); }
+  main.appendChild(bar);
+  if (ORDER_NOTE && !ORDER_DRAFT) main.appendChild(h("div", { class: "okline", id: "bk-ordnote", role: "status", text: ORDER_NOTE }));
+  if (ORDER_DRAFT) {
+    main.appendChild(viewBacklogOrderPanel(snap));
+    if (by !== "doc") { main.appendChild(h("div", { class: "small", id: "ord-bydoc", text: L("Para poner primero todas las épicas de un documento, ve por «documento».", "To put all the Epics of a document first, view by “document”.") })); return main; }
+  }
+  main.appendChild(h("div", { class: "secline", id: "bk-list" }));
+  main.appendChild(backlogFilters(snap));
+  if (st.tl === "1") main.appendChild(timelinePanel(snap));
+  var hits = viewBacklogHits(snap), openMap = viewBacklogOpenMap(snap, hits);
+  var nodes = by === "doc" ? viewBacklogByDoc(snap, hits, openMap) : viewBacklogFlat(snap, hits, openMap, by);
+  if (!nodes.length) main.appendChild(h("div", { class: "empty", text: (snap.epics || []).length ? L("Nada coincide con el filtro.", "Nothing matches the filter.") : T.noplan }));
+  nodes.forEach(function (n) { main.appendChild(n); });
   return main;
 }
 
@@ -2855,7 +3543,7 @@ function viewSpecialists() {
   if (!refs.length) box.appendChild(h("p", { class: "small", text: L("Todavía no hay veredictos. Cuando un especialista revise algo, aparece aquí.", "No verdicts yet. When a specialist reviews something, it shows up here.") }));
   refs.slice(0, 60).forEach(function (ref) {
     var roles = sp.by_ref[ref];
-    box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=plan&q=" + encodeURIComponent(ref), text: ref }),
+    box.appendChild(h("div", { class: "row" }, h("a", { class: "ref", href: "#/view=backlog&q=" + encodeURIComponent(ref), text: ref }),
       h("div", { class: "grow2" }, Object.keys(roles).sort().map(function (k) { return h("div", { class: "small", text: k + ": " + specVerdictLine(roles[k]) }); }))));
   });
   main.appendChild(box);
@@ -2910,16 +3598,16 @@ function docFor(snap, path) {
   var p = String(path || "").replace(/:\d+$/, ""); if (!p || !snap.docs) return null;
   return (snap.docs.items || []).filter(function (d) { return d.path === p; })[0] || null;
 }
-// Where the content of a finding is: the Epic or Story in the Plan, the card in the Inbox, the governed document in Design, or the check in this view.
+// Where the content of a finding is: the Epic or Story in the Backlog, the card in the Inbox, the governed document in Design, or the check in this view.
 function findingLink(snap, f) {
   var ref = f.ref || "", code = f.code || "";
   var target = (f.epic || (ref.indexOf("EPIC-") === 0 || ref.indexOf("STORY-") === 0 ? ref : null));
-  if (target) return "#/view=plan&q=" + encq(ref.indexOf("STORY-") === 0 ? ref : target);
+  if (target) return "#/view=backlog&q=" + encq(ref.indexOf("STORY-") === 0 ? ref : target);
   if (code.indexOf("DEF-INBOX-") === 0) return "#/view=inbox&card=" + encq(ref);
   var doc = docFor(snap, f.where) || docFor(snap, ref);
   if (doc) return "#/view=design&dt=docs&repo=" + encq(snap.repo.path) + "&doc=" + encq(doc.id);
   if (code === "GOV-VALIDATION" && (snap.health || []).some(function (c) { return c.id === ref; })) return "#/view=health&hc=" + encq(ref);
-  if (f.plane === "delivery") return "#/view=plan";                          // the plan is where the date, the hours and the fronts live
+  if (f.plane === "delivery") return code.indexOf("DLV-ORDER") === 0 ? "#/view=backlog&by=order" : "#/view=plan";      // the date and the hours live in the Plan; the person's order, in the Backlog
   if (f.plane === "code" && snap.code) return "#/view=code";                // the module map and the findings of the code
   return null;
 }
@@ -3215,7 +3903,7 @@ function viewCode() {
       h("tbody", null, rowsD.map(function (r) {
         var state = r.closed ? L("cerrado", "closed") : r.built ? L("en construcción", "being built") : L("sin código", "no code");
         return h("tr", null, h("td", null, h("b", { class: "mono" }, designPath ? docLink(snap, designPath, r.item) : r.item), r.text ? h("div", { class: "small", text: r.text.replace(/^\s*[-*]\s+\*\*[A-Z]+-\d+\*\*\s*/, "") }) : null),
-          h("td", null, r.stories.length ? r.stories.map(function (x) { return h("a", { class: "tag", href: "#/view=plan&q=" + encodeURIComponent(x), text: x }); }) : h("span", { class: "tag hollow", title: L("ninguna historia lo construye todavía", "no Story builds it yet"), text: L("ninguna", "none") })),
+          h("td", null, r.stories.length ? r.stories.map(function (x) { return h("a", { class: "tag", href: "#/view=backlog&q=" + encodeURIComponent(x), text: x }); }) : h("span", { class: "tag hollow", title: L("ninguna historia lo construye todavía", "no Story builds it yet"), text: L("ninguna", "none") })),
           h("td", { class: "mono small", text: (r.files || []).join(", ") || "—" }), h("td", { class: "small", text: (r.evidence || []).join(" · ") || "—" }),
           h("td", null, h("span", { class: "tag " + (r.closed ? "ok" : r.built ? "hollowa" : "hollow"), text: state })));
       })));
@@ -3238,7 +3926,8 @@ function viewHelp2() {
   var main = h("main", { class: "help" }, h("h1", { text: L("Guía de Sonar", "Sonar guide") }), h("p", { class: "sub", text: L("Qué es cada vista, cómo leerla y qué puedes hacer aquí.", "What each view is, how to read it and what you can do here.") }));
   function panel(title, items) { return h("section", { class: "panel" }, h("h2", { class: "sec", text: title }), h("ul", null, items.map(function (t) { return h("li", { text: t }); }))); }
   main.appendChild(panel(L("Las vistas", "The views"), [
-    L("Plan: las épicas en el orden en que se construyen, con sus historias, lo que le falta a cada una y a quién le toca. Aquí lo llenas.", "Plan: the Epics in the order they are built, with their Stories, what each still lacks and whom it is up to. You fill it in here."),
+    L("Plan: las cifras, «te necesito», lo que el agente hace ahora y qué sigue según tu orden. No lleva épicas: están en el Backlog.", "Plan: the figures, “I need you”, what the agent is doing now and what comes next in your order. It carries no Epics: they are in the Backlog."),
+    L("Backlog: tus documentos y las épicas que salen de ellos, con sus historias, lo que le falta a cada una y a quién le toca. «Ver por» cambia el corte: documento, orden, frente, release o grupo. Por documento, cada uno dice su estado (sin registrar, pendiente, en revisión, con épicas, terminado, solo consulta) y ofrece registrar, ocultar, usar solo como consulta o para construir, pedirle a claude y leer. Aquí lo llenas.", "Backlog: your documents and the Epics that come out of them, with their Stories, what each still lacks and whom it is up to. “View by” changes the cut: document, order, front, release or group. By document, each one says its state (not registered, pending, in review, with Epics, finished, reference only) and offers to register, hide, use as reference or to build, ask claude and read. You fill it in here."),
     L("Bandeja: ideas sin triage, propuestas sin confirmar y borradores de ADR a medias.", "Inbox: ideas not triaged, proposals not confirmed and ADR drafts half written."),
     L("Notas: tu cuaderno, un tema por archivo con su índice. No es trabajo ni diseño y no entra en ninguna cifra; se escribe en la página editable.", "Notes: your notebook, one file per topic with its index. It is neither work nor design and enters no figure; it is written on the editable page."),
     L("Actividad: qué hace claude ahora, con o sin hooks; lo que pasó, día por día; y lo que vio en su última sesión.", "Activity: what claude is doing now, with or without hooks; what happened, day by day; and what it saw in its last session."),
@@ -3279,7 +3968,7 @@ function modeBar(snap) {
     bar.appendChild(h("span", { class: "mline", text: L("Este proyecto necesita actualizar GTT para poder editar desde aquí.", "This project needs a GTT update before it can be edited from here.") }));
   } else {
     // Opened without the person's session (a link from the chat, a file): the command that reopens THIS very place with the session.
-    var here = location.hash.replace(/^#\/?/, "").split("&").filter(function (x) { return x && x.indexOf("repo=") !== 0; }).join("&");
+    var here = location.hash.replace(/^#\/?/, "").split("&").filter(function (x) { return x && x.indexOf("repo=") !== 0 && !/^(open|shut|qe)=/.test(x); }).join("&");
     var at = /^view=[a-z]{1,16}(&|$)/.test(here) && here !== "view=plan" ? " --at '" + here.replace(/'/g, "") + "'" : "";
     bar.appendChild(h("span", { class: "mline" }, L("Esta pestaña no se abrió con tu sesión. Para responder aquí, en este mismo punto: ", "This tab was not opened with your session. To answer here, at this very place: "),
       cmdLine("cd '" + String(snap.repo.path).replace(/'/g, "'\\''") + "' && gtt sonar" + at)));
@@ -3289,11 +3978,25 @@ function modeBar(snap) {
 
 /* ---------- render + refresh ---------- */
 var timer = null;
+/* The links of before: the Epics left the Plan. A `view=plan` address with a search or a filter of the Epics opens the Backlog on the same thing; the cards of
+   "I need you" (`at=need-…`) stay in the Plan. history.replaceState writes the new address without another paint. */
+function backlogRedirect() {
+  var st = readHash(), view = st.view || "plan";
+  if (view !== "plan" || /^need-/.test(st.at || "")) return;
+  var moves = ["q", "f", "g", "tl", "open", "shut", "qe"].some(function (k) { return !!st[k]; });
+  if (!moves) return;
+  var x = {}; Object.keys(st).forEach(function (k) { x[k] = st[k]; });
+  x.view = "backlog";
+  if (x.g) { x.by = x.g === "release" ? "release" : x.g === "group" ? "group" : "lane"; delete x.g; }
+  if (x.at === "plan-list") x.at = "bk-list";
+  try { history.replaceState(null, "", "#/" + Object.keys(x).filter(function (k) { return x[k] !== "" && x[k] !== undefined; }).map(function (k) { return k + "=" + encodeURIComponent(x[k]); }).join("&")); } catch (e) { /* a page without history keeps the Plan */ }
+}
 function render() {
   applyTheme();
+  backlogRedirect();
   var st = readHash(); var snap = currentSnap();
   var view = st.view || (OK.length > 1 && !st.repo ? "portfolio" : "plan");
-  if (["plan", "inbox", "notes", "specialists", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
+  if (["plan", "backlog", "inbox", "notes", "specialists", "activity", "health", "design", "code", "portfolio", "help"].indexOf(view) < 0) view = "plan";
   if (view === "portfolio" && OK.length < 2) view = "plan";
   var app = document.getElementById("app");
   var focus = document.activeElement && document.activeElement.id;
@@ -3305,9 +4008,9 @@ function render() {
   FRESH_PAINTED = freshKey(snap);
   var cbar = snap ? consultBar(snap) : null; if (cbar) app.appendChild(cbar);
   var wbar = snap ? awaitingBar(snap) : null; if (wbar) app.appendChild(wbar);
-  var mbar = view === "plan" || view === "inbox" ? modeBar(snap) : null; if (mbar) app.appendChild(mbar);
+  var mbar = view === "plan" || view === "backlog" || view === "inbox" ? modeBar(snap) : null; if (mbar) app.appendChild(mbar);
   var banner = staleBanner();
-  var page = view === "plan" ? viewPlan() : view === "inbox" ? viewInbox() : view === "notes" ? viewNotes() : view === "specialists" ? viewSpecialists() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
+  var page = view === "plan" ? viewPlan() : view === "backlog" ? viewBacklog() : view === "inbox" ? viewInbox() : view === "notes" ? viewNotes() : view === "specialists" ? viewSpecialists() : view === "activity" ? viewActivity() : view === "health" ? viewHealth() : view === "design" ? viewDesign() : view === "code" ? viewCode() : view === "portfolio" ? viewPortfolio2() : viewHelp2();
   if (banner && !SERVED) page.insertBefore(banner, page.firstChild);
   app.appendChild(page);
   if (focus) { var el = document.getElementById(focus); if (el) { el.focus(); if (sel && el.setSelectionRange && (el.tagName === "TEXTAREA" || el.type === "text")) { try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } }

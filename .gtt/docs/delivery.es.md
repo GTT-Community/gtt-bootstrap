@@ -49,6 +49,11 @@ paralelos, comprar en vez de construir, tajada vertical) con las horas que ahorr
 `[PROPUESTA]`. `gtt plan --lanes` imprime un resumen por frente (Epics, rutas que puede tocar, interfaces de las que
 depende, su `Done when`) y los comandos `git worktree add` para copiar. No crea nada.
 
+El plan recorre cada frente en el orden real de trabajo: lo que está en curso, una Epic `urgent`, luego tu lista en `gtt-domain/order.md`
+(`gtt order`; ver `gtt-order.sh show`), luego el resto por prioridad, y una Epic siempre después de las Epics de las que depende. La cadena
+más larga nunca pone una Epic antes de su dependencia, y una Epic todavía `Proposed` no tiene fecha hasta que se aprueba.
+`DLV-ORDER-DEPENDS` es un aviso: tu lista pone una Epic antes de otra de la que depende.
+
 Dos Epics de frentes distintos no deben compartir `Touches`, salvo que uno dependa del otro a través de una interfaz.
 
 ## Mientras se trabaja: el registro y las señales

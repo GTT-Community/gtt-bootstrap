@@ -29,7 +29,8 @@ check, bash, write, git, commit, tree_hash = acc.check, acc.bash, acc.write, acc
 COVERED = {"freeze", "epic.approve", "promotion.apply", "promotion.undo", "governance.accept", "governance.reject",
            "governance.defer", "change.request", "proposal.withdraw", "pending.answer", "run.execute",
            "idea.add", "idea.park", "idea.drop", "inbox.add", "inbox.park", "inbox.reopen", "inbox.reject", "inbox.drop",
-           "inbox.priority", "adr.new", "adr.adopt", "inbox.migrate", "backlog.set", "specialist.apply", "verdict.override"}
+           "inbox.priority", "adr.new", "adr.adopt", "inbox.migrate", "backlog.set", "specialist.apply", "verdict.override",
+           "source.add", "source.adopt", "source.use", "source.hide", "order.set"}
 
 
 def human_acts(project):
@@ -145,7 +146,12 @@ def declared_acts(project, tmp):
     for act in human_acts(project):
         o = ops[act]
         cmd = "bash " + o["implementation"] + " " + " ".join(o["argv"]) + " X --apply"
-        check(gtt_protect.decide_units(project, cmd) is not None, f"A8 {act}: the hook denies an agent running it")
+        where = project
+        if o.get("human_when") == "frozen":                     # asked of the person only once the project is frozen: the hook is proven on a frozen root
+            where = tempfile.mkdtemp(prefix="gtt-frozen-")
+            os.makedirs(os.path.join(where, "gtt-domain"))
+            open(os.path.join(where, "gtt-domain", ".frozen"), "w").close()
+        check(gtt_protect.decide_units(where, cmd) is not None, f"A8 {act}: the hook denies an agent running it" + (" (once frozen)" if where != project else ""))
         check(act in COVERED, f"A8 {act}: the bench covers it")
     check("epic.approve" in ops and ops["epic.approve"]["human_authority"], "A8 the Epic approval is declared with human_authority")
 
@@ -240,6 +246,32 @@ def backlog_set_rule(project, tmp):
     check(os.path.isfile(journal) and '"via": "sonar"' in open(journal, encoding="utf-8").read(), "and the act is in the journal as the human's, via sonar")
 
 
+def order_set_rule(project, tmp):
+    print("[order.set] the human's act from Sonar: a dry run writes nothing, a stale sha and an unknown Epic are refused, only the engine writes order.md")
+    p, rc, out = design_project(project, tmp, "os")
+    write(os.path.join(p, "gtt-domain", "backlog.md"), "# Backlog\n\n## Epics\n\n### EPIC-001 — A\n**Status:** In Progress\n**Goal:** g\n**Approved:** human — 2026-11-01\n\n#### Stories\n\n"
+          "##### STORY-001 — S\n- **Status:** Planned\n- **Estimate:** 1h\n\n### EPIC-002 — B\n**Status:** Planned\n**Goal:** g\n**Approved:** human — 2026-11-01\n\n#### Stories\n\n"
+          "##### STORY-002 — S\n- **Status:** Planned\n- **Estimate:** 1h\n\n")
+    cmd = ".gtt/scripts/gtt-order.sh"
+    rc, o, e = bash(p, cmd, "show", "--json")
+    sha = json.loads(o)["sha"]
+    before = tree_hash(p)
+    rc, o, e = bash(p, cmd, "set", "--sha", sha, "--list", "EPIC-002,EPIC-001")
+    check(rc == 0 and tree_hash(p) == before and json.loads(o)["dry_run"] is True, "a dry run changes nothing and says its effect", (o + e)[-200:])
+    for label, args in (("a stale sha", ("set", "--sha", "0" * 64, "--list", "EPIC-002", "--apply")),
+                        ("an Epic that does not exist", ("set", "--sha", sha, "--list", "EPIC-009", "--apply")),
+                        ("a Story instead of an Epic", ("set", "--sha", sha, "--list", "STORY-001", "--apply")),
+                        ("no list and no --clear", ("set", "--sha", sha, "--apply"))):
+        h = tree_hash(p)
+        rc, o, e = bash(p, cmd, *args)
+        check(rc in (1, 3) and tree_hash(p) == h, f"{label}: refused and nothing changes ({rc})", (o + e)[-200:])
+    rc, o, e = bash(p, cmd, "set", "--sha", sha, "--list", "EPIC-002,EPIC-001", "--apply", "--via", "sonar")
+    text = open(os.path.join(p, "gtt-domain", "order.md"), encoding="utf-8").read() if os.path.exists(os.path.join(p, "gtt-domain", "order.md")) else ""
+    check(rc == 0 and "EPIC-002\nEPIC-001" in text, "with the sha that was seen it writes the list", (o + e)[-200:])
+    journal = os.path.join(p, ".gtt", "local", "activity.jsonl")
+    check(os.path.isfile(journal) and "order.set" in open(journal, encoding="utf-8").read(), "and the act is in the journal as the human's")
+
+
 def sha_of(p, ref):
     out = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.gtt/scripts'); import gtt_backlog as b; print(b.block_sha('gtt-domain/backlog.md', sys.argv[1]))", ref], cwd=p, capture_output=True, text=True)
     return out.stdout.strip()
@@ -329,7 +361,7 @@ def main():
     project = os.path.abspath(args.project)
     tmp = tempfile.mkdtemp(prefix="gtt-human-acts-")
     try:
-        for scenario in (declared_acts, freeze_rule, one_confirmation, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, specialist_acts_rule, refusals_change_nothing):
+        for scenario in (declared_acts, freeze_rule, one_confirmation, approve_rule, promote_and_undo, done_and_attached, ideas_rule, inbox_rule, backlog_set_rule, order_set_rule, specialist_acts_rule, refusals_change_nothing):
             scenario(project, tmp)
     finally:
         if args.keep:

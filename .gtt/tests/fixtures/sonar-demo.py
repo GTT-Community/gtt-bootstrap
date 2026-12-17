@@ -105,6 +105,7 @@ Demo line.
 **Status:** Proposed
 **Lane:** B
 **Estimate:** 4h
+**Source:** docs/ESPEC-campo.md
 
 #### Stories
 
@@ -113,6 +114,14 @@ Demo line.
 - **Implements:** design/EPIC-002#F-1
 - **Estimate:** 2h
 - **Done when:** `pytest tests/test_conflicts.py` passes
+
+### EPIC-003 — Reports
+**Status:** Completed
+**Goal:** the weekly parcel report
+**Scope:** one report
+**Out of Scope:** exports
+**Source:** FIN-1
+**Approved:** human — 2026-10-20
 
 ## Current Focus
 
@@ -132,6 +141,8 @@ DESIGN = """# EPIC-001 — Base platform: design
 **Status:** Draft
 
 ## 1. Purpose and scope
+
+The parcel rules come from [FUENTE: docs/DISENO-con-epicas.md:3] (a citation by path) and from [FUENTE: spec.md] (a name two documents share).
 
 ## 2. Data
 
@@ -191,6 +202,7 @@ def build(dest=None, full=False):
     plant_more(dest)
     made = sh(dest, "bash", ".gtt/scripts/gtt-inbox.sh", "adr-new", "Cache layer", "--by", "Ana", "--apply")   # the architect's draft, as the engine writes it
     assert made.returncode == 0, made.stderr or made.stdout
+    plant_documents(dest)
     git = lambda *a: sh(dest, "git", "-c", "user.name=demo", "-c", "user.email=demo@example.com", *a)
     git("init", "-q", "-b", "main")
     git("add", "-A")
@@ -230,6 +242,105 @@ def plant_more(dest):
          "guards": "stack.md 5", "detail": "code outside every declared module: src/orphan/a.py", "state": "present", "status": "open", "first_seen": "2026-11-10"}]},
         indent=2, sort_keys=True) + "\n")
     return out
+
+
+DOCUMENTS = [      # (state it must show, path, how it is registered: None = not at all)
+    ("con-epicas", "docs/DISENO-con-epicas.md", "DIS-1"), ("pendiente", "docs/ESPEC-pendiente.md", "ESP-1"), ("en-revision", "docs/ARQ-en-revision.md", "ARQ-1"),
+    ("solo-consulta", "docs/REF-glosario.md", "REF-1"), ("terminado", "docs/FIN-terminado.md", "FIN-1"), ("sin-registrar", "docs/NUEVO-sin-registrar.md", None),
+    ("sin-registrar", "docs/ESPEC-campo.md", None), ("sin-registrar", "docs/ESPEC-borrador.md", None)]
+
+
+def plant_documents(dest):
+    """What the order of the Backlog view asks the fixture to carry: one document for each state of 3.2 (con-epicas, pendiente, en-revision, solo-consulta,
+    terminado, sin-registrar), a citation by path (the design of EPIC-001), one in a draft (design-EPIC-002), one by the `Source:` field of an Epic, an
+    ambiguous one (`spec.md` is two documents) and a symlink to a document. The registrations are the person's act after the freeze: each opens its
+    request in the inbox, and the pending one is parked."""
+    for _state, path, _id in DOCUMENTS:
+        write(dest, path, f"# {os.path.basename(path)[:-3]}\n\nLine two.\nLine three of a document of the demo project.\n\n## 1. Scope\n\nWhat it says.\n")
+    write(dest, "docs/a/spec.md", "# Spec A\n\nOne of two documents with the same name.\n")
+    write(dest, "docs/b/spec.md", "# Spec B\n\nThe other.\n")
+    write(dest, "gtt-domain/proposals/design-EPIC-002.md", "# EPIC-002 design (draft)\n\n## 1. Purpose and scope\n\nOffline conflicts: [FUENTE: docs/ESPEC-borrador.md:2].\n")
+    try:
+        os.symlink("DISENO-con-epicas.md", os.path.join(dest, "docs", "enlace.md"))
+    except (OSError, NotImplementedError):
+        pass
+    for state, path, source_id in DOCUMENTS:
+        if source_id:
+            made = sh(dest, "bash", ".gtt/scripts/gtt-source.sh", "adopt", path, "--id", source_id, *(["--reference"] if state == "solo-consulta" else []), "--apply")
+            assert made.returncode == 0, made.stderr or made.stdout
+    parked = sh(dest, "bash", ".gtt/scripts/gtt-inbox.sh", "list", "--json")
+    for entry in (json.loads(parked.stdout).get("entries") or [] if parked.returncode == 0 and parked.stdout.strip().startswith("{") else []):
+        if "ESP-1" in json.dumps(entry):
+            sh(dest, "bash", ".gtt/scripts/gtt-inbox.sh", "park", entry["ref"], "--apply")
+
+
+MORE_EPICS = """### EPIC-004 — Parcel map
+**Status:** Planned
+**Goal:** the parcels are drawn on a map
+**Scope:** polygons, zoom, layers
+**Out of Scope:** satellite imagery
+**Lane:** A
+**Estimate:** 6h
+**Depends on:** EPIC-001
+**Source:** DIS-1
+**Approved:** human — 2026-11-03
+
+#### Stories
+
+##### STORY-020 — Draw parcels
+- **Status:** Planned
+- **Estimate:** 3h
+- **Done when:** `pytest tests/test_map.py` passes
+
+##### STORY-021 — Zoom and layers
+- **Status:** Planned
+- **Estimate:** 3h
+- **Done when:** `pytest tests/test_layers.py` passes
+
+### EPIC-005 — Field forms
+**Status:** Planned
+**Goal:** the field team fills a form on the phone
+**Scope:** the forms, their validation
+**Out of Scope:** printing
+**Lane:** B
+**Estimate:** 3h
+**Source:** DIS-1 · ARQ-1
+**Approved:** human — 2026-11-03
+
+#### Stories
+
+##### STORY-022 — Form skeleton
+- **Status:** Planned
+- **Estimate:** 3h
+- **Done when:** `pytest tests/test_forms.py` passes
+
+### EPIC-006 — Billing split
+**Status:** Proposed
+**Priority:** urgent
+**Lane:** A
+**Source:** ARQ-1
+
+"""
+
+
+def plant_backlog_view(dest, order=("EPIC-005", "EPIC-004")):
+    """What the Backlog view needs besides plant_documents: three more Epics (one waits for another, one is Proposed and urgent, one cites two documents), a
+    registered document nobody has built from yet (`pendiente`: its request is parked) and the person's order. The list is written by the engine, as `gtt order` does."""
+    path = os.path.join(dest, "gtt-domain", "backlog.md")
+    text = open(path, encoding="utf-8").read()
+    assert "### EPIC-003" in text and "## Current Focus" in text
+    open(path, "w", encoding="utf-8").write(text.replace("## Current Focus", MORE_EPICS + "## Current Focus", 1))
+    write(dest, "docs/NEG-01-costos-y-precios.md", "# NEG-01\n\nCosts and prices of the platform.\n\n## 1. Scope\n\nWhat it says.\n")
+    made = sh(dest, "bash", ".gtt/scripts/gtt-source.sh", "adopt", "docs/NEG-01-costos-y-precios.md", "--id", "NEG-1", "--apply")
+    assert made.returncode == 0, made.stderr or made.stdout
+    listed = sh(dest, "bash", ".gtt/scripts/gtt-inbox.sh", "list", "--json")
+    for entry in (json.loads(listed.stdout).get("entries") or [] if listed.returncode == 0 and listed.stdout.strip().startswith("{") else []):
+        if "NEG-1" in json.dumps(entry):
+            sh(dest, "bash", ".gtt/scripts/gtt-inbox.sh", "park", entry["ref"], "--apply")
+    if order:
+        code = "import sys; sys.path.insert(0, '.gtt/scripts'); import gtt_order; gtt_order.write_list(%r, 'Ana', 'sonar')" % (list(order),)
+        done = sh(dest, sys.executable, "-c", code)
+        assert done.returncode == 0, done.stderr
 
 
 # The 32 sources of the audit (table 1.1 of GTT-ORDEN-sonar-herramienta.md) and where the full project keeps each one.

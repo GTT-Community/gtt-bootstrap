@@ -152,6 +152,10 @@ Work you ask for directly needs no Epic first. When a Story is finished it is
 marked `Done` with `Closed` (date, commit or PR, tests passed), and an Epic
 is `Completed` only when all its Stories are `Done` or `Cancelled`.
 
+**Which Epic comes next is your order.** `gtt-domain/order.md` holds your list of Epics (set it in Sonar, or with `gtt order` in the
+terminal; `gtt order` alone only shows it). The agent follows it after what is already under way and any `urgent` Epic, skips an Epic that is
+`Proposed`, depends on one not finished or waits for you (and says so), and never writes the file. With no list and two Epics ready, it asks you once.
+
 Run `.gtt/scripts/gtt-check-backlog.sh` for structural integrity (unique
 IDs, valid status values, an approved Epic carries its goal and who approved
 it); run `gtt-audit` to reconcile the backlog against what is actually
@@ -274,6 +278,7 @@ you see what leaves, what is late and what waits for you, but nothing is launche
 - **Raised only with `gtt sonar`:** the chat gives you a link only when that project's Sonar is running, and it is the exact address with its port. Otherwise it
   tells you to run `gtt sonar`. It never offers a file. The static page is still there when you ask for it (`gtt sonar --static`).
 - **Three views:** portfolio (all your projects, and *I need you*: only what holds work back, ordered by the open Stories each item unblocks. That is open questions, Epics with work already built or under way and no approval yet (one batch command when there are several) and promotion sets ready to apply. Epics with no movement wait in a collapsed list), project (what is coming, the flow line per Epic, the Stories by state, the signals) and latest (what Claude, you and GTT did, by day).
+- **The Backlog:** the Plan holds the figures, *I need you*, what the agent does now and what comes next in your order; the Epics and their Stories are in the **Backlog** tab (an old `view=plan&q=EPIC-n` address opens the Backlog on the same thing). *View by* document (default), order, front, release or group. By document, each document of your project says its state (not registered, pending, in review, with Epics, finished, reference only) and offers *register*, *hide*, *reference only / to build*, *ask claude* and *read*; in the static page there are the `gtt docs add|use|hide` commands to copy instead. The choice of *view by* is yours and stays in your browser.
 - **Read only.** The page does not read or write anything: it is drawn from a snapshot GTT calculated (`gtt-sonar.sh snapshot`). Every act that is yours is a command with a *copy* button; you run it in the terminal.
 - **Derived and disposable.** `.gtt/local/sonar.html` and `sonar.json` are outside git; delete them and `gtt sonar` brings them back. The portfolio page lives in `~/.gtt/sonar/index.html`.
 - **Almost live.** It is regenerated when the state changes (a hook after a write in `gtt-domain/`, the start of each session and the end of each act of yours) and the page reloads every 5 seconds; a button pauses it.

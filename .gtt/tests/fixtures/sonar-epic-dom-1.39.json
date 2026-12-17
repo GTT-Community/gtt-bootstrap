@@ -1,0 +1,134 @@
+{
+ "served": {
+  "e-EPIC-001": [
+   "button|button||close EPIC-001",
+   "button|button||copy ref EPIC-001",
+   "button|button||Show context: Epic, Story and design",
+   "button|button||Consult in Claude",
+   "textarea|textarea|ap-GAP-004|your input on GAP-004",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||copy ref STORY-001",
+   "button|button||copy ref STORY-002",
+   "button|button||copy ref STORY-003",
+   "input|text|f-STORY-003-Estimate|hours, e.g. 1.5h",
+   "button|button||save to the backlog",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||copy ref STORY-004",
+   "textarea|textarea|f-STORY-004-Done_when|E-1 passes \u00b7 tests/test_x.py",
+   "button|button||save to the backlog",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||copy ref STORY-005",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||Show context: Epic, Story and design",
+   "button|button||Consult in Claude",
+   "textarea|textarea|ap-GAP-004|your input on GAP-004",
+   "button|button||copy ref STORY-006",
+   "input|text|f-STORY-006-Implements|EPIC-001#R-1",
+   "button|button||save to the backlog",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||copy ref STORY-007",
+   "input|text|f-STORY-007-Blocked_by|ASK-001, GAP-004",
+   "button|button||save to the backlog",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||copy ref STORY-009",
+   "button|button||Show context: Epic, Story and design"
+  ],
+  "e-EPIC-002": [
+   "button|button||close EPIC-002",
+   "button|button||copy ref EPIC-002",
+   "button|button||No urgency in this Epic (1)",
+   "textarea|textarea|f-EPIC-002-Goal|the result it delivers",
+   "textarea|textarea|f-EPIC-002-Scope|what is in",
+   "textarea|textarea|f-EPIC-002-Out_of_Scope|what is deliberately left out",
+   "button|button||save",
+   "button|button||Consult in Claude",
+   "button|button||or ask claude: copy for the chat",
+   "button|button||copy ref STORY-008"
+  ],
+  "e-EPIC-003": [
+   "button|button||close EPIC-003",
+   "button|button||copy ref EPIC-003"
+  ],
+  "e-EPIC-004": [
+   "button|button||close EPIC-004",
+   "button|button||copy ref EPIC-004",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||copy ref STORY-020",
+   "button|button||copy ref STORY-021"
+  ],
+  "e-EPIC-005": [
+   "button|button||close EPIC-005",
+   "button|button||copy ref EPIC-005",
+   "button|button||copy ref STORY-022"
+  ],
+  "e-EPIC-006": [
+   "button|button||close EPIC-006",
+   "button|button||copy ref EPIC-006",
+   "button|button||No urgency in this Epic (1)",
+   "textarea|textarea|f-EPIC-006-Goal|the result it delivers",
+   "textarea|textarea|f-EPIC-006-Scope|what is in",
+   "textarea|textarea|f-EPIC-006-Out_of_Scope|what is deliberately left out",
+   "button|button||save",
+   "button|button||Consult in Claude",
+   "button|button||or ask claude: copy for the chat"
+  ]
+ },
+ "static": {
+  "e-EPIC-001": [
+   "button|button||close EPIC-001",
+   "button|button||copy ref EPIC-001",
+   "button|button||Show context: Epic, Story and design",
+   "button|button||Consult in Claude",
+   "textarea|textarea|ap-GAP-004|your input on GAP-004",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||copy ref STORY-001",
+   "button|button||copy ref STORY-002",
+   "button|button||copy ref STORY-003",
+   "button|button||copy for the chat",
+   "button|button||copy ref STORY-004",
+   "button|button||copy for the chat",
+   "button|button||copy ref STORY-005",
+   "button|button||copy for the chat",
+   "button|button||Show context: Epic, Story and design",
+   "button|button||Consult in Claude",
+   "textarea|textarea|ap-GAP-004|your input on GAP-004",
+   "button|button||copy ref STORY-006",
+   "button|button||copy for the chat",
+   "button|button||copy ref STORY-007",
+   "button|button||copy for the chat",
+   "button|button||copy ref STORY-009",
+   "button|button||Show context: Epic, Story and design"
+  ],
+  "e-EPIC-002": [
+   "button|button||close EPIC-002",
+   "button|button||copy ref EPIC-002",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||Consult in Claude",
+   "button|button||copy for the chat",
+   "button|button||copy ref STORY-008"
+  ],
+  "e-EPIC-003": [
+   "button|button||close EPIC-003",
+   "button|button||copy ref EPIC-003"
+  ],
+  "e-EPIC-004": [
+   "button|button||close EPIC-004",
+   "button|button||copy ref EPIC-004",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||copy ref STORY-020",
+   "button|button||copy ref STORY-021"
+  ],
+  "e-EPIC-005": [
+   "button|button||close EPIC-005",
+   "button|button||copy ref EPIC-005",
+   "button|button||copy ref STORY-022"
+  ],
+  "e-EPIC-006": [
+   "button|button||close EPIC-006",
+   "button|button||copy ref EPIC-006",
+   "button|button||No urgency in this Epic (1)",
+   "button|button||Consult in Claude",
+   "button|button||copy for the chat"
+  ]
+ }
+}

@@ -812,7 +812,10 @@ code
 
 - **Sources** are registered with `bash .gtt/scripts/gtt-source.sh add <file> --id <ID> --apply`, which copies
   the file, records its hash and makes it immutable; a new version goes next to the old one. Citations are
-  verifiable: `[FUENTE: D:§3.4]` must match a heading of the source.
+  verifiable: `[FUENTE: D:§3.4]` must match a heading of the source. `gtt-source.sh map` shows every document of the
+  project, the Epics that come from it (an Epic names its own with `**Source:** <ID or path>`) and what is
+  pending; after the freeze registering a document is your act, and a document for building with no Epic
+  opens its request in the inbox in the same act.
 - **The design of an Epic** is its complete specification - data, rules, flows, interfaces, examples - carried
   over from the sources and cited, never summarised. `gtt-design.sh scaffold EPIC-NNN --apply` starts it,
   `gtt-check-design.sh` checks it is complete, and you approve it together with the Epic:

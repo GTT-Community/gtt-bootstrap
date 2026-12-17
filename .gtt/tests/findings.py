@@ -177,6 +177,8 @@ def prompt2():
     d7 = demo.build()
     open(os.path.join(d7, ".gtt", "ade.json"), "w").write(json.dumps({"schema": 1, "primary": "claude", "participating": ["claude"]}))
     os.remove(os.path.join(d7, "gtt-domain", "adr", "drafts", "IDEA-001-cache-layer.md"))      # a draft waiting for triage comes first: keep the inbox empty
+    for name in os.listdir(os.path.join(d7, "docs", "ideas")) if os.path.isdir(os.path.join(d7, "docs", "ideas")) else []:
+        os.remove(os.path.join(d7, "docs", "ideas", name))      # the requests the registered documents opened (the fixture's documents) wait for triage too
     rewrite(d7, "gtt-domain/backlog.md", lambda t: t.replace("- **Status:** In Progress", "- **Status:** Done"))
     nxt7 = json.loads(sh(d7, "bash", ".gtt/scripts/gtt-project.sh", "next-action", "--json").stdout)["next_action"]
     check(nxt7 and nxt7["kind"] == "story" and "STORY-003" in nxt7["text"], "with no Story In Progress, GTT names the next one and says to define its gaps first", str(nxt7))

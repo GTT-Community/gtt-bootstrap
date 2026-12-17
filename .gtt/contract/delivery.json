@@ -162,6 +162,7 @@
     "DLV-STORY-IDLE": "a Story In Progress with no action in the activity journal for more than story_idle_h",
     "DLV-EPIC-BUDGET": "an Epic over its cap with no decision in Budget",
     "DLV-FORECAST": "the forecast finish is after the deadline",
+    "DLV-ORDER-DEPENDS": "in the person's order (gtt-domain/order.md) an Epic stands before an Epic it depends on: the agent skips it until the other is done; notice for the person, never a block",
     "DLV-HUMAN-WAIT": "a human action (Owner: human) open for more than human_wait_h",
     "DLV-LANE-CROSS": "Epics of different fronts declare overlapping Touches",
     "DLV-NO-VALUE": "no Epic of Kind slice or skeleton, with a development method declared",

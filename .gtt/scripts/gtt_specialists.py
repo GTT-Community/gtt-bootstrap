@@ -580,8 +580,10 @@ def context_for(role, ref=None):
             lines = []
             if bl and loaded:
                 ahead = bl.next_refs(5)
-                for s in loaded[0]:
-                    if s["id"] in ahead and bl.normal(s["status"]) in ("Planned", "In Progress"):
+                by_id = {s["id"]: s for s in loaded[0]}
+                sequence = [s["id"] for s in loaded[0] if bl.normal(s["status"]) == "In Progress"] + bl.ready_planned(loaded)
+                for s in (by_id[i] for i in dict.fromkeys(sequence) if i in ahead and i in by_id):
+                    if bl.normal(s["status"]) in ("Planned", "In Progress"):
                         lines.append(f"{s['id']} [{s['status']}] {s['title']} — {bl.DEFAULT}:{s['line']} (Done when: {s['fields'].get('Done when', '-')[:160]})")
             pieces.append(piece("The next Stories, in plan order", "gtt-domain/backlog.md", "\n".join(lines), "empty: nothing planned"))
         elif want == "zones":

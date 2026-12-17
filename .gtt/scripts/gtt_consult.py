@@ -517,7 +517,7 @@ def epics_block(epics, cap):
     rest = len(epics) - listed
     if rest > 0:
         prefix, served = sonar_base()
-        link = f"{prefix}#/view=plan" if prefix else "Sonar"
+        link = f"{prefix}#/view=backlog" if prefix else "Sonar"
         lines.append(T("epics_more", n=rest, link=link))
     return "\n".join(lines)
 

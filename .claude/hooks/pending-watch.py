@@ -62,6 +62,25 @@ def inbox_notice(state, session) -> str:
         return ""
 
 
+def order_notice(state, session) -> str:
+    """The person changed the order of the Epics (gtt-domain/order.md) while this session was open: one line, once. The first message of a
+    session says nothing: its next action already carries the order."""
+    try:
+        import gtt_backlog
+        sha = gtt_backlog.order_sha(gtt_backlog.order_list())
+        told = state.setdefault("order_told", {})
+        before = told.get(session)
+        told[session] = sha
+        for old in list(told)[:-5]:
+            told.pop(old)
+        if before is None or before == sha:
+            return ""
+        import gtt_order
+        return gtt_order.changed_text()
+    except (Exception, SystemExit):
+        return ""
+
+
 def say(text) -> None:
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}))
 
@@ -94,7 +113,7 @@ def main() -> int:
         except Exception:
             migrate = ""
         # What does not come from gtt-domain/pending/, said whether or not something waits there.
-        other = " ".join(t for t in (inbox_notice(state, session), migrate) if t)
+        other = " ".join(t for t in (inbox_notice(state, session), migrate, order_notice(state, session)) if t)
         engine.save_state(c, state)
         s = engine.summary(c)
         open_events = s["asks"] + s["decisions"]

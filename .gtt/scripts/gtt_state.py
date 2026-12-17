@@ -82,13 +82,23 @@ def render():
         lines += [f"Last activity: {last}", ""]
 
     lines.append("## Epics")
-    shown = epics[:EPICS_MAX]
-    for epic in shown:
+    rows = gtt_backlog.execution_order(loaded)
+    names = {e["id"]: e for e in epics}
+    shown = rows[:EPICS_MAX]
+    lines.append("In the order of execution (the person's list in `gtt-domain/order.md`, else what is under way, urgent and the backlog); those that cannot start say why.")
+    for row in shown:
+        epic = names[row["ref"]]
         own = [s for s in stories if s["epic"] == epic["id"] and normal(s["status"]) != "Cancelled"]
         done = sum(1 for s in own if normal(s["status"]) == "Done")
-        lines.append(f"- {epic['id']} — {clip(epic['title'])}: {normal(epic['status']) or 'no status'} ({done}/{len(own)} Stories done)")
-    if len(epics) > len(shown):
-        lines.append(f"- … and {len(epics) - len(shown)} more in the backlog")
+        why = ""
+        if not row["can_start"]:
+            why = " · waits: " + ", ".join(w.replace("_", " ").replace(":", " ") for w in row["why_not"] if not w.startswith("unknown_dep:"))
+        lines.append(f"- {epic['id']} — {clip(epic['title'])}: {normal(epic['status']) or 'no status'} ({done}/{len(own)} Stories done){why}")
+    if len(rows) > len(shown):
+        lines.append(f"- … and {len(rows) - len(shown)} more open in the backlog")
+    closed_n = len(epics) - len(rows)
+    if closed_n:
+        lines.append(f"- {closed_n} closed (Completed or Cancelled)")
     if not epics:
         lines.append("- none")
 
@@ -102,8 +112,8 @@ def render():
     if not now:
         lines.append("- nothing in progress")
 
-    active = {e["id"] for e in epics if normal(e["status"]) not in ("Completed", "Cancelled")}
-    upcoming = [s for s in stories if normal(s["status"]) == "Planned" and s["epic"] in active][:NEXT_MAX]
+    by_id = {s["id"]: s for s in stories}
+    upcoming = [by_id[ref] for ref in gtt_backlog.ready_planned(loaded)][:NEXT_MAX]
     lines += ["", "## Next"]
     for s in upcoming:
         lines.append(f"- {s['id']} — {clip(s['title'])} ({s['epic']})")

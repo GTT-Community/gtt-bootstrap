@@ -49,6 +49,11 @@ the levers (parallel fronts, buying instead of building, a vertical slice) with 
 `[PROPOSAL]`. `gtt plan --lanes` prints one summary per front (Epics, the paths it may touch, the interfaces it
 depends on, its `Done when`) and the `git worktree add` commands to copy. Nothing is created.
 
+The plan works each front in the real order of work: what is under way, an `urgent` Epic, then the person's list in `gtt-domain/order.md`
+(`gtt order`; see `gtt-order.sh show`), then the rest by priority, with an Epic always after the Epics it depends on. The longest chain never
+puts an Epic before its dependency, and an Epic still `Proposed` has no date until it is approved. `DLV-ORDER-DEPENDS` is a notice that
+the person's list puts an Epic before one it depends on.
+
 Two Epics on different fronts must not share `Touches` unless one depends on the other through an interface.
 
 ## While working: the log and the signals

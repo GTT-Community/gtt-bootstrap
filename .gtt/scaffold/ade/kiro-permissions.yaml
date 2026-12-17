@@ -24,6 +24,8 @@ rules:
       - "SOURCE-BRIEF.*"
       - "gtt-domain/.frozen"
       - "gtt-domain/governance-backlog.json"
+      - "gtt-domain/order.md"
+      - "gtt-domain/documents.json"
       - ".kiro/settings/**"
       - ".kiro/steering/**"
       - ".kiro/hooks/**"

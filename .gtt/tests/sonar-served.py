@@ -150,6 +150,8 @@ async def drive(chrome, port):
         await page.connect()
         await asyncio.sleep(2.5)
         await page.ev(JS)
+        await page.ev("location.hash = '#/view=backlog&by=lane'; 1")     # the Epics, their Stories and their forms are in the Backlog since 1.40
+        await asyncio.sleep(0.8)
         text = await page.ev("window.__text()")
         check("editable" in text and "save to the backlog" in text, "the served page is editable and shows the forms")
         print("criterion 10 - filling a Story saves only what was typed, through backlog.set, with the sha of what was seen")
@@ -189,12 +191,16 @@ async def drive(chrome, port):
         kept = await page.ev("document.getElementById('f-STORY-004-Done_when') ? document.getElementById('f-STORY-004-Done_when').value : null")
         check(kept == "half written", "with the draft still in its field", str(kept))
         print("criterion 13 - answering a question from the page")
+        await page.ev("location.hash = '#/view=plan'; 1")
+        await asyncio.sleep(0.8)
         before = len(State.acts)
         await page.ev("window.__click('1 · Yes')")
         await asyncio.sleep(1)
         got = State.acts[-1] if len(State.acts) > before else {}
         check(got.get("body", {}).get("op") == "pending.answer" and got["body"]["args"] == {"ref": "1", "answer": "1"}, "op pending.answer with the number of the event and the option", str(got)[:200])
         print("criterion 14 - an input on a gap goes to the Inbox with --about")
+        await page.ev("location.hash = '#/view=backlog&by=lane'; 1")
+        await asyncio.sleep(0.8)
         await page.ev("window.__setv('ap-GAP-004', 'use a local file')")
         await asyncio.sleep(0.3)
         before = len(State.acts)
@@ -203,6 +209,8 @@ async def drive(chrome, port):
         got = State.acts[-1] if len(State.acts) > before else {}
         check(got.get("body", {}).get("op") == "inbox.add" and got["body"]["args"] == {"text": "use a local file", "about": "GAP-004"}, "op inbox.add with the text and `about`", str(got)[:200])
         print("the figures at the top are links: each one lands on the content it counts")
+        await page.ev("location.hash = '#/view=plan'; 1")
+        await asyncio.sleep(0.8)
         before_hash = await page.ev("location.hash")
         n_links = await page.ev("document.querySelectorAll('a.fig[href]').length")
         check(n_links == 5, "the five figures are links", str(n_links))
@@ -211,9 +219,9 @@ async def drive(chrome, port):
         await page.ev("document.querySelector('a.fig[data-fig=define]').click(); 1")
         await asyncio.sleep(0.8)
         now_hash = await page.ev("location.hash")
-        top = await page.ev("(document.getElementById('plan-list') || {getBoundingClientRect: function () { return {top: 9999}; }}).getBoundingClientRect().top")
-        check("f=define" in now_hash and "at=" not in now_hash, "clicking `to define` filters the plan and forgets the landing mark, so a later click does not scroll again", now_hash)
-        check(abs(float(top)) < 160, "and the page lands on the plan, not on the top of the view", str(top))
+        top = await page.ev("(document.getElementById('bk-list') || {getBoundingClientRect: function () { return {top: 9999}; }}).getBoundingClientRect().top")
+        check("f=define" in now_hash and "at=" not in now_hash, "clicking `to define` goes to the Backlog filtered and forgets the landing mark, so a later click does not scroll again", now_hash)
+        check(abs(float(top)) < 160, "and the page lands on the list, not on the top of the view", str(top))
         await page.ev("location.hash = %s; 1" % json.dumps(before_hash))
         await asyncio.sleep(0.5)
         print("the thread is registered from the page, once")
@@ -275,7 +283,7 @@ async def drive(chrome, port):
 
 async def drive_lang(chrome, port):
     """The Go server serves the page with no data and the page fills itself by polling: the language must follow the snapshot (an English project is not shown in Spanish)."""
-    page = Page(chrome, f"http://127.0.0.1:{port}/#/view=plan")
+    page = Page(chrome, f"http://127.0.0.1:{port}/#/view=backlog&by=lane")
     try:
         await page.connect()
         await asyncio.sleep(3.5)

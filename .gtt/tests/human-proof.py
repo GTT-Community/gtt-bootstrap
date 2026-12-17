@@ -240,6 +240,34 @@ def everything(tmp, home):
     rc, said = run(p, [".gtt/scripts/gtt-contract.sh", "run", "inbox.add", "text=a dry run", "confirmed_by_human=true"])
     check(rc == 0, "a dry run writes nothing and asks no proof", said[-300:])
 
+    print("[sources] registering a document after the freeze is the person's, and opens its request in the same act")
+    for name in ("one", "two", "three"):
+        write(os.path.join(p, "docs", f"doc-{name}.md"), f"# Document {name}\n\nText.\n")
+    ideas = lambda: set(os.listdir(os.path.join(p, "docs", "ideas"))) if os.path.isdir(os.path.join(p, "docs", "ideas")) else set()
+    before_ideas = ideas()
+    act(p, "source.add", [".gtt/scripts/gtt-source.sh", "add", "docs/doc-one.md", "--id", "DOC-1", "--apply"])
+    new = sorted(ideas() - before_ideas)
+    check(os.path.isfile(os.path.join(p, "docs", "sources", "DOC-1", "v1", "doc-one.md")) and len(new) == 1
+          and re.search(r"(Sobre|About): SOURCE:DOC-1", open(os.path.join(p, "docs", "ideas", new[0]), encoding="utf-8").read()),
+          "source.add: one proof, one act: the copy is registered and the request `Sobre: SOURCE:DOC-1` is opened with it", str(new))
+    act(p, "source.adopt", [".gtt/scripts/gtt-source.sh", "adopt", "docs/doc-two.md", "--id", "DOC-2", "--apply"])
+    check(any(r["id"] == "DOC-2" for r in json.load(open(os.path.join(p, "gtt-domain", "documents.json"), encoding="utf-8"))["registered"]),
+          "source.adopt: in place after the freeze it is recorded in documents.json")
+    act(p, "source.use", [".gtt/scripts/gtt-source.sh", "use", "DOC-2", "--mode", "reference", "--apply"])
+    act(p, "source.hide", [".gtt/scripts/gtt-source.sh", "hide", "docs/doc-three.md", "--apply"])
+    rc, said = run(p, [".gtt/scripts/gtt-source.sh", "add", "docs/doc-three.md", "--id", "DOC-3"])
+    check(rc == 0 and "requires a person" not in said, "a dry run of source.add writes nothing and asks nothing", said[-300:])
+    args = {"file": "docs/doc-three.md", "id": "DOC-3", "apply": "true"}
+    contract = [".gtt/scripts/gtt-contract.sh", "run", "source.add", "file=docs/doc-three.md", "id=DOC-3", "apply=true", "confirmed_by_human=true"]
+    before = tree_hash(p)
+    rc, said = run(p, contract)
+    check(rc == 4 and tree_hash(p) == before, "through the contract: `confirmed_by_human=true` alone is not enough once frozen", said[-300:])
+    rc, said = run(p, contract, env={"GTT_HUMAN_PROOF": sign(p, "source.add", {"file": "docs/other.md", "id": "DOC-3", "apply": "true"}, home)})
+    check(rc == 4 and tree_hash(p) == before, "a proof signed for another file is refused", said[-300:])
+    rc, said = run(p, contract, env={"GTT_HUMAN_PROOF": sign(p, "source.add", args, home)})
+    check(rc == 0 and os.path.isfile(os.path.join(p, "docs", "sources", "DOC-3", "v1", "doc-three.md")) and "about SOURCE:DOC-3" in said,
+          "a proof signed for source.add covers the registration AND the request it opens (no second proof)", said[-400:])
+
     print("[every act] no human act of the catalog is left without the check")
     ops = json.load(open(os.path.join(p, ".gtt", "contract", "operations.json"), encoding="utf-8"))["operations"]
     sources = "".join(open(os.path.join(ROOT, ".gtt", "scripts", f), encoding="utf-8").read()
